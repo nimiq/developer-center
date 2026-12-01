@@ -1,6 +1,6 @@
 ---
 title: RPC methods
-description: Node methods for reading oracle state and obtaining proofs.
+description: Node methods that read oracles and bridges, prove locks for mints, and send bridge and oracle transactions.
 icon: i-tabler-api
 navigation:
   title: RPC Methods
@@ -416,12 +416,12 @@ Creates a [bridge contract](/bridge/reference/nimiq/bridge-contract#creating-a-b
 
 ```bash [curl]
 curl -s http://127.0.0.1:8648 -H 'Content-Type: application/json' \
-  --data '{"jsonrpc":"2.0","id":1,"method":"sendNewBridgeTransaction","params":["NQ48 72JA AYV3 FGC9 TLBQ 1KVJ J59L 6D70 2E95","NQ48 72JA AYV3 FGC9 TLBQ 1KVJ J59L 6D70 2E95","NQ40 EB5T 7FXK TMAJ T5UN KUYG USF9 V3V7 NSND",80002,"82f10401…c318bc",1000000,0,"+0"]}'
+  --data '{"jsonrpc":"2.0","id":1,"method":"sendNewBridgeTransaction","params":["NQ48 72JA AYV3 FGC9 TLBQ 1KVJ J59L 6D70 2E95","NQ48 72JA AYV3 FGC9 TLBQ 1KVJ J59L 6D70 2E95","NQ40 EB5T 7FXK TMAJ T5UN KUYG USF9 V3V7 NSND",80002,"82f10401…11b28a",1000000,0,"+0"]}'
 ```
 
 ```bash [nimiq-rpc]
 nimiq-rpc create-bridge "NQ48 72JA AYV3 FGC9 TLBQ 1KVJ J59L 6D70 2E95" "NQ48 72JA AYV3 FGC9 TLBQ 1KVJ J59L 6D70 2E95" \
-  "NQ40 EB5T 7FXK TMAJ T5UN KUYG USF9 V3V7 NSND" 80002 82f10401…c318bc 10
+  "NQ40 EB5T 7FXK TMAJ T5UN KUYG USF9 V3V7 NSND" 80002 82f10401…11b28a 10
 ```
 
 ::
@@ -450,12 +450,12 @@ Locks NIM in a bridge contract.
 
 ```bash [curl]
 curl -s http://127.0.0.1:8648 -H 'Content-Type: application/json' \
-  --data '{"jsonrpc":"2.0","id":1,"method":"sendBridgeDepositTransaction","params":["NQ48 72JA AYV3 FGC9 TLBQ 1KVJ J59L 6D70 2E95","NQ76 QCJ4 Y3TF 4KSH VBLQ AT99 5LKQ 8RR2 1BK0","00000000000000013c44…c318bc",100000,0,"+0"]}'
+  --data '{"jsonrpc":"2.0","id":1,"method":"sendBridgeDepositTransaction","params":["NQ48 72JA AYV3 FGC9 TLBQ 1KVJ J59L 6D70 2E95","NQ76 QCJ4 Y3TF 4KSH VBLQ AT99 5LKQ 8RR2 1BK0","00000000000000013c44…11b28a",100000,0,"+0"]}'
 ```
 
 ```bash [nimiq-rpc]
 nimiq-rpc bridge-deposit "NQ48 72JA AYV3 FGC9 TLBQ 1KVJ J59L 6D70 2E95" "NQ76 QCJ4 Y3TF 4KSH VBLQ AT99 5LKQ 8RR2 1BK0" \
-  00000000000000013c44…c318bc 1
+  00000000000000013c44…11b28a 1
 ```
 
 ::
@@ -486,12 +486,12 @@ Releases NIM from a bridge contract against a burn on the EVM network.
 
 ```bash [curl]
 curl -s http://127.0.0.1:8648 -H 'Content-Type: application/json' \
-  --data '{"jsonrpc":"2.0","id":1,"method":"sendBridgeReleaseTransaction","params":["NQ48 72JA AYV3 FGC9 TLBQ 1KVJ J59L 6D70 2E95","NQ76 QCJ4 Y3TF 4KSH VBLQ AT99 5LKQ 8RR2 1BK0","8464135c8f25…7220ae60","0301018001000…000",0,50000,0,"+0"]}'
+  --data '{"jsonrpc":"2.0","id":1,"method":"sendBridgeReleaseTransaction","params":["NQ48 72JA AYV3 FGC9 TLBQ 1KVJ J59L 6D70 2E95","NQ76 QCJ4 Y3TF 4KSH VBLQ AT99 5LKQ 8RR2 1BK0","1eb1b67484a1…7220ae60","0301018001000…000",0,50000,0,"+0"]}'
 ```
 
 ```bash [nimiq-rpc]
 nimiq-rpc bridge-release "NQ48 72JA AYV3 FGC9 TLBQ 1KVJ J59L 6D70 2E95" "NQ76 QCJ4 Y3TF 4KSH VBLQ AT99 5LKQ 8RR2 1BK0" \
-  8464135c8f25…7220ae60 0301018001000…000 0 0.5
+  1eb1b67484a1…7220ae60 0301018001000…000 0 0.5
 ```
 
 ::
@@ -536,7 +536,7 @@ Creates an oracle contract.
 - `wallet` (string). The unlocked wallet that sends the transaction and pays the deposit.
 - `owner` (string). The oracle's owner.
 - `hashCount` (number). The number of slots. It cannot be changed later.
-- `hashAlgorithm` (string). `"blake2b"`, `"sha256"`, `"sha512"` or `"keccak256"`. A bridge's oracle uses `"blake2b"`.
+- `hashAlgorithm` (string). `"blake2b"`, `"sha256"`, `"sha512"` or `"keccak256"`. A bridge's oracle uses the hash function of the relayer's record tree, `"blake2b"`.
 - `value` (number). The deposit in luna.
 - `fee`, `validityStartHeight`. As for [every transaction method](#fee-and-validity-start-height).
 

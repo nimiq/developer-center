@@ -1,6 +1,6 @@
 ---
 title: Lock and mint
-description: How NIM locked on Nimiq becomes wrapped NIM on an EVM network.
+description: How NIM locked on Nimiq becomes NIM on an EVM network.
 icon: i-tabler-arrow-right
 navigation:
   title: Lock and mint
@@ -9,9 +9,9 @@ navigation:
 
 # Lock and mint
 
-Moving NIM to an EVM network takes four steps: the NIM is locked in the bridge contract on Nimiq, the transaction reaches finality, a macro block header covering it is committed to the oracle on the EVM network, and [wNIM](/bridge#the-wrapped-token) is then minted against a proof that the lock happened.
+Moving NIM to an EVM network takes four steps: the NIM is locked in the bridge contract on Nimiq, the transaction reaches finality, a macro block header covering it is committed to the oracle on the EVM network, and [NIM on the EVM network](/bridge#the-wrapped-token) is then minted against a proof that the lock happened.
 
-The NIM stays locked on Nimiq for as long as that wNIM exists, and wNIM is created only against proof of a lock that has already been finalized.
+The NIM stays locked on Nimiq for as long as its counterpart on the EVM network exists, and NIM is minted there only against proof of a lock that has already been finalized.
 
 The header feed runs continuously. The relayer submits every Nimiq macro block header to the oracle in order, whether or not anyone is bridging. A lock does not cause a submission. It waits for the next one that happens to cover it.
 
@@ -21,12 +21,12 @@ If the relayer goes offline, locks are still accepted on Nimiq, but they cannot 
 
 ## 1. Lock NIM on Nimiq
 
-The user sends a NIM transaction to the bridge contract. The `value` is the amount to lock, and `recipient_data` names the EVM address that will receive the wNIM, the **destination**, along with what the other network needs to verify the transfer:
+The user sends a NIM transaction to the bridge contract. The `value` is the amount to lock, and `recipient_data` names the EVM address that will receive the NIM on the EVM network, the **destination**, along with what the other network needs to verify the transfer:
 
 | **Bytes** | **Field** | **Description** |
 | --- | --- | --- |
 | 0 to 7 | Nonce | 8 bytes, big-endian. The destination's next mint nonce |
-| 8 to 27 | Destination | The 20-byte EVM address that will receive wNIM |
+| 8 to 27 | Destination | The 20-byte EVM address that will receive the NIM on the EVM network |
 | 28 to 35 | EVM chain id | 8 bytes, big-endian. The EVM network this lock is for |
 | 36 to 55 | EVM bridge address | The 20-byte bridge contract that may mint this lock |
 
@@ -58,13 +58,13 @@ This is not the account nonce an EVM network uses to order an account's own tran
 
 ### The destination must be an address the user controls
 
-Minting requires the destination's own consent, so the destination has to be an address whose owner is able to give it. An exchange deposit address cannot, because the exchange has no reason to authorize a mint for an incoming bridge transfer, and generally no mechanism to. A lock naming one leaves the NIM locked on Nimiq and the wNIM unmintable, and neither is recoverable.
+Minting requires the destination's own consent, so the destination has to be an address whose owner is able to give it. An exchange deposit address cannot, because the exchange has no reason to authorize a mint for an incoming bridge transfer, and generally no mechanism to. A lock naming one leaves the NIM locked on Nimiq and unmintable on the EVM network, and it cannot be recovered.
 
 ## 2. Wait for the next macro block
 
 The lock transaction is included in a micro block, but a micro block alone is not enough. The transfer waits for the next [macro block](/protocol/consensus/block-format), which finalizes the batch and makes the transaction irreversible.
 
-This wait exists so the other network is never asked to mint against something that could still disappear. wNIM minted against a reverted lock would not be backed by anything, and the 1:1 relationship between locked NIM and wNIM would be broken with no way to repair it.
+This wait exists so the other network is never asked to mint against something that could still disappear. NIM minted on the EVM network against a reverted lock would not be backed by anything, and the 1:1 relationship between locked NIM and NIM on the EVM network would be broken with no way to repair it.
 
 ## 3. A header covering the lock is committed
 
@@ -94,13 +94,13 @@ A Nimiq node supplies the first three directly: `getTransactionHistoryProof` for
 
 ### Who can call it, and who pays
 
-`mint` has to be sent by the destination itself. `mintWithSignature` takes the same five arguments plus a signature, and anyone can submit it, but the signature has to be the destination's authorization of that one lock. Either way the wNIM goes to the destination and never to the submitter.
+`mint` has to be sent by the destination itself. `mintWithSignature` takes the same five arguments plus a signature, and anyone can submit it, but the signature has to be the destination's authorization of that one lock. Either way the minted NIM goes to the destination and never to the submitter.
 
 The destination does not have to be an ordinary account. A contract wallet can consent as well, either by calling `mint` or by signing in a way it accepts under EIP-1271.
 
 **The relayer does not perform this step.** It submits headers and commits records, and it never sends a bridge transaction of any kind, so no transfer completes on the user's behalf by default. Whoever submits the mint pays the gas for it, which means the destination needs the EVM network's own gas token in order to call `mint`.
 
-That is what the signature path exists for. It enables gas abstraction. A sponsor can submit a mint the destination has authorized, so the destination does not need to hold any gas. The contract function is in place and the design reserves room for this, but the sponsor service itself is not built yet.
+That is what the signature path exists for. It enables gas abstraction. A sponsor can submit a mint the destination has authorized, so the destination does not need to hold any gas.
 
 ::callout{icon="i-tabler-alert-triangle" color="warning"}
 Never sign a mint authorization for a lock made by somebody else. An attacker can lock a trivial amount naming the destination and its next nonce, then ask for an authorization covering that lock. Signing it spends the nonce on the attacker's lock, and the destination's own pending lock can never be minted. An authorization covers one specific lock and has no expiry, so authorize only locks there is a record of creating, and check the lock's transaction and amount before signing.
@@ -134,7 +134,7 @@ Before anything is minted, the contract runs a fixed sequence of checks. Each on
 | The nonce is exactly one higher than the last minted for that destination | Replaying a lock, and minting locks for an address out of order |
 | The caller is the destination, or carries its authorization | Minting to an address without its consent |
 
-Only then is the lock's value minted to the destination as wNIM, and a `Minted` event emitted.
+Only then is the lock's value minted to the destination on the EVM network, and a `Minted` event emitted.
 
 ### Locks are read by protocol version
 
@@ -144,4 +144,4 @@ Every Nimiq upgrade therefore needs a parser registered for its version, not a n
 
 ## Units
 
-Both sides count in luna. NIM has five decimal places: 1 NIM is 100,000 luna, and a Nimiq transaction value is expressed in luna. wNIM has the same five decimals, so its smallest unit is one luna and 1 wNIM corresponds to 1 NIM. A lock mints exactly its value, and a burn releases exactly its amount, with no conversion in either direction.
+Both sides count in luna. NIM has five decimal places, so 1 NIM is 100,000 luna, and a Nimiq transaction value is expressed in luna. NIM on the EVM network has the same five decimals, so its smallest unit is one luna and 1 NIM there corresponds to 1 NIM on Nimiq. A lock mints exactly its value, and a burn releases exactly its amount, with no conversion in either direction.

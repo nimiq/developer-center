@@ -55,7 +55,7 @@ cargo run --release --bin nimiq-address
 Stop the relayer with `Ctrl+C` in the relayer terminal. Then add the new key to `bridge.env` as `NIMIQ_NEW_OWNER`, with quotes, and `NIMIQ_NEW_OWNER_KEY`, for example:
 
 ```bash
-export NIMIQ_NEW_OWNER="NQ12 3ABC DEF4 5GHJ 6KLM 7NPQ 8RST 9UVX YABC"
+export NIMIQ_NEW_OWNER="NQ75 9CUV 43EX TJC3 SXH9 XT7T 822L 9A41 FLB2"
 export NIMIQ_NEW_OWNER_KEY=4f2e...
 ```
 
@@ -135,14 +135,14 @@ A few seconds later, check the oracle again with the same `get` command. It now 
 
 While the relayer is stopped, nothing is lost, but nothing moves. Locks wait for their headers, and burns wait for their roots. A relayer that was stopped for less than the node keeps old blocks needs nothing more than a restart, as in [restarts](/bridge/operating/run-a-relayer#restarts). It submits the headers it missed and catches up.
 
-The node keeps the macro blocks between election blocks for `max_epochs_stored` epochs, set in `~/.nimiq/client.toml`. An epoch is about 12 hours on mainnet. To ride out a longer outage, raise `max_epochs_stored` before it happens, to cover the longest stop you want to survive. Running the relayer under a supervisor that restarts it, and that reports when it stops, keeps any outage well within that window, so the recovery below is a last resort.
+The node keeps the macro blocks between election blocks for `max_epochs_stored` epochs, set in `~/.nimiq/client.toml`. An epoch is about 12 hours. To ride out a longer outage, raise `max_epochs_stored` before it happens, to cover the longest stop you want to survive. Running the relayer under a supervisor that restarts it, and that reports when it stops, keeps any outage well within that window, so the recovery below is a last resort.
 
 Keep POL on the EVM relayer key. It pays for a header submission at every macro block. Once it runs out, the relayer keeps running but submits no header, and logs `Failed to submit Nimiq macro headers to the EVM oracle` at every attempt. After the key is topped up, it continues where it stopped.
 
 If the relayer was stopped for longer, it exits with an error that names a block the node no longer has:
 
 ```
-ERROR polygon_bridge_monitor: Exiting error="The Nimiq->EVM worker stopped: The Nimiq node no longer has macro block 360, the next header the EVM oracle accepts. ..."
+ERROR polygon_bridge_monitor: Exiting error="The Nimiq->EVM worker stopped: The Nimiq node no longer has macro block 3510810, the next header the EVM oracle accepts. ..."
 ```
 
 The EVM oracle cannot advance past that block. The bridge moves again with a new EVM oracle, anchored where the node still holds every macro block, and `PolygonBridge` pointed at it.
@@ -175,7 +175,7 @@ done
 echo "$NEW_ANCHOR"
 ```
 
-Add it to `bridge.env`, for example `export NEW_ANCHOR=584`.
+Add it to `bridge.env`, for example `export NEW_ANCHOR=3636810`.
 
 ### 2. Deploy the new EVM oracle
 
@@ -191,7 +191,7 @@ cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_RELAYER_KEY" --json \
   | jq -r .contractAddress
 ```
 
-Add it to `bridge.env`, for example `export NEW_EVM_ORACLE=0x5fc8d32690cc91d4c39d9d3abcbd16989f875707`.
+Add it to `bridge.env`, for example `export NEW_EVM_ORACLE=0xe343a59eaed2ceae8b6f91ff1fedf8d98c6e9032`.
 
 ### 3. Point PolygonBridge at it
 
@@ -223,7 +223,7 @@ cargo run --release --bin polygon-bridge-monitor -- --config ~/nimiq-bridge/rela
 It warns once that the database records another EVM oracle, and continues:
 
 ```
-WARN polygon_bridge_monitor::nimiq_to_evm: The database records the progress of another EVM oracle; this one's replaces it recorded_oracle=0x5fbdb2315678afecb367f032d93f642f64180aa3
+WARN polygon_bridge_monitor::nimiq_to_evm: The database records the progress of another EVM oracle; this one's replaces it recorded_oracle=0xb8fd24458da759ea41c41c6430ad7c6724342c05
 ```
 
 In the commands terminal, check the relay as in [run a relayer](/bridge/operating/run-a-relayer#_4-check-the-relay). Once `backlog` is 0, the bridge is moving again.
@@ -260,7 +260,7 @@ cast call --rpc-url "$EVM_RPC_URL" "$POLYGON_BRIDGE" "lockParsers(uint16)(addres
 
 ```
 (371, 3, 11, 51, 243, 307)
-0x948B3c65b89DF0B4894ABE91E6D02FE579834F8F
+0x81b98E7F8c29A136230183bAC3412F6BCAA99fAf
 ```
 
 The format and parser must be the current version's, not an error and not the zero address. Until the fork, the bridge keeps running on the current version. `latestVersion` changes to the new version when the EVM oracle stores the fork's first header, and running the first set of commands after that would register the version after it.

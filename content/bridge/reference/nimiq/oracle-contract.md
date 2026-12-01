@@ -9,7 +9,7 @@ navigation:
 
 # Oracle contract (Nimiq)
 
-The oracle contract is the Nimiq account type that stores the values its owner writes to it. On the bridge, its owner writes roots of the relayer's record tree, and [bridge contracts](/bridge/reference/nimiq/bridge-contract) check every release proof against them. The contract does not interpret what it stores. How its slots are written, and why a proof never expires, is explained in [Oracles](/bridge/how-it-works/oracles).
+The oracle contract is the Nimiq account type that stores the values its owner writes to it. On the bridge, its owner writes roots of the relayer's record tree, and [bridge contracts](/bridge/reference/nimiq/bridge-contract) check every release proof against them. The contract does not interpret what it stores. How its slots are written, and why a proof never expires, is explained in [oracles](/bridge/how-it-works/oracles).
 
 ## Account state
 

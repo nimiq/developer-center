@@ -9,7 +9,7 @@ navigation:
 
 # Run a relayer
 
-The relayer carries what each network needs to know about the other. In one direction it submits every Nimiq macro block header to the EVM oracle, which is what minting NIM on Polygon is proven against. In the other it reads the burn records forwarded through the EVM oracle and writes their root to the Nimiq oracle, which is what releasing NIM is proven against. Without it, the contracts exist but nothing crosses. To understand what the relayer can and cannot do, read about [oracles](/bridge/how-it-works/oracles).
+The relayer carries what each network needs to know about the other. In one direction it submits every Nimiq macro block header to the EVM oracle, which is what minting wNIM is proven against. In the other it reads the burn records forwarded through the EVM oracle and writes their root to the Nimiq oracle, which is what releasing NIM is proven against. Without it, the contracts exist but nothing crosses. To understand what the relayer can and cannot do, read about [oracles](/bridge/how-it-works/oracles).
 
 This guide starts from a bridge deployed with [deploy a bridge](/bridge/operating/deploy-a-bridge). It ends with a test transfer in both directions and the checks of a working bridge.
 
@@ -98,23 +98,31 @@ curl -s http://127.0.0.1:8080/relay-status
 ```
 
 ```json
-{ "backlog": 0, "nimiq_macro_height": 3456390, "submitted_height": 3456390 }
+{ "backlog": 0, "nimiq_macro_height": 3508290, "submitted_height": 3508290 }
 ```
 
 `submitted_height` is the last macro block header the EVM oracle holds, `nimiq_macro_height` is the node's newest macro block, and `backlog` is the number of headers still to submit. Right after startup the relayer catches up from the anchor. Once `backlog` stays at 0, the relay is current.
 
 ## 5. Send a test transfer
 
-The test transfer crosses both ways. It locks 1 NIM on Nimiq and mints it as NIM on Polygon, then burns 0.5 NIM of it on Polygon and releases them on Nimiq. The burn takes back only half to show that any amount can cross back, so 0.5 NIM stay on Polygon at the end. No fee is taken along the way, because `nimiq-rpc` sends every transaction with a fee of 0 unless `--fee` is set.
+The test transfer crosses both ways. It locks 1 NIM on Nimiq and mints it as wNIM on Polygon, then burns 0.5 wNIM and releases 0.5 NIM on Nimiq. The burn takes back only half to show that any amount can cross back, so 0.5 NIM stay on Polygon at the end. No fee is taken along the way, because `nimiq-rpc` sends every transaction with a fee of 0 unless `--fee` is set.
 
 It uses the operator key on Nimiq, which already holds NIM, and a new EVM key on Polygon. All its commands run in the commands terminal, in `~/nimiq-bridge/core-rs-albatross`.
 
 ### Create the destination key
 
-The EVM key receives the minted NIM and calls `mint` and `burn` itself, so it needs POL for gas:
+The EVM key receives the minted wNIM and calls `mint` and `burn` itself, so it needs POL for gas:
 
 ```bash
 cast wallet new
+```
+
+It prints an address and a private key, for example:
+
+```
+Successfully created new keypair.
+Address:     0xef6ccc224892eb444164811d29965d4861bacfcf
+Private key: 0x9c11d896ebf1270366e0a6528c3ada29d74b0d06b4f12f0b6f603fd9310c1201
 ```
 
 Add both to `bridge.env` as `EVM_DESTINATION` and `EVM_DESTINATION_KEY`, in the same form as the other keys, and request POL for the address as in the deployment. 0.1 POL is more than enough for the test's mint and burn.
@@ -137,7 +145,7 @@ source ~/nimiq-bridge/bridge.env
 ./target/release/nimiq-rpc bridge-deposit "$NIMIQ_OPERATOR" "$NIMIQ_BRIDGE" "$LOCK_DATA" 1
 ```
 
-The command prints the transaction hash in `data`. Add it to `bridge.env`, for example `export LOCK_TX=517ec3016adab82f0a4887326d7ce017bac4286c41fe047a0b0d79c3532467c7`.
+The command prints the transaction hash in `data`. Add it to `bridge.env`, for example `export LOCK_TX=c8c7623383d42619f9f1ae2b916b5413bbce7a526ac9f5ad046d36207a6ff596`.
 
 A lock with a wrong nonce or a malformed destination can never be minted, and Nimiq does not check either. [Lock and mint](/bridge/how-it-works/lock-and-mint) explains why.
 
@@ -201,7 +209,7 @@ The first command must print a number below 1024. `cast send` prints `status 1 (
 
 ### Burn
 
-A burn names the Nimiq address that receives the NIM, as 20 raw bytes, and that address's next release nonce on the Nimiq bridge contract. Here the receiver is the operator, whose raw address is `NIMIQ_OPERATOR_RAW` from the deployment. Read the operator's release nonce, then burn 0.5 NIM, 50,000 luna, with the next one:
+A burn names the target, the Nimiq address that receives the NIM, as 20 raw bytes, and that address's next release nonce on the Nimiq bridge contract. Here the target is the operator, whose raw address is `NIMIQ_OPERATOR_RAW` from the deployment. Read the operator's release nonce, then burn 0.5 wNIM, 50,000 luna, with the next one:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
@@ -210,7 +218,7 @@ cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DESTINATION_KEY" --json "
   "burn(bytes,uint256,uint256)" "0x$NIMIQ_OPERATOR_RAW" "$BURN_NONCE" 50000 | jq -r .transactionHash
 ```
 
-The command prints the burn's transaction hash. Add it to `bridge.env`, for example `export BURN_TX=0xd442f2c7a173557c4c4e512a9231172b126345222bcf70b660b1e96609027c19`.
+The command prints the burn's transaction hash. Add it to `bridge.env`, for example `export BURN_TX=0xafa3787539b39e7e2db554da44db17cac4bce8b2630c0b4e4dddd4378b788536`.
 
 Releases to one address go in nonce order, so a burn with a later nonce waits until the burns before it are released. [Burn and release](/bridge/how-it-works/burn-and-release) explains the nonces.
 
@@ -242,14 +250,14 @@ RELEASE_PROOF=$(jq -r '
 ' ~/nimiq-bridge/burn-proof.json)
 ```
 
-Release the 0.5 NIM. The receiver signs the release, so the operator key sends it:
+Release the 0.5 NIM. The target signs the release, so the operator key sends it:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
 ./target/release/nimiq-rpc bridge-release "$NIMIQ_OPERATOR" "$NIMIQ_BRIDGE" "$BURN_RECORD" "$RELEASE_PROOF" "$RELEASE_INDEX" 0.5
 ```
 
-The value is what the operator receives. A release pays its fee out of the burned NIM rather than from the receiver's balance, so the value plus the fee must equal the burned amount. With a fee of 0.01 NIM, set with `--fee 0.01`, the value would be 0.49 NIM. This release has no fee, so the value is the full 0.5 NIM.
+The value is what the operator receives. A release pays its fee out of the burned NIM rather than from the target's balance, so the value plus the fee must equal the burned amount. With a fee of 0.01 NIM, set with `--fee 0.01`, the value would be 0.49 NIM. This release has no fee, so the value is the full 0.5 NIM.
 
 The command prints the transaction hash when the release is sent. The node checks the release before sending it and names the check that failed, if any.
 
@@ -261,7 +269,7 @@ Each item lists the command that checks it. A few seconds after the release, run
 | --- | --- | --- |
 | The relayer is running and current | `curl -s http://127.0.0.1:8080/relay-status` | `backlog` is 0 and `submitted_height` keeps rising |
 | The bridge contract holds what is still on Polygon | `./target/release/nimiq-rpc get "$NIMIQ_BRIDGE"` | `balance` is the creation deposit plus 50,000 luna: 1 NIM locked, 0.5 NIM released |
-| 0.5 NIM remain on Polygon | `cast call --rpc-url "$EVM_RPC_URL" "$POLYGON_BRIDGE" "balanceOf(address)(uint256)" "$EVM_DESTINATION"` | `50000`, which is 0.5 NIM at 5 decimals |
+| 0.5 wNIM remain on Polygon | `cast call --rpc-url "$EVM_RPC_URL" "$POLYGON_BRIDGE" "balanceOf(address)(uint256)" "$EVM_DESTINATION"` | `50000`, which is 0.5 wNIM at 5 decimals |
 | The mint nonce moved on | `cast call --rpc-url "$EVM_RPC_URL" "$POLYGON_BRIDGE" "mintNonces(address)(uint64)" "$EVM_DESTINATION"` | `1` |
 | The release nonce moved on | `rpc getBridgeNonce "[\"$NIMIQ_BRIDGE\", \"$NIMIQ_OPERATOR\"]"` | `data` is `1` |
 | The operator received the release | `./target/release/nimiq-rpc get "$NIMIQ_OPERATOR"` | `balance` is 1,051,000 luna lower than when you imported the operator key in the deployment: the oracle deposit (1,000), the bridge deposit (1,000,000) and the lock (100,000) went out, and the release (50,000) came back |

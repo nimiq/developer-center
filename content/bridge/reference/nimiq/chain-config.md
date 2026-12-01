@@ -46,7 +46,7 @@ pub struct ChainConfig {
 | `address_format` | `AddressFormat` | The address format of the other network, one of `Nimiq` or `Ethereum` (20 bytes), `Bitcoin` (20 to 64 bytes), or `Custom`. Used to check `source_contract` at creation |
 | `endianness` | `Endianness` | The byte order of the other network's encodings, `BigEndian` or `LittleEndian`. Informational only. No check reads it. The validation program's `LoadU64` and `LoadU32` operations name the byte order they read in |
 | `block_time` | `Duration` | The average time between blocks on the other network. Informational only. No check depends on it |
-| `validation_program` | `ValidationProgram` | The program that reads a burn record. See [The validation program](#the-validation-program) |
+| `validation_program` | `ValidationProgram` | The program that reads a burn record. See [the validation program](#the-validation-program) |
 | `max_proof_depth` | `u32` | The maximum number of record-tree levels in a release proof. Levels added later as the oracle reuses its slots do not count, so a proof [never expires](/bridge/how-it-works/oracles#proofs-grow-and-nothing-is-discarded) |
 | `source_contract` | `Vec<u8>` | The one contract on the other network whose records this bridge releases, in that network's address format |
 
@@ -175,6 +175,6 @@ Consensus rejects a bridge contract at creation if its configuration could accep
 | `source_contract` is a valid address in `address_format`, and not all zero bytes | A bridge that accepts records from no real contract |
 | `hash_function` is `Blake2b`, `Sha256` or `Keccak256` | A hash function the release path does not support. `Sha512` is rejected |
 | The oracle exists, is an oracle contract, and uses the same hash function | Proofs that can never match what the oracle stores |
-| The program contains no `Assert` and no `PushExpected` operation | Operations that exist for a validation mode releases never use, and that make every release fail |
+| The program contains no `Assert` and no `PushExpected` operation | Operations that exist for a validation mode releases never use, and that make every release invalid |
 
-The checks catch the mistakes that are visible in the configuration itself. They cannot catch a program that reads the wrong offsets, or a `source_contract` that is a real address but the wrong one. Such a bridge can fail to release burns, or read them incorrectly, and its configuration can never be corrected.
+The checks catch the mistakes that are visible in the configuration itself. They cannot catch a program that reads the wrong offsets, or a `source_contract` that is a real address but the wrong one. Such a bridge can leave burns unreleasable, or read them incorrectly, and its configuration can never be corrected.

@@ -1,6 +1,6 @@
 ---
 title: Oracle verifier
-description: Check both oracles and the wrapped supply against public chain data.
+description: Check both oracles and the wNIM supply against public chain data.
 icon: i-tabler-shield-check
 navigation:
   title: Oracle verifier
@@ -83,7 +83,7 @@ cargo build --release --bin oracle-verifier
 
 The verifier reads a TOML file in the relayer's format, but needs only the endpoints and addresses, never a key. Give it a file of its own rather than the relayer's `relayer.toml`, which holds the relayer's keys and points at a full node.
 
-The operator adds the history node's WebSocket endpoint to `bridge.env`, for example `export NIMIQ_HISTORY_WS=ws://127.0.0.1:8648/ws`, then writes the file from it:
+The operator adds the history node's WebSocket endpoint to `bridge.env`, for example `export NIMIQ_HISTORY_WS=ws://192.168.1.20:8648/ws` for a history node on another machine, then writes the file from it:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
@@ -135,7 +135,7 @@ An alarm outranks a check that could not complete, so a round with both exits wi
 
 ## 3. Run it regularly
 
-Run it every few hours. A stored EVM oracle header is compared only while the Nimiq node still holds its block, which with the default `max_epochs_stored` is at least one epoch, about 12 hours on mainnet. A round every few hours compares every header while it can be compared.
+Run it every few hours. A stored EVM oracle header is compared only while the Nimiq node still holds its block, which with the default `max_epochs_stored` is at least one epoch, about 12 hours. A round every few hours compares every header while it can be compared.
 
 Either set `watch_interval` in `[oracle_verifier]` to the seconds between rounds, which keeps the verifier running, or leave it unset and start a round from cron or a process supervisor, which can act on the exit code.
 

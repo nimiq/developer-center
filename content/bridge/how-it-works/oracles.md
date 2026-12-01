@@ -9,9 +9,9 @@ navigation:
 
 # Oracles
 
-Nimiq cannot read the state of an EVM network, and an EVM network cannot read the state of Nimiq. Each side therefore holds an **oracle contract**: a record of what happened on the other network. The relayer writes to it, and the local bridge contract checks transfer proofs against it.
+Nimiq cannot read the state of an EVM network, and an EVM network cannot read the state of Nimiq. Each side therefore holds an **oracle contract**, a record of what happened on the other network. The relayer writes to it, and the local bridge contract checks transfer proofs against it.
 
-An oracle holds no funds and moves nothing. It stores hashes, and it knows nothing about who is bridging what. Every transfer, in either direction, ultimately succeeds or fails on whether its proof reconciles against one of these two contracts.
+An oracle holds no funds and moves nothing. It stores hashes, and it knows nothing about who is bridging what. Every transfer, in either direction, ultimately depends on whether its proof reconciles against one of these two contracts.
 
 There are two of them, one per network, and they are not the same contract written twice. They share a storage construction and differ in everything else: what they hold, how often it is written, what their index means, and how much they understand about what they are storing.
 
@@ -33,7 +33,7 @@ A slot therefore commits to every value ever written to it, not only the most re
 
 Because a slot keeps a commitment to its whole history, a proof against an old write still resolves. It has to account for what came after it. The proof ends at the value the slot holds now, so it carries one additional node for each time the slot was written since.
 
-Nothing is ever thrown away, so no amount of delay can make a transfer unprovable. A fixed number of slots usually means eviction, where old entries are dropped and a proof built against one becomes worthless.
+Nothing is ever thrown away, so a delay makes a proof longer rather than worthless. A fixed number of slots usually means eviction, where old entries are dropped and a proof built against one becomes worthless.
 
 What grows instead is the cost, and it grows at a steady rate. A proof picks up one extra node each time the buffer rotates. On the EVM network a header arrives about every minute and there are 1024 slots, so a rotation takes roughly 17 hours.
 
@@ -107,7 +107,7 @@ Reading a slot with `getEntry` returns the current value of the slot an index wa
 
 Unlike the Nimiq oracle, this one knows what it is storing. It holds **Nimiq macro block headers**, and it checks each one before storing it.
 
-It has two jobs, and neither of them is specific to the bridge. It knows Nimiq's header format and it carries bytes outward for whoever calls it, but it knows nothing about transfers, wNIM or who is bridging. The same pair of oracles could serve a different pair of contracts without being changed.
+It has two jobs, and neither of them is specific to the bridge. It knows Nimiq's header format and it carries bytes outward for whoever calls it, but it knows nothing about transfers, tokens or who is bridging. The same pair of oracles could serve a different pair of contracts without being changed.
 
 ### What it stores and what it checks
 
@@ -166,7 +166,7 @@ One function sits outside the interface. `getDataForHeight` returns the index an
 
 The EVM oracle carries one function that has nothing to do with storing headers. `forward` takes a byte string, emits it as a `DataForwarded` event tagged with the caller's address, and stores nothing.
 
-This is the EVM network's only way to say something that Nimiq will hear. It is **permissionless**: any contract can call it, the owner is not involved, and the data is never inspected. The length is capped, and that is the only restriction.
+This is the EVM network's only way to say something that Nimiq will hear. It is **permissionless**. Any contract can call it, the owner is not involved, and the data is never inspected. The length is capped, and that is the only restriction.
 
 The relayer commits every record the forwarder emits, so the filtering happens at the far end. The bridge contract on Nimiq accepts a record only if the source address tagged onto it is the one contract that bridge was configured to accept. [Burn and release](/bridge/how-it-works/burn-and-release) covers how a burn travels this path.
 
@@ -176,4 +176,4 @@ On both networks, **only the owner of an oracle can write to it**. On Nimiq an `
 
 Reading, by contrast, is open to anyone on both networks, and the values needed to check an attestation independently are public on the source network.
 
-What that division means for the guarantees the bridge offers is covered in [Security and trust model](/bridge/security-and-trust).
+What that division means for the guarantees the bridge offers is covered in [security and trust model](/bridge/security-and-trust).

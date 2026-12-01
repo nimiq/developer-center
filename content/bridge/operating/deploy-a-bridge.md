@@ -161,20 +161,28 @@ cargo run --release --bin nimiq-address
 ```
 
 ```
-Address:       NQ78 RABU JNY2 C64P VUAG EAFK 8BKV AHVD 8PCU
-Address (raw): ca97c95be261897ef150729f342e7d547ad45d9c
-Public Key:    0c1c899679f9b86ee8a7ede6f37140d7131ffbba2cf8a1b4700037282262c6af
-Private Key:   9aae2349cca24562204881af106edeae6cd9c4fb5722ab9fdf85d737c25b2ef2
+Address:       NQ36 T9LS RYQD FNS0 UPGQ BJAY PXDT 6P52 RHNK
+Address (raw): da69acff0d7db40e5e185c95fbf9bb35ca2cc6d3
+Public Key:    a986055b4fe750613ee0f6874a457c3d75147d5a5a58c4ca5fc1a9d9405b7420
+Private Key:   f6c299cf03276422c0ffc1138f3b9403c08e33d1c29e57412025f064afe7aa7b
 ```
 
-The output above is an example. Every run creates a new key, so use the values your run prints. Create the two EVM keys by running `cast wallet new` twice. Each run prints an address and a private key.
+The output above is an example. Every run creates a new key, so use the values your run prints. Create the two EVM keys by running `cast wallet new` twice. Each run prints an address and a private key, for example:
+
+```
+Successfully created new keypair.
+Address:     0xd81c03f00360624fd1729c73ad0ff356937511c8
+Private key: 0x656773939cd24b0583d8a45b67380efdc13eb45d65895b4f0adf24094fe0b36d
+```
+
+The private key of the first run goes in `EVM_RELAYER_KEY`, and the private key of the second in `EVM_DEPLOYER_KEY`.
 
 Add your keys and your Amoy RPC URL to `bridge.env`. The `NQ` address needs quotes, because it contains spaces:
 
 ```bash
-export NIMIQ_OPERATOR="NQ78 RABU JNY2 C64P VUAG EAFK 8BKV AHVD 8PCU"   # Address
-export NIMIQ_OPERATOR_RAW=ca97c95be261897ef150729f342e7d547ad45d9c     # Address (raw)
-export NIMIQ_OPERATOR_KEY=9aae2349cca2...                              # Private Key
+export NIMIQ_OPERATOR="NQ36 T9LS RYQD FNS0 UPGQ BJAY PXDT 6P52 RHNK"   # Address
+export NIMIQ_OPERATOR_RAW=da69acff0d7db40e5e185c95fbf9bb35ca2cc6d3     # Address (raw)
+export NIMIQ_OPERATOR_KEY=f6c299cf0327...                              # Private Key
 export EVM_RELAYER_KEY=0x...                                           # first cast wallet new
 export EVM_DEPLOYER_KEY=0x...                                          # second cast wallet new
 export EVM_RPC_URL=https://...
@@ -204,11 +212,24 @@ source ~/nimiq-bridge/bridge.env
 
 The EVM oracle starts from an **anchor**, an [election block](/protocol/glossary#election-block) whose header it trusts without proof. Every later header is checked against it. The anchor must be at or before the creation of the Nimiq bridge contract in step 5, because a lock in a block before the anchor can never be proven. Taking the latest election block now meets that rule.
 
-All steps run in the commands terminal. Read the current block number, then the last election block at that number, with your number in place of `3456789`:
+All steps run in the commands terminal. Read the current block number, then the last election block at that number, with your number in place of `3508377`:
 
 ```bash
 ./target/release/nimiq-rpc block-number
-./target/release/nimiq-rpc last-election-block 3456789
+./target/release/nimiq-rpc last-election-block 3508377
+```
+
+Each command prints its number in `data`. The second one is the anchor:
+
+```
+RPCData {
+    data: 3508377,
+    metadata: (),
+}
+RPCData {
+    data: 3507210,
+    metadata: (),
+}
 ```
 
 Add `export ANCHOR_BLOCK=` followed by the election block number to `bridge.env`.
@@ -229,7 +250,7 @@ source ~/nimiq-bridge/bridge.env
 cast block-number --rpc-url "$EVM_RPC_URL"
 ```
 
-Add `export EVM_START_BLOCK=` followed by the number to `bridge.env`, for example `export EVM_START_BLOCK=1185`.
+Add `export EVM_START_BLOCK=` followed by the number to `bridge.env`, for example `export EVM_START_BLOCK=53291647`.
 
 Deploy the oracle with the relayer key, which makes the relayer its owner. The command prints the new contract's address:
 
@@ -242,7 +263,7 @@ cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_RELAYER_KEY" --json \
   | jq -r .contractAddress
 ```
 
-Add it to `bridge.env`, for example `export EVM_ORACLE=0x5fbdb2315678afecb367f032d93f642f64180aa3`.
+Add it to `bridge.env`, for example `export EVM_ORACLE=0xb8fd24458da759ea41c41c6430ad7c6724342c05`.
 
 ::callout{icon="i-tabler-alert-triangle" color="warning"}
 From here, the relayer has to start before the node drops the macro blocks after the anchor. The relayer submits every macro block header from the anchor on, and the node keeps them for `max_epochs_stored` epochs, about two days with this configuration. If the relayer starts later, it exits with an error naming the missing block, and the bridge needs a new EVM oracle on a newer anchor, as in [recover a relayer that stopped for too long](/bridge/operating/operator-actions#recover-a-relayer-that-stopped-for-too-long).
@@ -261,7 +282,7 @@ cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DEPLOYER_KEY" --json \
   | jq -r .contractAddress
 ```
 
-Add it to `bridge.env`, for example `export POLYGON_BRIDGE=0x8464135c8f25da09e49bc8782676a84730c318bc`. Then point the contract at the oracle from step 1:
+Add it to `bridge.env`, for example `export POLYGON_BRIDGE=0x1eb1b67484a14e0d445dfbac3cc7578c7711b28a`. Then point the contract at the oracle from step 1:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
@@ -273,7 +294,7 @@ cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DEPLOYER_KEY" \
 
 ## 3. Deploy the lock parser
 
-A [lock parser](/bridge/reference/evm/bridge-contract#lock-parsers) reads a Nimiq lock out of its history record when NIM on Polygon is minted. It takes no constructor arguments:
+A [lock parser](/bridge/reference/evm/bridge-contract#lock-parsers) reads a Nimiq lock out of its history record when wNIM is minted. It takes no constructor arguments:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
@@ -282,7 +303,7 @@ cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DEPLOYER_KEY" --json \
   | jq -r .contractAddress
 ```
 
-Add it to `bridge.env`, for example `export LOCK_PARSER=0x948b3c65b89df0b4894abe91e6d02fe579834f8f`.
+Add it to `bridge.env`, for example `export LOCK_PARSER=0x81b98e7f8c29a136230183bac3412f6bcaa99faf`.
 
 ## 4. Create the Nimiq oracle
 
@@ -305,17 +326,17 @@ The command prints the transaction hash in `data`. The new oracle's address is t
 
 ```bash
 curl -s http://127.0.0.1:8648 -H 'Content-Type: application/json' \
-  --data '{"jsonrpc":"2.0","id":1,"method":"getTransactionByHash","params":["6119e1384c18575ced820303a9da836bc006923b7577aed58e5c101ec2a210d4"]}' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"getTransactionByHash","params":["8492bd94c893c6447b377396d705655a23d8ef7da947e78eff56916caf6ce706"]}' \
   | jq -r .result.data.to
 ```
 
 ```
-NQ34 D1CT 7LB0 HBRN LVL5 JKSB UYJH CH1F FCJB
+NQ34 S5A4 KAR8 4D36 RYA0 7BN5 9BCM DJPM QFGM
 ```
 
 If it prints anything other than an `NQ` address, the transaction is not in a block yet. Run it again after a few seconds.
 
-Add it to `bridge.env` with quotes, for example `export NIMIQ_ORACLE="NQ34 D1CT 7LB0 HBRN LVL5 JKSB UYJH CH1F FCJB"`. Check the oracle:
+Add it to `bridge.env` with quotes, for example `export NIMIQ_ORACLE="NQ34 S5A4 KAR8 4D36 RYA0 7BN5 9BCM DJPM QFGM"`. Check the oracle:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
@@ -357,7 +378,7 @@ source ~/nimiq-bridge/bridge.env
 Deposit at least 10 NIM. Whether bridge contracts will require a minimum creation deposit is still being decided.
 ::
 
-Consensus rejects the transaction if it fails the [creation checks](/bridge/reference/nimiq/chain-config#creation-checks), and nothing is created. Read the new contract's address with the same `curl` command as in step 4 and this transaction's hash. Add it to `bridge.env` with quotes, for example `export NIMIQ_BRIDGE="NQ08 P0C8 XH3B 1PGR 0FQY H5MH LJJQ SBUX PPL4"`. Check the contract:
+Consensus rejects the transaction if it fails the [creation checks](/bridge/reference/nimiq/chain-config#creation-checks), and nothing is created. Read the new contract's address with the same `curl` command as in step 4 and this transaction's hash. Add it to `bridge.env` with quotes, for example `export NIMIQ_BRIDGE="NQ95 SX3Y PXNF G6KN BE11 E5JJ NL28 1U5N CM3R"`. Check the contract:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
@@ -368,7 +389,7 @@ source ~/nimiq-bridge/bridge.env
 RPCData {
     data: Account {
         address: Address(
-            "b8188f446b0de1903f1f896b1a4a58d2f9ebde84",
+            "d787fbfacf81a765b82171652b50480f0b665479",
         ),
         balance: Coin(
             1000000,
@@ -377,7 +398,7 @@ RPCData {
 ...
 ```
 
-It shows a `Bridge` account with `oracle_address` set to the oracle and `source_chain_id: 80002`. Step 6 needs the contract's raw address, the hex inside `Address( )` at the top. Add it to `bridge.env`, for example `export NIMIQ_BRIDGE_RAW=b8188f446b0de1903f1f896b1a4a58d2f9ebde84`.
+It shows a `Bridge` account with `oracle_address` set to the oracle and `source_chain_id: 80002`. Step 6 needs the contract's raw address, the hex inside `Address( )` at the top. Add it to `bridge.env`, for example `export NIMIQ_BRIDGE_RAW=d787fbfacf81a765b82171652b50480f0b665479`.
 
 ## 6. Link the EVM bridge contract to Nimiq
 
@@ -427,7 +448,7 @@ The lines print, in order:
 4. Your `LOCK_PARSER`
 5. `5`
 6. The relayer key's address, which `cast wallet address "$EVM_RELAYER_KEY"` prints
-7. Your `ANCHOR_BLOCK`, for example `3464010 [3.464e6]`. `cast` adds the same number in scientific notation in brackets.
+7. Your `ANCHOR_BLOCK`, for example `3507210 [3.507e6]`. `cast` adds the same number in scientific notation in brackets.
 
 `cast` prints addresses in mixed case, so compare them without regard to case. The Nimiq contracts were checked in steps 4 and 5.
 

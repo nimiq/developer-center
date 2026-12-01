@@ -23,7 +23,7 @@ The EVM oracle accepts only the macro block after the last one it holds. Every `
 - A submission not mined within two minutes is sent again, with a higher fee if the network's fees have risen past it.
 - On startup, the worker checks that the EVM oracle stores headers of the node's network, with the node's batch and epoch lengths. On a mismatch it stops.
 
-The node must still hold every macro block the oracle has yet to receive. A node keeps them for `max_epochs_stored` epochs, about 12 hours each on mainnet, so that setting decides how long the relayer can be stopped and still catch up.
+The node must still hold every macro block the oracle has yet to receive. A node keeps them for `max_epochs_stored` epochs, about 12 hours each, so that setting decides how long the relayer can be stopped and still catch up.
 
 ### EVM to Nimiq: burn records
 
@@ -151,7 +151,7 @@ The newest root published to the Nimiq oracle.
 | `oracle_index` | The Nimiq oracle index it was written at. `null` before the first one |
 
 ```json
-{ "merkle_root": "36a71fea8af1b5ef79220f7fea9e3500d10bf711fe9791b1fc81d66232a3a14d", "record_count": 1, "oracle_index": 0 }
+{ "merkle_root": "09e511da638c4bb5cbc2610db00d99f784ddbadf5774dd4aab7d4ab0876e5e67", "record_count": 1, "oracle_index": 0 }
 ```
 
 ### `GET /proof/:tx_hash`
@@ -171,16 +171,16 @@ The release proofs for the burns in an EVM transaction, one entry per log, again
 [
   {
     "record": {
-      "tx_hash": "839cbeecfe1eacce8398fc595b1f85732522fc4cface2666ac1b49153ad0fd8d",
-      "block_number": 74,
+      "tx_hash": "80aed3ee6006be91e99f055c0789d4575fa971256d0377b205f5d8baac4702b8",
+      "block_number": 53291906,
       "log_index": 1,
-      "record": "8464135c8f25da09e49bc8782676a84730c318bc1f61cbda…6396e91af",
-      "leaf": "36a71fea8af1b5ef79220f7fea9e3500d10bf711fe9791b1fc81d66232a3a14d"
+      "record": "1eb1b67484a14e0d445dfbac3cc7578c7711b28a1f61cbda…6396e91af",
+      "leaf": "09e511da638c4bb5cbc2610db00d99f784ddbadf5774dd4aab7d4ab0876e5e67"
     },
     "merkle_path": [
       { "hash": "0000000000000000000000000000000000000000000000000000000000000000", "left": true }
     ],
-    "merkle_root": "36a71fea8af1b5ef79220f7fea9e3500d10bf711fe9791b1fc81d66232a3a14d",
+    "merkle_root": "09e511da638c4bb5cbc2610db00d99f784ddbadf5774dd4aab7d4ab0876e5e67",
     "oracle_index": 0
   }
 ]
@@ -201,11 +201,11 @@ The workers retry whatever retrying can fix: an unreachable node, a lost connect
 The log names the reason, for example:
 
 ```
-ERROR polygon_bridge_monitor: Exiting error="The Nimiq->EVM worker stopped: The configured EVM oracle address holds no EvmOracle: 0x8464135c8f25da09e49bc8782676a84730c318bc does not answer the oracle's network ID: Contract call reverted with data: 0x"
+ERROR polygon_bridge_monitor: Exiting error="The Nimiq->EVM worker stopped: The configured EVM oracle address holds no EvmOracle: 0x1eb1b67484a14e0d445dfbac3cc7578c7711b28a does not answer the oracle's network ID: Contract call reverted with data: 0x"
 ```
 
 Because it exits instead of waiting, run it under a supervisor that restarts it or reports the exit.
 
 ## Running more than one
 
-A bridge needs one relayer. A second one with the same keys cannot cause a wrong release: every root either one writes covers real records, and a release is accepted once per nonce. It does waste resources. Most roots land twice, so the Nimiq oracle's slots are reused up to twice as fast, and the two relayers compete for the EVM oracle owner's transaction nonces, so the loser's submissions fail at the owner's expense.
+A bridge needs one relayer. A second one with the same keys cannot cause a wrong release. Every root either one writes covers real records, and a release is accepted once per nonce. It does waste resources. Most roots land twice, so the Nimiq oracle's slots are reused up to twice as fast, and the two relayers compete for the EVM oracle owner's transaction nonces, so the loser's submissions fail at the owner's expense.

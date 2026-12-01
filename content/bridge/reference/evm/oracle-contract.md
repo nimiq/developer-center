@@ -9,7 +9,7 @@ navigation:
 
 # Oracle contract (EVM)
 
-`EvmOracle` is the oracle contract on the EVM network. It records every Nimiq macro block header, in order, after checking that each one follows from the one before it, and the [bridge contract](/bridge/reference/evm/bridge-contract) checks every mint proof against it. It also forwards data from the EVM network to Nimiq. It is deployed separately from the bridge contract, which reads it through the `IOracle` interface. To understand how the oracle works and why it is built this way, read [Oracles](/bridge/how-it-works/oracles#the-evm-oracle).
+`EvmOracle` is the oracle contract on the EVM network. It records every Nimiq macro block header, in order, after checking that each one follows from the one before it, and the [bridge contract](/bridge/reference/evm/bridge-contract) checks every mint proof against it. It also forwards data from the EVM network to Nimiq. It is deployed separately from the bridge contract, which reads it through the `IOracle` interface. To understand how the oracle works and why it is built this way, read [oracles](/bridge/how-it-works/oracles#the-evm-oracle).
 
 ## State
 

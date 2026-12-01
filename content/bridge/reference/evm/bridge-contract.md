@@ -9,7 +9,7 @@ navigation:
 
 # Bridge contract (EVM)
 
-`PolygonBridge` is the bridge contract on the EVM network. It is also the wNIM token itself: wNIM balances are kept in this contract, and its address is the token's address. It mints wNIM when a lock on Nimiq is proven against the [EVM oracle](/bridge/reference/evm/oracle-contract), and it burns wNIM and forwards each burn through that oracle to Nimiq. The contract is named after Polygon, the first network it runs on, but it works on any EVM network that supports Blake2b hashing. To understand how a transfer works end to end, read [Lock and mint](/bridge/how-it-works/lock-and-mint) and [Burn and release](/bridge/how-it-works/burn-and-release).
+`PolygonBridge` is the bridge contract on the EVM network. It is also the wNIM token itself. wNIM balances are kept in this contract, and its address is the token's address. It mints wNIM when a lock on Nimiq is proven against the [EVM oracle](/bridge/reference/evm/oracle-contract), and it burns wNIM and forwards each burn through that oracle to Nimiq. The contract is named after Polygon, the first network it runs on, but it works on any EVM network that supports Blake2b hashing. To understand how a transfer works end to end, read [lock and mint](/bridge/how-it-works/lock-and-mint) and [burn and release](/bridge/how-it-works/burn-and-release).
 
 ## Token
 
@@ -165,7 +165,7 @@ function burn(bytes memory target, uint256 nimiq_nonce, uint256 amount) external
 | `nimiq_nonce` | The target's [next release nonce](/bridge/how-it-works/burn-and-release#the-nonce-has-to-be-right) on Nimiq. Only its range is checked here. Whether it is the right one is checked on Nimiq, at release |
 | `amount` | The wNIM to burn, in luna |
 
-`burn` destroys `amount` of the caller's wNIM, [forwards the burn](/bridge/how-it-works/burn-and-release#_1-burn-wnim) to the oracle's `forward`, and emits `TokensBurned`.
+`burn` destroys `amount` of the caller's wNIM, [forwards the burn](/bridge/how-it-works/burn-and-release#_1-burn-nim-on-the-evm-network) to the oracle's `forward`, and emits `TokensBurned`.
 
 The forwarded data is 136 bytes, packed in this order:
 

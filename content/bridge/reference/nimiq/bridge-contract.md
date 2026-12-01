@@ -30,7 +30,7 @@ pub struct BridgeContract {
 | `oracle_address` | `Address` | The oracle contract every release proof is checked against. Fixed at creation |
 | `balance` | `Coin` | The NIM the contract holds, made up of the creation deposit and every lock, minus every release. A release cannot take it below the creation deposit |
 | `source_chain_id` | `u32` | The chain id of the other network. Every record a release carries must name it |
-| `chain_config` | `ChainConfig` | How the contract reads the other network's records. See [Chain configuration](/bridge/reference/nimiq/chain-config) |
+| `chain_config` | `ChainConfig` | How the contract reads the other network's records. See [chain configuration](/bridge/reference/nimiq/chain-config) |
 | `transaction_count` | `u64` | Starts at 0 and increases by one with every lock and every release. No check reads it |
 
 Read through RPC, a bridge account shows its balance, `owner`, `oracleAddress`, `sourceChainId` and `transactionCount`. It does not show the chain configuration, which is only in the transaction that created the contract.
@@ -64,7 +64,7 @@ The creation deposit stays in the contract for good. No transaction can withdraw
 
 ## Locks
 
-Any ordinary transaction to a bridge contract is a lock. Its value is added to the balance, and the transaction count increases by one. Nimiq does not read a lock's `recipient_data`. The layout the EVM bridge contract expects is described in [Lock and mint](/bridge/how-it-works/lock-and-mint), and it is only enforced when the mint is attempted.
+Any ordinary transaction to a bridge contract is a lock. Its value is added to the balance, and the transaction count increases by one. Nimiq does not read a lock's `recipient_data`. The layout the EVM bridge contract expects is described in [lock and mint](/bridge/how-it-works/lock-and-mint), and it is only enforced when the mint is attempted.
 
 Signaling transactions to a bridge contract are invalid.
 

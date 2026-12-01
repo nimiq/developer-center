@@ -32,7 +32,7 @@ The private keys on this page belong to public test accounts that anyone can use
 
 The commands are for bash or zsh on macOS or Linux. On Windows, run them in WSL.
 
-Make sure [Docker](https://docs.docker.com/get-started/get-docker/), [Rust](https://rustup.rs), [Node.js](https://nodejs.org/en/download) with npm, [Foundry](https://book.getfoundry.sh/getting-started/installation), [jq](https://jqlang.org/download/), [Python](https://www.python.org/downloads/) 3.10 or later, and [Git](https://git-scm.com/downloads) are installed and up to date. For Rust, `rustup update` installs the latest stable version. For Node.js, use the latest LTS version. Docker must be running.
+Make sure [Docker](https://docs.docker.com/get-started/get-docker/), [Rust](https://rustup.rs), [Node.js](https://nodejs.org/en/download) with npm, [Foundry](https://book.getfoundry.sh/getting-started/installation), [jq](https://jqlang.org/download/), [Python](https://www.python.org/downloads/), and [Git](https://git-scm.com/downloads) are installed and up to date. For Rust, `rustup update` installs the latest stable version. For Node.js, use the latest LTS version. Docker must be running.
 
 The guide uses three terminals. Each step names the terminal it runs in.
 
@@ -161,15 +161,17 @@ Whenever a step says to add a line to `bridge.env`, add it at the end of the fil
 
 ## 3. Check the node
 
+In the commands terminal, check that the node has consensus:
+
 ```bash
 ./target/release/nimiq-rpc is-consensus-established
 ```
 
-Run it until it prints `data: true`, which takes a few seconds after the start. If it keeps printing `false`, check in the node terminal that all three containers run: press Ctrl+C to stop following the log, then run `docker compose -f tests/e2e/docker/compose.yaml ps`. It must list `nimiq-validator`, `nimiq` and `anvil`. If one is missing, run the commands of step 1 in the node terminal again.
+Run it until it prints `data: true`, which takes a few seconds after the start. If it keeps printing `false`, check in the node terminal that all three containers run. Press Ctrl+C to stop following the log, then run `docker compose -f tests/e2e/docker/compose.yaml ps`. It must list `nimiq-validator`, `nimiq` and `anvil`. If one is missing, run the commands of step 1 in the node terminal again.
 
 ## 4. Create and fund the operator key
 
-Create the Nimiq operator key:
+In the commands terminal, create the Nimiq operator key:
 
 ```bash
 cargo run --release --bin nimiq-address
@@ -212,7 +214,7 @@ source ~/nimiq-bridge/local/bridge.env
 
 ## 5. Deploy the contracts
 
-These are steps 1 to 7 of [deploy a bridge](/bridge/operating/deploy-a-bridge), which explains each one.
+These are steps 1 to 7 of [deploy a bridge](/bridge/operating/deploy-a-bridge), which explains each one. All its commands run in the commands terminal.
 
 ### Deploy the EVM oracle
 
@@ -406,7 +408,7 @@ curl -s http://127.0.0.1:8080/relay-status
 
 ## 7. Lock and mint
 
-The test transfer locks 1 NIM on Nimiq and mints it on the EVM side, then burns 0.5 NIM and releases them on Nimiq. The EVM side uses anvil's account #2, which is already funded. Add it to `bridge.env`:
+The test transfer locks 1 NIM on Nimiq and mints it on the EVM side, then burns 0.5 wNIM and releases 0.5 NIM on Nimiq. The EVM side uses anvil's account #2, which is already funded. All its commands run in the commands terminal. Add it to `bridge.env`:
 
 ```bash
 export EVM_DESTINATION=0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC
@@ -465,7 +467,7 @@ The single zero hash at the end is the [ring segment](/bridge/reference/evm/orac
 
 ## 8. Burn and release
 
-Burn 0.5 NIM on the EVM side, back to the operator. The command prints the burn's transaction hash:
+In the commands terminal, burn 0.5 wNIM on the EVM side, back to the operator. The command prints the burn's transaction hash:
 
 ```bash
 source ~/nimiq-bridge/local/bridge.env
@@ -511,7 +513,7 @@ A few seconds after the release, run these in the commands terminal, after `sour
 | Command | Expected |
 | --- | --- |
 | `./target/release/nimiq-rpc get "$NIMIQ_BRIDGE"` | `balance` is `1050000`: the 10 NIM deposit plus 1 NIM locked, minus 0.5 NIM released |
-| `cast call --rpc-url "$EVM_RPC_URL" "$POLYGON_BRIDGE" "balanceOf(address)(uint256)" "$EVM_DESTINATION"` | `50000`, 0.5 NIM still on the EVM side |
+| `cast call --rpc-url "$EVM_RPC_URL" "$POLYGON_BRIDGE" "balanceOf(address)(uint256)" "$EVM_DESTINATION"` | `50000`, 0.5 wNIM still on the EVM side |
 | `cast call --rpc-url "$EVM_RPC_URL" "$POLYGON_BRIDGE" "mintNonces(address)(uint64)" "$EVM_DESTINATION"` | `1` |
 | `rpc getBridgeNonce "[\"$NIMIQ_BRIDGE\", \"$NIMIQ_OPERATOR\"]"` | `"data":1` |
 | `./target/release/nimiq-rpc get "$NIMIQ_OPERATOR"` | `balance` is `8949000`: the 100 NIM from step 4, minus the oracle deposit (0.01 NIM), the bridge deposit (10 NIM) and the lock (1 NIM), plus the release (0.5 NIM) |
