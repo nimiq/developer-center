@@ -117,18 +117,20 @@ npm run dev -- --host
 
 Tell the developer:
 
-1. Note the **Network URL** from the terminal (e.g. `http://192.168.x.x:5173`). Do not use `localhost`.
+1. Note the **Network URL** from the terminal (e.g. `http://192.168.x.x:5173`). Do not use `localhost`, unless the port is forwarded with `adb reverse` (needed to test widgets: see the Widgets section of SKILL.md).
 2. Open **Nimiq Pay** on their phone.
-3. Go to **Mini Apps**.
-4. Enter the Network URL.
-5. Verify they see the provider response on screen.
+3. Turn on **Allow local Mini Apps** in Nimiq Pay's hidden developer menu: open the menu on Home, press and hold **Settings** for 3 seconds, and turn it on under **Local Mini Apps**. Without it, Nimiq Pay refuses the http URL with "Enter a valid app URL".
+4. Go to **Mini Apps**.
+5. Enter the Network URL.
+6. Verify they see the provider response on screen.
 
 **Do not continue until the developer confirms the connection works.** If it fails, troubleshoot:
+- Is **Allow local Mini Apps** on in the developer menu?
 - Are the phone and dev machine on the same Wi-Fi network?
 - Is the app opened through Nimiq Pay, not a regular browser?
 - If using secure-context-only APIs (like `crypto.randomUUID()`), add a fallback. They may not work over HTTP on LAN.
 
-If the app involves payments or staking, suggest testing on testnet first. Nimiq Pay has a hidden dev menu: long-press the settings button for 10 seconds to reveal it, then switch to Testnet. Testnet only affects Nimiq provider operations. EVM operations stay on mainnet.
+If the app involves payments or staking, suggest testing on testnet first. Nimiq Pay has a hidden developer menu: open the menu on Home and press and hold **Settings** for 3 seconds to reveal it, then switch to Testnet. Testnet only affects Nimiq provider operations. EVM operations stay on mainnet.
 
 ## Step 6 — Build
 

@@ -434,8 +434,9 @@ http://192.168.1.42:5173
 
 1. Make sure your phone and dev machine are on the same Wi-Fi network.
 2. Open **Nimiq Pay**.
-3. Go to **Mini Apps**.
-4. Enter your network URL: `http://<your-ip>:5173`
+3. Turn on **Allow local Mini Apps** in Nimiq Pay's developer menu, as [Load a Local Mini App](/mini-apps/development/load-local-mini-app#allow-local-mini-apps) shows.
+4. Go to **Mini Apps**.
+5. Enter your network URL: `http://<your-ip>:5173`
 
 Open your mini app and wait for the provider to initialize. Once the button becomes enabled, tap **Run 3 requests**.
 

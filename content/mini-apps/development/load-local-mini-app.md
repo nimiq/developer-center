@@ -62,11 +62,27 @@ export default defineConfig({
 Then run with the env variable set: `VITE_HMR_HOST=<your-LAN-IP> npm run dev -- --host`. Outside Docker, the default Vite config works without this.
 ::
 
+## Allow local Mini Apps
+
+Nimiq Pay opens Mini Apps over https. To open your dev server over plain http, first turn on a setting in Nimiq Pay's hidden developer menu:
+
+1. Open **Nimiq Pay** on your phone, and open the menu on Home.
+2. Press and hold **Settings** for 3 seconds. The developer menu opens.
+3. Under **Local Mini Apps**, turn on **Allow local Mini Apps**.
+
+Nimiq Pay then opens Mini Apps from `localhost`, from private IPv4 addresses such as `192.168.1.42` and from `.local` hosts, over http too, both from the Mini Apps search and from deep links. A deep link to such an address always asks first, with the sheet "Open this mini app?". The search still refuses any other `http://` address, and every local one while the setting is off, with "Enter a valid app URL". A deep link to one of them opens nothing.
+
+::callout{icon="i-tabler-alert-triangle" color="warning" title="Keep it off when you don't need it"}
+Anyone on your network can tamper with a page served over plain http. The developer menu says so next to the setting, which is meant for testing your own Mini App.
+::
+
 ## Open your local app in Nimiq Pay
 
 1. Open **Nimiq Pay** on your phone.
 2. Go to **Mini Apps**.
-3. Enter your network URL in the Custom URL field: `http://<your-ip>:5173`.
+3. Enter your network URL in the **Search or enter App URL** field: `http://<your-ip>:5173`.
+
+Nimiq Pay adds `http://` to an IPv4 address or `localhost` typed without it. For a `.local` host, type `http://` yourself.
 
 ::callout{color="neutral" title="Secure-Context APIs"}
 
@@ -77,11 +93,13 @@ If your app uses one of these APIs, feature-detect it and add a fallback. For ID
 
 Your app should load inside Nimiq Pay. You can also test [this demo](https://github.com/Eligioo/nimiq-mini-app-demo) to see a working mini app.
 
+Android doesn't load widgets from a plain-http address on your network. To test widgets from your dev server, open it on `localhost` instead, which should work, or serve it over https if they still don't load. [Test with a local dev server](/mini-apps/widgets/testing#test-with-a-local-dev-server) explains how.
+
 ## Test on testnet
 
-Nimiq Pay has a hidden dev menu with a network switch for testing without real funds.
+Nimiq Pay's hidden developer menu also has a network switch for testing without real funds.
 
-To access it: open the app menu and long-press the settings button for 10 seconds. A dev menu appears with three network options:
+To access it: open the menu on Home and press and hold **Settings** for 3 seconds. The developer menu opens, with three network options under **Network**:
 
 - **Default**: follows the build type (dev builds use testnet, production builds use mainnet)
 - **Mainnet**: force mainnet regardless of build type

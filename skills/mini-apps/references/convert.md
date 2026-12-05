@@ -76,7 +76,7 @@ Follow the approved plan. For each change:
 After all changes are complete, verify the connection:
 
 1. Start the dev server with `npm run dev -- --host`
-2. Tell the developer to open the Network URL in Nimiq Pay on their phone
+2. Tell the developer to turn on **Allow local Mini Apps** in Nimiq Pay's hidden developer menu (open the menu on Home, press and hold **Settings** for 3 seconds), then open the Network URL in Nimiq Pay on their phone
 3. Confirm the provider connects and the converted functionality works
 
 ## When the conversion is complete

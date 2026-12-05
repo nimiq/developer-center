@@ -117,6 +117,12 @@ const id = await requestDeviceIdentifier({ reason: 'Leaderboard ranking' })
 
 The first call per origin prompts the user with the `reason` you provide; subsequent calls resolve silently. For privacy properties, error handling, and TypeScript types, see [Device Identifier in Mini Apps](/mini-apps/features/device-identifier).
 
+## Widgets
+
+A Mini App can put live cards on the Nimiq Pay Home screen, such as an order on its way or a points balance. Nimiq Pay draws each card from JSON your Mini App sends, and can keep it current after your Mini App closes. Widgets are an Experimental feature: users turn them on in Nimiq Pay under **Settings > Experimental > Home screen widgets**.
+
+See [Home Screen Widgets for Mini Apps](/mini-apps/widgets) for how they work, or follow [Add Your First Widget](/mini-apps/widgets/quickstart) to put your first widget on Home.
+
 ## Security and Permissions
 
 Every sensitive action requires explicit user approval through native dialogs that mini apps cannot bypass. Your app runs in a secure sandbox with no direct access to private keys. The Nimiq Pay app mediates all wallet operations.
@@ -138,7 +144,7 @@ Once your mini app is published, you can share it using a deeplink that opens it
 nimiqpay://miniapp?url=your-app.com
 ```
 
-When a user taps this link on their phone, Nimiq Pay opens and loads your mini app with full provider access. If the URL is not in the Nimiq Pay mini app list or has never been accessed before, Nimiq Pay displays a warning before proceeding.
+When a user taps this link on their phone, Nimiq Pay opens and loads your mini app with full provider access. If the URL is not in the Nimiq Pay mini app list, has never been accessed before or points to a local dev server, Nimiq Pay displays a warning before proceeding.
 
 **HTTPS link**
 
@@ -146,4 +152,4 @@ When a user taps this link on their phone, Nimiq Pay opens and loads your mini a
 https://nimpay.app/miniapps/open/your-app.com
 ```
 
-Tapping this link opens the mini app the same way. It works with any domain.
+Tapping this link opens the mini app the same way. It works with any public domain. A link to a local dev server opens only while **Allow local Mini Apps** is on ([Load a Local Mini App](/mini-apps/development/load-local-mini-app#allow-local-mini-apps)).

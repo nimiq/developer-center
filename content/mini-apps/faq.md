@@ -75,7 +75,7 @@ No. AI tools are entirely optional. The [Build with AI](/mini-apps/development/b
 
 ### How do I test my mini app during development?
 
-Run your dev server with network access enabled, then open Nimiq Pay on a phone connected to the same Wi-Fi network. Go to Mini Apps and enter your local network URL in the Custom URL field. Nimiq Pay also has a hidden dev menu that lets you switch to testnet: open the app menu and long-press the settings button for 10 seconds.
+Run your dev server with network access enabled, then open Nimiq Pay on a phone connected to the same Wi-Fi network. Turn on **Allow local Mini Apps** in Nimiq Pay's hidden developer menu, as [Load a Local Mini App](/mini-apps/development/load-local-mini-app#allow-local-mini-apps) shows. Then go to Mini Apps and enter your local network URL in the **Search or enter App URL** field. The same developer menu lets you switch to testnet: open the menu on Home and press and hold **Settings** for 3 seconds.
 
 ### How do I test my mini app with NIM?
 
@@ -115,4 +115,4 @@ Anything you ship in your mini app's frontend bundle is visible to anyone who op
 
 ### How do I deploy my mini app?
 
-Anywhere a web app can be hosted. Vercel, Netlify, Cloudflare Pages, or your own server. Once your mini app is reachable over HTTPS, paste the URL into Nimiq Pay's Custom URL field to load it for testing, or submit it for listing in Nimiq Pay.
+Anywhere a web app can be hosted. Vercel, Netlify, Cloudflare Pages, or your own server. Once your mini app is reachable over HTTPS, type the URL into the **Search or enter App URL** field on Nimiq Pay's Mini Apps screen to load it for testing, or submit it for listing in Nimiq Pay.

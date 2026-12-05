@@ -104,13 +104,17 @@ Nimiq Pay exposes the Nimiq network it runs on at `window.nimiqPay.network` (`'m
 
 If a Mini App needs fullscreen, offer a clear user control such as **Go Fullscreen** and call `window.nimiqPay.requestFullscreen()` when the user selects it. `@nimiq/mini-app-sdk` 0.2.3 and later exports matching `requestFullscreen()`, `exitFullscreen()`, `getFullscreen()`, and `onFullscreenChange()` helpers. Nimiq Pay adds no approval prompt. Track native exits, check host availability, and handle rejected calls.
 
+## Widgets
+
+Widgets are an Experimental feature: users turn them on in **Settings > Experimental > Home screen widgets**. A Mini App declares its widgets in `nimiq-pay-widgets.json` next to its `index.html`, and calls `window.nimiqPay.widgets` (`add`, `update`, `setToken`, `remove`, `list`). `@nimiq/mini-app-sdk` has no widget functions. Check for `window.nimiqPay?.widgets` before offering **Add to Home**, and show rejections (`{ code, message, type }`) on the page. Nimiq Pay fetches the widget file, the widget images and the refresh URLs from its own web view, so they must be on the Mini App's origin over https and send `Access-Control-Allow-Origin: *`, not the Mini App's origin, on every answer, 404s included. The widget icon (the page's `apple-touch-icon` or icon link, or `/favicon.ico`) needs `Access-Control-Allow-Origin` on every answer too. A refresh with a token or the user's addresses comes after a CORS preflight: answer the `OPTIONS` request with a 2xx status, `Access-Control-Allow-Origin` and `Access-Control-Allow-Headers: Authorization, Nimiq-Pay-Addresses`, or those refreshes fail. To test widgets from a local dev server, turn on **Allow local Mini Apps** in Nimiq Pay's developer menu, make the dev server send `Access-Control-Allow-Origin: *` (Vite: `server.cors: true`, since Vite's default answers only `http` and `https` pages on `localhost`, and Nimiq Pay's page on iOS isn't one), and open it at `http://localhost:<port>`, through `adb reverse tcp:<port> tcp:<port>` on Android or in the iOS Simulator. Android blocks Nimiq Pay's plain-http widget requests to a LAN address as mixed content; `localhost` is normally exempt, so this should work. If widgets still don't load, serve the Mini App over https.
+
 ## External APIs and backends
 
 Mini apps can and should call external APIs and use server-side backends. This makes mini apps richer. The only constraint is that wallet operations (payments, signing, account access) must go through the injected providers.
 
-When the mini app calls a backend the developer controls, the backend must include the mini app's origin in its `Access-Control-Allow-Origin` response header. The origin is the URL Nimiq Pay loaded the mini app from.
+When the mini app calls a backend the developer controls, the backend must include the mini app's origin in its `Access-Control-Allow-Origin` response header. The origin is the URL Nimiq Pay loaded the mini app from. Widget requests are the exception: Nimiq Pay sends the requests for the widget file, widget images and refresh URLs from its own web view, not from the mini app, so those answers need `Access-Control-Allow-Origin: *`. The mini app's origin there makes every widget request fail.
 
-In dev, the mini app runs in Nimiq Pay on a phone, so `localhost` from inside the WebView resolves to the phone, not the dev machine. If the backend also runs locally during dev, point `fetch` URLs at the dev machine's LAN IP (e.g. `http://192.168.x.x:3000`), not `localhost`.
+In dev, Nimiq Pay opens a plain-http dev server only while **Allow local Mini Apps** is on in its developer menu (open the menu on Home, press and hold **Settings** for 3 seconds). It covers `localhost`, `.local` hosts and private IPv4 addresses. The Mini App runs in Nimiq Pay on a phone, so `localhost` from inside the WebView resolves to the phone, not the dev machine, unless the port is forwarded with `adb reverse tcp:<port> tcp:<port>`. If the backend also runs locally during dev, point `fetch` URLs at the dev machine's LAN IP (e.g. `http://192.168.x.x:3000`), not `localhost`, or forward the backend's port too.
 
 ## Approval dialog UX
 
@@ -118,7 +122,7 @@ Do not fire multiple provider calls that require user confirmation in rapid sequ
 
 ## Testing on testnet
 
-Nimiq Pay has a hidden dev menu with a network switch. Long-press the settings button for 10 seconds to reveal it. Options: Default, Mainnet, Testnet.
+Nimiq Pay has a hidden developer menu with a network switch. Open the menu on Home and press and hold **Settings** for 3 seconds to reveal it. Options: Default, Mainnet, Testnet.
 
 The testnet switch only affects Nimiq provider operations. EVM operations continue running against mainnet chains. For EVM testing, developers can add custom chains (e.g. Sepolia) using `wallet_addEthereumChain`.
 
@@ -144,6 +148,8 @@ Documentation:
 - [Load a Local Mini App](https://nimiq.dev/raw/mini-apps/development/load-local-mini-app.md)
 - [Using EVM Tokens in Mini Apps](https://nimiq.dev/raw/mini-apps/features/evm-tokens.md)
 - [Fullscreen in Mini Apps](https://nimiq.dev/raw/mini-apps/features/fullscreen.md)
+- [Home Screen Widgets](https://nimiq.dev/raw/mini-apps/widgets/index.md)
+- [Widgets JavaScript API](https://nimiq.dev/raw/mini-apps/widgets/javascript-api.md)
 - [Nimiq Provider API](https://nimiq.dev/raw/mini-apps/api-reference/nimiq-provider.md)
 - [Ethereum Provider API](https://nimiq.dev/raw/mini-apps/api-reference/ethereum-provider.md)
 

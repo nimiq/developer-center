@@ -65,6 +65,7 @@ const miniAppsNavigationOrder = [
   'tutorials',
   'development',
   'features',
+  'widgets',
   'api-reference',
   'faq',
 ] as const
@@ -80,6 +81,7 @@ const miniAppsChildOrder: Record<string, readonly string[]> = {
   'tutorials': ['mini-app-tutorial', 'dual-chain-mini-app-tutorial'],
   'development': ['load-local-mini-app', 'build-with-ai'],
   'features': ['evm-tokens', 'localization', 'device-identifier', 'fullscreen'],
+  'widgets': ['', 'quickstart', 'keep-widgets-current', 'per-user-widgets', 'images-and-backgrounds', 'gallery-and-translations', 'testing', 'versions', 'widget-file', 'content-and-states', 'javascript-api', 'refresh-endpoint', 'errors', 'limits'],
   'api-reference': ['', 'nimiq-provider', 'ethereum-provider'],
 }
 

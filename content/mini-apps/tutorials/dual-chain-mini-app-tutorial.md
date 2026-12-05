@@ -353,8 +353,9 @@ http://192.168.1.42:5173
 
 1. Make sure your phone and dev machine are on the same Wi‑Fi network.
 2. Open **Nimiq Pay**.
-3. Go to **Mini Apps**.
-4. Enter your network URL: `http://<your-ip>:5173`
+3. Turn on **Allow local Mini Apps** in Nimiq Pay's developer menu, as [Load a Local Mini App](/mini-apps/development/load-local-mini-app#allow-local-mini-apps) shows.
+4. Go to **Mini Apps**.
+5. Enter your network URL: `http://<your-ip>:5173`
 
 Open your mini app, tap **Run Nimiq flow**, then tap **Run Ethereum flow**.
 
@@ -369,7 +370,7 @@ You should see:
   The Ethereum success path requires at least one account available through Nimiq Pay.
 
 **Cannot open local URL from phone**\
-  Restart the dev server with `--host`, then use the terminal's Network URL.
+  Restart the dev server with `--host`, then use the terminal's Network URL. If Nimiq Pay answers "Enter a valid app URL", turn on **Allow local Mini Apps** ([Load a Local Mini App](/mini-apps/development/load-local-mini-app#allow-local-mini-apps)).
 
 **Secure-context-only API missing**\
   If your app uses APIs such as `crypto.randomUUID()`, they may be unavailable when the mini app is loaded from a local network URL like `http://<your-ip>:5173`. Add feature detection and a fallback, or use local HTTPS if the API is required.
