@@ -119,9 +119,9 @@ The first call per origin prompts the user with the `reason` you provide; subseq
 
 ## Widgets
 
-A Mini App can put live cards on the Nimiq Pay Home screen, such as an order on its way or a points balance. Nimiq Pay draws each card from JSON your Mini App sends, and can keep it current after your Mini App closes. Widgets are an Experimental feature: users turn them on in Nimiq Pay under **Settings > Experimental > Home screen widgets**.
+A Mini App can put live cards in Nimiq Pay's My Apps, the pages one swipe from Home, such as an order on its way or a points balance. Nimiq Pay draws each card from JSON your Mini App sends, and can keep it current after your Mini App closes. Widgets are an Experimental feature: users turn them on in Nimiq Pay under **Settings > Experimental > My Apps widgets**.
 
-See [Home Screen Widgets for Mini Apps](/mini-apps/widgets) for how they work, or follow [Add Your First Widget](/mini-apps/widgets/quickstart) to put your first widget on Home.
+See [Widgets for Mini Apps](/mini-apps/widgets) for how they work, or follow [Add Your First Widget](/mini-apps/widgets/quickstart) to put your first widget in My Apps.
 
 ## Security and Permissions
 

@@ -13,7 +13,7 @@ navigation:
 
 ## Example
 
-The Lumen Coffee file, with three widgets:
+The Lumen Coffee file, with three widgets. The first, `order`, is the app's default widget ([Default widget and default shape](#default-widget-and-default-shape)):
 
 <!-- example: file -->
 ```json
@@ -25,7 +25,7 @@ The Lumen Coffee file, with three widgets:
       "id": "order",
       "name": "Order status",
       "description": "Follows your order from the counter to pickup.",
-      "sizes": ["4x1", "2x2", "4x2"],
+      "sizes": ["4x1", "2x2", "4x3"],
       "content": {
         "label": "Your order",
         "value": { "text": "No order in progress" },
@@ -50,7 +50,7 @@ The Lumen Coffee file, with three widgets:
       "id": "points",
       "name": "Lumen points",
       "description": "Your loyalty points, refreshed from our server.",
-      "sizes": ["2x2"],
+      "sizes": ["2x2", "2x1"],
       "images": {
         "card": { "url": "./images/points-card.webp", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" }
       },
@@ -66,7 +66,7 @@ The Lumen Coffee file, with three widgets:
       "id": "menu",
       "name": "Today's specials",
       "description": "What's on the counter today, with prices in NIM.",
-      "sizes": ["4x2"],
+      "sizes": ["4x3"],
       "images": {
         "warm": { "url": "./images/specials-warm.webp", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" }
       },
@@ -93,7 +93,7 @@ Each `sha256` must be the SHA-256 of your image file, as [Images and Backgrounds
 
 Put the file in your Mini App's folder, next to its `index.html`. For a Mini App at the root of `https://your-app.com`, that is `https://your-app.com/nimiq-pay-widgets.json`.
 
-Nimiq Pay looks for the file from the path of the first page your Mini App loads, on the origin Nimiq Pay opened. It keeps that page's result for as long as your Mini App stays open, wherever the page navigates. A launch that redirects to another origin, `www.` included, gets no `window.nimiqPay` there, so it can't use widgets.
+When your Mini App makes its first widget call, Nimiq Pay looks for the file from the path of the first page your Mini App loaded, on the origin Nimiq Pay opened. It keeps that page's result for as long as your Mini App stays open, wherever the page navigates. When the user presses and holds your Mini App in My Apps, it looks from the URL My Apps holds the Mini App by ([Listed Mini Apps](#listed-mini-apps)). A launch that redirects to another origin, `www.` included, gets no `window.nimiqPay` there, so it can't use widgets.
 
 Nimiq Pay takes that path as a folder, then tries its two nearest parent folders, then the site root:
 
@@ -127,7 +127,7 @@ A tap on a card opens your Mini App at the card's `path`, and that page searches
 
 ### Listed Mini Apps
 
-For a Mini App listed in Nimiq Pay (your [nimiq/awesome listing](/mini-apps/development/mini-app-icon#set-your-icon-with-a-listing-logo)), **Find widgets from more Mini Apps** in the gallery looks for the file only in the folder of your listing's URL, taking its path as a folder. For the URL `https://your-app.com/coffee`, serve `https://your-app.com/coffee/nimiq-pay-widgets.json`.
+My Apps holds a Mini App by its URL. For a Mini App listed in Nimiq Pay (your [nimiq/awesome listing](/mini-apps/development/mini-app-icon#set-your-icon-with-a-listing-logo)), that is the URL in your listing. When the user presses and holds the Mini App in My Apps, Nimiq Pay searches for the file from that URL, taking its path as a folder, as the table above shows. For the URL `https://your-app.com/coffee`, serve `https://your-app.com/coffee/nimiq-pay-widgets.json`.
 
 ### A Mini App in a project folder
 
@@ -170,8 +170,8 @@ Widget icons load without cookies, as cross-origin images. So the icon's answer 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `v` | number | Yes | The file format: `1`. Any other value, the string `"1"` included, makes the file invalid. |
-| `name` | string | No | Your Mini App's name. Your widgets show it in their header instead of your site's address, which stays in each widget's ⋯ menu and in the gallery. Cut to its [length limit](/mini-apps/widgets/limits#text). Not translated. A Mini App whose folder is its listing's URL shows the listing's name instead. Once widgets of the folder are on Home, a new name waits for the user's approval ([Change, rename or withdraw widgets](#change-rename-or-withdraw-widgets)). |
-| `widgets` | array | Yes | Your widgets, at most 6 widgets in one widget file. An empty list is valid: it withdraws every widget of this folder. |
+| `name` | string | No | Your Mini App's name. Your widgets show it in their header instead of your site's address, which stays in each widget's menu. Cut to its [length limit](/mini-apps/widgets/limits#text). Not translated. A Mini App whose folder is its listing's URL shows the listing's name instead. Once widgets of the folder are in My Apps, a new name waits for the user's approval ([Change, rename or withdraw widgets](#change-rename-or-withdraw-widgets)). |
+| `widgets` | array | Yes | Your widgets, at most 6 widgets in one widget file. The first is your Mini App's default widget. An empty list is valid: it withdraws every widget of this folder. |
 
 Nimiq Pay ignores fields it doesn't know.
 
@@ -180,15 +180,21 @@ Nimiq Pay ignores fields it doesn't know.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | string | Yes | Lower-case letters, digits and dashes, not starting with a dash, at most 32 characters. Unique in the file. Your JavaScript passes it to `add`, `update`, `setToken` and `remove`. |
-| `name` | string | Yes | Shown in the gallery, on the sheet that asks the user to add the widget, and in the widget's ⋯ menu. Cut to its [length limit](/mini-apps/widgets/limits#text). |
-| `description` | string | No | Shown in the gallery only, never on the sheet. Cut to its [length limit](/mini-apps/widgets/limits#text). |
-| `sizes` | array of strings | Yes | Shapes, each written `<columns>x<rows>`, at least one: `2x1`, `3x1`, `4x1`, `2x2`, `3x2`, `4x2`, `2x3`, `4x3`, `2x4`, `4x4`. Home draws `2x2` as its small card, `4x1` as its medium card and `4x2` as its large card. The first of these in your list is the default: the look the widget is added in, and the look of its gallery preview. The ⋯ menu and the gallery list the looks in a fixed order: Icon, Small, Medium, Large. A widget that lists none of the three shows as the medium card. The icon is always offered, so you never list it. A shape Home doesn't draw is accepted and not offered on Home. Repeated shapes count once. Shapes a Nimiq Pay doesn't know are dropped, and a widget left with none is left out of the file ([Values a later Nimiq Pay may add](/mini-apps/widgets/content-and-states#values-a-later-nimiq-pay-may-add)). |
+| `name` | string | Yes | Shown in the Widgets sheet, on the sheet that asks the user to add the widget, and in the widget's menu. Cut to its [length limit](/mini-apps/widgets/limits#text). |
+| `description` | string | No | Shown in the Widgets sheet only, never on the sheet that asks the user to add the widget. Cut to its [length limit](/mini-apps/widgets/limits#text). |
+| `sizes` | array of strings | Yes | The shapes the widget comes in, at least one, each written `<columns>x<rows>` on My Apps' grid of four columns: `"2x1"`, `"3x1"`, `"4x1"`, `"2x2"`, `"3x2"`, `"4x2"`, `"2x3"`, `"4x3"`, `"2x4"` or `"4x4"`. The first is the default shape ([below](#default-widget-and-default-shape)). Repeated shapes count once. An empty list, or a value that is not a string, makes the file invalid. A string Nimiq Pay doesn't know as a shape is dropped, and a widget left with none is left out of the file ([Values a later Nimiq Pay may add](/mini-apps/widgets/content-and-states#values-a-later-nimiq-pay-may-add)). |
 | `content` | object | Yes | The widget's resting state: what it shows when nothing else was sent. See [Content](/mini-apps/widgets/content-and-states#content). In the file, a countdown counts down to a block height only, and a background image is a key. |
-| `demo` | object | No | What the gallery previews instead of the resting content. Never shown on Home. See [Demo content](/mini-apps/widgets/content-and-states#demo-content). |
+| `demo` | object | No | What the Widgets sheet previews instead of the resting content, and what your Mini App's icon shows while the user drags its corner. See [Demo content](/mini-apps/widgets/content-and-states#demo-content). |
 | `images` | object | No | The images a background can name by key, at most 8 images per widget. Each key follows the `id` rules. See [Image object](#image-object). |
 | `permissions` | array of strings | No | What the widget asks to send with its refreshes. Today only `"addresses"` ([Per-User Widgets](/mini-apps/widgets/per-user-widgets#ask-for-the-users-addresses)). Nimiq Pay drops values it doesn't know. |
 | `refresh` | object | No | A URL that keeps the resting state current. See [Refresh object](#refresh-object). |
 | `translations` | object | No | Texts in other languages, keyed by two-letter language code. See [Translations](#translations). |
+
+### Default widget and default shape
+
+- **The default widget** is the first widget in `widgets`. It is the one your Mini App's icon in My Apps turns into when the user drags the icon's corner. Put first the widget you most want people to see.
+- **The default shape** is the first shape in a widget's `sizes`. A widget your Mini App adds takes it, or else the largest shape it lists that fits the page. When the user drags the icon's corner, the widget takes the shape the user drags to. In the Widgets sheet the user can pick any shape you list ([The Widgets sheet](/mini-apps/widgets/widgets-sheet-and-translations#the-widgets-sheet)).
+- **List only the shapes you designed for.** A widget drawn at a shape nobody designed for looks empty. [What each shape shows](/mini-apps/widgets/content-and-states#what-each-shape-shows) lists what every shape draws.
 
 ### Image object
 
@@ -220,7 +226,7 @@ Each key is a language code of two lower-case letters, such as `de`. Nimiq Pay i
 | `content` | object | Replaces the whole `content`. Repeat every field you need, `path` and `background` included. |
 | `demo` | object | Replaces the whole `demo`. |
 
-Nimiq Pay picks the entry for the language set in Nimiq Pay, and takes each field it lacks from the top level. Nimiq Pay's languages today are `en`, `de`, `es`, `fr` and `pt`. The top-level `name` and the states you send are not translated ([Translate your widgets](/mini-apps/widgets/gallery-and-translations#translate-your-widgets)).
+Nimiq Pay picks the entry for the language set in Nimiq Pay, and takes each field it lacks from the top level. Nimiq Pay's languages today are `en`, `de`, `es`, `fr` and `pt`. The top-level `name` and the states you send are not translated ([Translate your widgets](/mini-apps/widgets/widgets-sheet-and-translations#translate-your-widgets)).
 
 ## URLs in the file
 
@@ -231,33 +237,33 @@ Nimiq Pay picks the entry for the language set in Nimiq Pay, and takes each fiel
 
 ## When Nimiq Pay reads the file
 
-- **When your Mini App opens,** Nimiq Pay searches for the file, unless the folder it opened in was checked in the last day. Then your Mini App's first widget call searches instead.
-- **For the rest of the run,** Nimiq Pay keeps what the search found, a missing or invalid file included, until Nimiq Pay restarts. After a search that stopped, as [Where to put the file](#where-to-put-the-file) describes, your Mini App's next widget call searches again, and a launch waits 10 minutes. When the gallery can't reach a folder for the same reasons, it waits 10 minutes before asking it again, unless the user taps **Try again**.
-- **The gallery** reads the files of the Mini Apps it lists, once per run of Nimiq Pay.
-- **For widgets on Home,** Nimiq Pay re-checks their widget file while Home is on screen once the last check is an hour old; on pull to refresh once it is a minute old. One request serves all of a folder's widgets.
-- **The gallery and `add` use the re-checked file** too. A widget added from a copy read long ago is re-checked at the next check.
+- **On your Mini App's first widget call.** Nimiq Pay does not read the file when your Mini App opens.
+- **When the user presses and holds your Mini App in My Apps,** if Nimiq Pay doesn't know yet whether the Mini App has widgets. It searches from the URL My Apps holds the Mini App by. The card shows **Widgets** once the file is read, and the Widgets sheet reads it when it opens.
+- **For the rest of the run,** Nimiq Pay keeps what the search found, a missing or invalid file included, until Nimiq Pay restarts. After a search that stopped, as [Where to put the file](#where-to-put-the-file) describes, your Mini App's next widget call searches again, and so does the next press and hold.
+- **For widgets in My Apps,** Nimiq Pay re-checks their widget file while My Apps shows one of them, once the last check is an hour old. It re-checks on pull to refresh once the last check is a minute old. One request serves all of a folder's widgets.
+- **`add` and the Widgets sheet use the re-checked file** too. A widget added from a copy read long ago is re-checked at the next check.
 
-So an edit to your file reaches widgets on Home within the hour, while the user looks at Home, or at once on pull to refresh. To see an edit while no widget of that folder is on Home, or after a call found no valid file, restart Nimiq Pay ([See your changes](/mini-apps/widgets/testing#see-your-changes)). Launches skip a folder searched in the last day, whether a file was found or not, even after a restart. After a restart, your Mini App's widget calls search again.
+So an edit to your file reaches widgets in My Apps within the hour, while the user looks at My Apps, or at once on pull to refresh. To see an edit while no widget of that folder is in My Apps, or after a call found no valid file, restart Nimiq Pay ([See your changes](/mini-apps/widgets/testing#see-your-changes)). After a restart, your Mini App's widget calls search again.
 
 ## Change, rename or withdraw widgets
 
 When a re-check finds a valid file:
 
-- **Edits apply** to the widgets on Home: content, demo, images, refresh, `sizes`, translations and the widget's `name` and `description`. Nobody approves them.
-- **A widget whose look is no longer offered** switches to the first look your `sizes` give.
-- **A new top-level `name` waits for the user's approval.** Your widgets keep the name the user approved until they tap **Use the new name**, followed by the name, in a widget's ⋯ menu, or your Mini App calls `add` for a widget that is on Home, which asks them. Dropping `name`, or setting it to your address, applies at once, as that only shows your address.
-- **A new permission waits too.** Adding `"addresses"` grants nothing by itself: the widget's ⋯ menu offers it, and your `add` call for that widget asks. Removing a permission applies at once.
-- **A widget leaves Home** only when a valid file no longer declares it. `{ "v": 1, "widgets": [] }` withdraws every widget of that folder, and `add` then rejects with `NO_SUCH_WIDGET`.
+- **Edits apply** to the widgets in My Apps: content, demo, images, refresh, shapes, translations and the widget's `name` and `description`. Nobody approves them.
+- **A widget whose shape is no longer listed** takes the largest shape you list that fits where it is on the page. When none fits, a widget on its Mini App's own tile is removed and the tile becomes the icon, and a widget on a tile of its own is removed.
+- **A new top-level `name` waits for the user's approval.** Your widgets keep the name the user approved until they tap **Use the new name: {name}** in the card that opens when they press and hold your Mini App in My Apps, or your Mini App calls `add` for a widget that is in My Apps, which asks them. Dropping `name`, or setting it to your address, applies at once, as that only shows your address.
+- **A new permission waits too.** Adding `"addresses"` grants nothing by itself: the same card offers **Allow sending your addresses**, and your `add` call for that widget asks. Removing a permission applies at once.
+- **A widget leaves My Apps** only when a valid file no longer declares it. A Mini App's tile that showed it becomes the icon, and a tile of its own disappears. `{ "v": 1, "widgets": [] }` withdraws every widget of that folder, and `add` then rejects with `NO_SUCH_WIDGET`.
 
-A missing or broken file, from a `404` to an invalid file or a network error, changes nothing: the widgets on Home stay as they are.
+A missing or broken file, from a `404` to an invalid file or a network error, changes nothing: the widgets in My Apps stay as they are.
 
 ## Invalid files
 
 A file is invalid when it is JSON that breaks a rule on this page or on [Content and States](/mini-apps/widgets/content-and-states). Then:
 
-- Your Mini App doesn't appear in the gallery.
+- The card that opens when the user presses and holds your Mini App in My Apps has no **Widgets**, so the user can't add its widgets from there.
 - `add` rejects with `INVALID_WIDGET_FILE`, and the message names the field and the problem ([Widget file messages](/mini-apps/widgets/errors#widget-file-messages)).
-- Widgets already on Home keep what they last read.
+- Widgets already in My Apps keep what they last read.
 - The search doesn't stop at an invalid file: a valid file in a parent folder or at the site root wins over it.
 
 A body that is not JSON, such as a syntax error or an HTML page your host serves for unknown paths, counts as no file: `add` rejects with `NO_WIDGET_FILE`.

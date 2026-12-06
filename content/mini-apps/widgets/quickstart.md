@@ -1,6 +1,6 @@
 ---
 title: Add Your First Widget
-description: Put your first widget on the Nimiq Pay Home screen
+description: Put your first widget in Nimiq Pay's My Apps
 icon: i-tabler:rocket
 navigation:
   title: Quickstart
@@ -9,7 +9,7 @@ navigation:
 
 # Add Your First Widget
 
-In this tutorial, you put an order status widget for a coffee shop, Lumen Coffee, on the Nimiq Pay Home screen. You serve a widget file, add an **Add to Home** button to your Mini App, and send the widget its first state. You need no server code and no SDK.
+In this tutorial, you put an order status widget for a coffee shop, Lumen Coffee, in Nimiq Pay's My Apps, the pages one swipe from Home. You serve a widget file, add an **Add to My Apps** button to your Mini App, and send the widget its first state. You need no server code and no SDK.
 
 ## Prerequisites
 
@@ -38,7 +38,7 @@ Nimiq Pay learns about your widgets from a file named `nimiq-pay-widgets.json`. 
       "id": "order",
       "name": "Order status",
       "description": "Follows your order from the counter to pickup.",
-      "sizes": ["4x1", "2x2", "4x2"],
+      "sizes": ["4x1", "2x2", "4x3"],
       "content": {
         "label": "Your order",
         "value": { "text": "No order in progress" },
@@ -51,10 +51,10 @@ Nimiq Pay learns about your widgets from a file named `nimiq-pay-widgets.json`. 
 ```
 
 - `v` is the file format, `1`.
-- The top-level `name` is your Mini App's name. Your widgets show it in their header instead of your site's address. For a Mini App listed in Nimiq Pay, they show the name in its listing instead ([Show your Mini App's name](/mini-apps/widgets/gallery-and-translations#show-your-mini-apps-name)).
+- The top-level `name` is your Mini App's name. Your widgets show it in their header instead of your site's address. For a Mini App listed in Nimiq Pay, they show the name in its listing instead ([Show your Mini App's name](/mini-apps/widgets/widgets-sheet-and-translations#show-your-mini-apps-name)).
 - `id` is what your JavaScript passes to `add` and `update`.
-- The widget's `name` appears in the gallery, on the sheet that asks the user, and in the widget's ⋯ menu. The `description` appears only in the gallery.
-- `sizes` lists the shapes the widget supports: `4x1` is the medium card, `2x2` the small one and `4x2` the large one. The first look is the default, here `4x1`, the medium card. The icon is always offered and never listed.
+- The widget's `name` appears in the Widgets sheet, on the sheet that asks the user, and in the widget's menu. The `description` appears only in the Widgets sheet.
+- `sizes` lists the shapes the widget supports, as columns and rows on My Apps' grid of four columns. The first one, `4x1`, is the default shape. This is also your Mini App's first widget, so it is your default widget.
 - `content` is the widget's resting state: what it shows until your Mini App sends something else. `"path": "./"` makes a tap on the card open the folder of the widget file, here the root of your site.
 
 The [Widget File reference](/mini-apps/widgets/widget-file) lists every field.
@@ -116,12 +116,12 @@ The first command must print your JSON after the headers. If it prints an HTML p
 
 Use the path of your own icon in the last command if your page declares one. It must load as an image: a missing icon, or an HTML page your host serves in its place, also shows the generic globe.
 
-## Add an Add to Home button
+## Add an Add to My Apps button
 
 Add a button, a status line and a script to your page's `<body>`:
 
 ```html
-<button id="add-widget" type="button" hidden>Add to Home</button>
+<button id="add-widget" type="button" hidden>Add to My Apps</button>
 <p id="widget-status" role="status"></p>
 <script type="module" src="./widget.js"></script>
 ```
@@ -138,7 +138,7 @@ if (widgets) {
   addButton.addEventListener('click', async () => {
     try {
       const added = await widgets.add('order')
-      statusLine.textContent = added ? 'Added. Go to Home to see it.' : 'Not added.'
+      statusLine.textContent = added ? 'Added. Open My Apps to see it.' : 'Not added.'
     }
     catch (error) {
       statusLine.textContent = `${error.type ?? 'Error'}: ${error.message}`
@@ -148,7 +148,7 @@ if (widgets) {
 ```
 
 - `window.nimiqPay?.widgets` exists only inside Nimiq Pay, in a version with widgets, and only in your page's top frame. Anywhere else, the button stays hidden.
-- `add('order')` asks the user with a sheet. It resolves `true` when the widget is on Home, and `false` when it isn't, usually because the user tapped **Not now**. If the widget is already on Home, it resolves `true` without asking to add it again.
+- `add('order')` asks the user with a sheet. It resolves `true` when the widget is in My Apps, and `false` when it isn't, usually because the user tapped **Not now**. If the widget is already in My Apps, it resolves `true` without asking to add it again.
 - A failed call rejects with an object whose `type` says what went wrong, such as `WIDGETS_DISABLED`, and whose `message` explains it. The script shows both on the page: the Nimiq Pay app from the store does not let you attach browser developer tools to a Mini App, so you can't read its console. A call that Nimiq Pay never answers rejects with an `Error` that has no `type`, hence the `'Error'` fallback.
 
 Deploy again.
@@ -182,7 +182,7 @@ if (widgets) {
           path: './',
         },
       })
-      statusLine.textContent = updated ? 'Added. Go to Home to see it.' : 'Added, but the state was not applied.'
+      statusLine.textContent = updated ? 'Added. Open My Apps to see it.' : 'Added, but the state was not applied.'
     }
     catch (error) {
       statusLine.textContent = `${error.type ?? 'Error'}: ${error.message}`
@@ -191,8 +191,8 @@ if (widgets) {
 }
 ```
 
-- `update` replaces what the widget shows, without asking the user. It works only for a widget that is on Home, and resolves `false` otherwise.
-- The state's `content` takes the same fields as the content in your file. This one adds a `progress` from 0 to 1 and a `countdown`, which a medium card shows as a bar and a time on the right. Its countdown runs to `until`, a time in milliseconds as `Date.now()` gives it. Only a state can count down to a time; in the widget file, a countdown runs to a Nimiq block height ([Countdowns](/mini-apps/widgets/content-and-states#countdowns)).
+- `update` replaces what the widget shows, without asking the user. It works only for a widget that is in My Apps, and resolves `false` otherwise.
+- The state's `content` takes the same fields as the content in your file. This one adds a `progress` from 0 to 1 and a `countdown`, which a `4x1` card shows as a bar and a time on the right. Its countdown runs to `until`, a time in milliseconds as `Date.now()` gives it. Only a state can count down to a time; in the widget file, a countdown runs to a Nimiq block height ([Countdowns](/mini-apps/widgets/content-and-states#countdowns)).
 - A state that breaks a rule is refused: `update` rejects with `INVALID_STATE`, and the message names the field.
 - `path: './'` opens your Mini App's folder again on a tap. A real order would open its own page.
 
@@ -200,15 +200,15 @@ Deploy again.
 
 ## Turn on widgets in Nimiq Pay
 
-Do this now that your files are deployed. When you turn widgets on, Nimiq Pay looks for the widget files of Mini Apps you opened while they were off, and remembers a missing file until it restarts.
+Do this now that your files are deployed. Nimiq Pay remembers a missing file until it restarts.
 
 1. In Nimiq Pay, open the menu on Home and tap **Settings**.
 2. Tap **Experimental**.
-3. Turn on **Home screen widgets**.
+3. Turn on **My Apps widgets**.
 
-![Nimiq Pay's Experimental settings with the Home screen widgets toggle turned on](/assets/images/mini-apps/widgets/settings-experimental-on.webp)
+![Nimiq Pay's Experimental settings with the My Apps widgets toggle turned on](/assets/images/mini-apps/widgets/settings-experimental-on.webp)
 
-Until you do, Home shows no widgets, and `add`, `list`, `update` with a state and `setToken` with a token reject with `WIDGETS_DISABLED`.
+Until you do, My Apps shows no widgets, and `add`, `list`, `update` with a state and `setToken` with a token reject with `WIDGETS_DISABLED`.
 
 If Settings has no **Experimental** entry, your version of Nimiq Pay has no widgets, and your page gets no `window.nimiqPay.widgets` either. If the toggle is grayed out, with the note "Widgets are paused for now." below it, Nimiq has turned widgets off for everyone.
 
@@ -216,41 +216,41 @@ If Settings has no **Experimental** entry, your version of Nimiq Pay has no widg
 
 1. In Nimiq Pay, open the menu on Home and tap **Mini Apps**.
 2. Type your site's address, such as `your-app.com`, into the **Search or enter App URL** field and confirm with the keyboard's Go or Enter key. Nimiq Pay adds the `https://`. Type the address your Mini App is served at: after a redirect to another origin, `www.` included, your page gets no `window.nimiqPay`.
-3. In your Mini App, tap **Add to Home**. Nimiq Pay shows a sheet with your Mini App's icon, titled "Add Order status to Home?". It says:
-   - "Appears as Lumen Coffee on Home"
+3. In your Mini App, tap **Add to My Apps**. Nimiq Pay shows a sheet with your Mini App's icon, titled "Add Order status to My Apps?". It says:
+   - "Appears as Lumen Coffee in My Apps"
    - "Shows what your-app.com sends"
    - "May contact your-app.com regularly to stay up to date"
    - "Cannot see your balance or move funds"
    - "Remove it any time from its menu"
-4. Tap **Add to Home** on the sheet. Your status line reads "Added. Go to Home to see it."
-5. Close your Mini App and go to Home. The card shows the order you sent:
+4. Tap **Add to My Apps** on the sheet. Your status line reads "Added. Open My Apps to see it."
+5. Close your Mini App and swipe left from Home to My Apps. Your Mini App is there as a `4x1` card, its first shape when the page has room for it, and it shows the order you sent:
 
-![Medium Lumen Coffee widget on Home: Order A-42, Preparing your latte, Oat latte · Cinnamon bun, the countdown Ready in 4 min, and a progress bar](/assets/images/mini-apps/widgets/card-medium-countdown-progress.webp)
+![4x1 Lumen Coffee widget in My Apps: Order A-42, Preparing your latte, Oat latte · Cinnamon bun, the countdown Ready in 4 min, and a progress bar](/assets/images/mini-apps/widgets/card-4x1-countdown-progress.webp)
 
 Without the `update` call, the card would show the resting content from your widget file:
 
-![Medium Lumen Coffee widget at rest: Your order, No order in progress, Order ahead and skip the line](/assets/images/mini-apps/widgets/card-order-resting.webp)
+![4x1 Lumen Coffee widget at rest: Your order, No order in progress, Order ahead and skip the line](/assets/images/mini-apps/widgets/card-4x1-resting.webp)
 
 If you tap **Not now** on the sheet, `add` resolves `false` and doesn't ask again for that widget until you close and reopen your Mini App.
 
-To run through the steps again after adding the widget, open its ⋯ menu on Home, tap **Remove from Home**, and reopen your Mini App.
+To run through the steps again after adding the widget, press and hold the card in My Apps, tap **Widgets**, pick **Icon**, and reopen your Mini App. Your Mini App stays in My Apps as an icon, and the widget is removed once the Undo toast goes away.
 
 ## If the widget doesn't appear
 
 Your status line shows the error's `type`. These are the likeliest causes:
 
-- **No Add to Home button.** Your page has no `window.nimiqPay?.widgets`. Either the page runs in a frame (only the top frame gets the object), the launch redirected to another origin (`www.` included, as Nimiq Pay adds the object only on the origin it opened), or your Nimiq Pay has no widgets (Settings has no **Experimental** entry).
+- **No Add to My Apps button.** Your page has no `window.nimiqPay?.widgets`. Either the page runs in a frame (only the top frame gets the object), the launch redirected to another origin (`www.` included, as Nimiq Pay adds the object only on the origin it opened), or your Nimiq Pay has no widgets (Settings has no **Experimental** entry).
 - **`WIDGETS_DISABLED`.** Widgets are off. [Turn them on](#turn-on-widgets-in-nimiq-pay).
 - **`NO_WIDGET_FILE`.** Nimiq Pay found no widget file. The file isn't in your Mini App's folder, its answer redirects, it isn't valid JSON, or your site isn't served over https on a hostname with a dot, nor from a local host while **Allow local Mini Apps** is on.
 - **`WIDGET_FILE_UNREACHABLE`.** Nimiq Pay got no answer it could use. Usually the `Access-Control-Allow-Origin` header is missing, on the file or on a 404 for a deeper folder. A server error, a timeout or Nimiq Pay still starting up can also cause it; then try again.
 - **`INVALID_WIDGET_FILE`.** The file is JSON but breaks a rule. The message names the field.
 
-After you fix a missing or invalid file, close Nimiq Pay completely and open it again before you try once more: Nimiq Pay remembers a missing or invalid file until it restarts. Do the same when Nimiq Pay looked for the file before you deployed it, for example because you opened your Mini App with widgets on before your file was online.
+After you fix a missing or invalid file, close Nimiq Pay completely and open it again before you try once more: Nimiq Pay remembers a missing or invalid file until it restarts. Do the same when an earlier widget call, or a press and hold on your Mini App in My Apps, looked for the file before you deployed it.
 
 [Testing and Troubleshooting](/mini-apps/widgets/testing#fix-a-failed-call) lists every error with its fix.
 
 ## Next steps
 
 - [Keep It Up to Date](/mini-apps/widgets/keep-widgets-current): change the widget at a set time, on a payment, or from your server, even after your Mini App closes.
-- [Gallery and Translations](/mini-apps/widgets/gallery-and-translations): help people find your widget in the gallery, show it in use, and translate it.
+- [Widgets Sheet and Translations](/mini-apps/widgets/widgets-sheet-and-translations): how people find your widgets in My Apps, how the Widgets sheet previews them, and how to translate them.
 - [Widget File](/mini-apps/widgets/widget-file): every field and rule of `nimiq-pay-widgets.json`.

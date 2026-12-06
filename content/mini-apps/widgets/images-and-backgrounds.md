@@ -21,7 +21,7 @@ A content's `background` takes one of three forms, in the widget file, in a stat
 
 Nimiq Pay draws an image under a white layer of 85% opacity, so the text stays readable, and fades the top of the card, behind the header, further to white. A light image barely shows; a dark one shows more:
 
-![Large Lumen Coffee widget, Today's specials, over a light background image that barely shows: Pumpkin spice latte, With a pastry until 11:00, and the rows Flat white 68 NIM, Cardamom bun 45 NIM, Cold brew 72 NIM](/assets/images/mini-apps/widgets/card-bg-light.webp)
+![4x3 Lumen Coffee widget, Today's specials, over a light background image that barely shows: the icon and name with With a pastry until 11:00 on the right, Pumpkin spice latte, and the rows Flat white 68 NIM, Cardamom bun 45 NIM, Cold brew 72 NIM](/assets/images/mini-apps/widgets/card-bg-light.webp)
 
 ![The same Today's specials widget over a dark background image, which shows as a gray tint behind the text](/assets/images/mini-apps/widgets/card-bg-dark.webp)
 
@@ -40,13 +40,12 @@ await window.nimiqPay.widgets.update('cups', {
 })
 ```
 
-![Lumen Coffee widget: Cups this week, 1,867 cups, Saturday was the busiest day, over seven faint gray bars rising toward the right](/assets/images/mini-apps/widgets/card-bg-chart.webp)
+![4x2 Lumen Coffee widget: the icon and name with Saturday was the busiest day on the right, Cups this week, 1,867 cups, over seven faint gray bars rising toward the right](/assets/images/mini-apps/widgets/card-bg-chart.webp)
 
 Before you design an image, know how it will be cut:
 
 - **The image covers the whole card.** Nimiq Pay scales it to fill the card, centers it, and cuts off what doesn't fit, as CSS `object-fit: cover` does. Keep what matters in the middle.
-- **Cards have no fixed proportions.** A small card (`2x2`) is about square. Medium (`4x1`) and large (`4x2`) cards span the width of Home and grow with what they show, so a medium card is much wider than it is tall, and a large card with rows or a chart is closer to square.
-- **Icon-size widgets draw no background.**
+- **Cards have no fixed shape.** A card has the shape the user picked, on a grid whose cells are a little taller than they are wide: a `4x1` card is about three and a half times as wide as it is tall, a `2x2` one a little taller than it is wide, and a `2x4` one about two and a half times as tall as it is wide. These ratios are approximate and vary with the phone: a column is a quarter of the screen's width, and a page has between 4 and 8 rows of about 100 dp. Design for every shape you list.
 - **Screen readers skip the background.** It must not carry anything the text doesn't say.
 
 ## Declare an image in the widget file
@@ -63,7 +62,7 @@ List a widget's images under `images`, each under a key, and name the key in `ba
       "id": "menu",
       "name": "Today's specials",
       "description": "What's on the counter today, with prices in NIM.",
-      "sizes": ["4x2"],
+      "sizes": ["4x3"],
       "images": {
         "warm": { "url": "./images/specials-warm.webp", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" },
         "light": { "url": "./images/specials-light.webp", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" },
@@ -124,7 +123,7 @@ await window.nimiqPay.widgets.update('menu', {
 
 ## Change an image
 
-- **Nobody approves images.** A new image in your widget file reaches widgets on Home when Nimiq Pay re-reads the file ([When Nimiq Pay reads the file](/mini-apps/widgets/widget-file#when-nimiq-pay-reads-the-file)), without your Mini App being opened. An image in a state is downloaded when the state arrives.
+- **Nobody approves images.** A new image in your widget file reaches widgets in My Apps when Nimiq Pay re-reads the file ([When Nimiq Pay reads the file](/mini-apps/widgets/widget-file#when-nimiq-pay-reads-the-file)), without your Mini App being opened. An image in a state is downloaded when the state arrives.
 - **A new image needs a new hash.** Nimiq Pay knows an image by its hash on your site: a new URL with the same hash isn't downloaded again while a widget uses it.
 - **Upload the image before the file or state that names it.** A download that fails, for example because the hash doesn't match yet, is tried again only later.
 - **The card keeps its old image until the new one is ready.** Nimiq Pay doesn't download images while a Mini App is open, so the images of the states you send arrive once the user has left your Mini App.
@@ -155,5 +154,5 @@ Nimiq Pay tries a failed download again later, waiting longer after each failure
 
 - Nimiq Pay checks each image against its hash and keeps it on the device while a widget uses it. It draws the card from that copy and never loads the image from your site to draw it.
 - Image requests carry no cookies and never the user's addresses. They carry the widget's token only for an image marked `sendToken`.
-- The gallery downloads the images its previews show without storing them. A widget the user adds from the gallery keeps the preview's copy.
+- The Widgets sheet downloads the images its previews show without storing them. A widget the user adds from the sheet keeps the preview's copy.
 - When no widget uses an image any more, Nimiq Pay deletes it.

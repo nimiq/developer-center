@@ -34,11 +34,11 @@ async function addOrderWidget() {
     return
   try {
     const added = await widgets.add('order')
-    statusLine.textContent = added ? 'Added. Go to Home to see it.' : 'Not added.'
+    statusLine.textContent = added ? 'Added. Open My Apps to see it.' : 'Not added.'
   }
   catch (error) {
-    if (error.type === 'HOME_FULL')
-      statusLine.textContent = 'Your Home screen is full. Remove a widget there, then try again.'
+    if (error.type === 'MY_APPS_FULL')
+      statusLine.textContent = 'My Apps is full. Remove a widget there, then try again.'
     else
       statusLine.textContent = `${error.type ?? 'Error'}: ${error.message}`
   }
@@ -51,15 +51,15 @@ async function addOrderWidget() {
 
 | `type` | Meaning | Calls |
 | --- | --- | --- |
-| `WIDGETS_DISABLED` | Widgets are off in this Nimiq Pay: the user hasn't turned on **Home screen widgets**, or Nimiq has turned widgets off for everyone. | `add`, `list`, `update` with a state, `setToken` with a token |
-| `WIDGETS_UNAVAILABLE_HERE` | Your page can't change widgets now: a popup it opened is open, or, for `add` and `remove`, Nimiq Pay can't read Home's widgets. | `add`, `update`, `setToken`, `remove` |
+| `WIDGETS_DISABLED` | Widgets are off in this Nimiq Pay: the user hasn't turned on **My Apps widgets**, or Nimiq has turned widgets off for everyone. | `add`, `list`, `update` with a state, `setToken` with a token |
+| `WIDGETS_UNAVAILABLE_HERE` | Your page can't change widgets now: a popup it opened is open, or, for `add` and `remove`, Nimiq Pay can't read the widgets in My Apps. | `add`, `update`, `setToken`, `remove` |
 | `NO_WIDGET_FILE` | No folder Nimiq Pay searched has a widget file, or your origin cannot serve widgets. | `add` |
 | `WIDGET_FILE_UNREACHABLE` | Nimiq Pay got no answer it could read, or a `429` or `5xx` answer, while searching for the file, or is still starting. Try again. | `add` |
 | `INVALID_WIDGET_FILE` | Nimiq Pay found a widget file that breaks a rule, and no valid one. | `add` |
 | `WIDGETS_BLOCKED` | Nimiq has blocked your site's widgets. | `add` |
 | `NO_SUCH_WIDGET` | The widget file Nimiq Pay found declares no widget with that `id`. | `add` |
-| `HOME_FULL` | Home is full: at most 10 widgets on Home in all. | `add` |
-| `MINI_APP_LIMIT` | Your site has reached its share of Home: at most 6 widgets on Home for one site, all its Mini Apps together. | `add` |
+| `MY_APPS_FULL` | My Apps is full: at most 10 widgets in My Apps in all. | `add` |
+| `MINI_APP_LIMIT` | Your site has reached its share of My Apps: at most 6 widgets in My Apps for one site, all its Mini Apps together. | `add` |
 | `INVALID_STATE` | `update` got no state, or a state that breaks a rule. | `update` |
 | `INVALID_TOKEN` | The token is neither `null` nor 1 to 2048 visible ASCII characters. | `setToken` |
 | `INVALID_REQUEST` | The `id` doesn't follow the [id rules](/mini-apps/widgets/widget-file#widget-fields). | `add`, `update`, `setToken`, `remove` |

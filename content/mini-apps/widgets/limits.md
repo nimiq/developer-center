@@ -13,19 +13,13 @@ This page lists every limit, timeout and interval Nimiq Pay applies to widgets. 
 
 A **site** is your Mini App's origin, such as `https://your-app.com`. Every Mini App served from that origin, in any folder, shares the site's limits and budgets.
 
-## Widgets on Home
+## Widgets in My Apps
 
 | Limit | Value | When it is reached |
 | --- | --- | --- |
 | Widgets in one widget file | at most 6 widgets in one widget file | A file with more is invalid. |
-| Widgets on Home | at most 10 widgets on Home in all | `add` rejects with `HOME_FULL`, and the gallery shows the toast "Home holds at most 10 widgets". |
-| Widgets of one site | at most 6 widgets on Home for one site, all its Mini Apps together | `add` rejects with `MINI_APP_LIMIT`, and the gallery shows the toast "A Mini App can have at most 6 widgets on Home". |
-
-## Gallery
-
-| Limit | Value | Notes |
-| --- | --- | --- |
-| Recently Viewed | the 20 most recently opened sites, of which the Mini Apps screen shows 5 | A site counts once in the list, however many of its pages were opened. The gallery lists the widgets of all 20. |
+| Widgets in My Apps | at most 10 widgets in My Apps in all | `add` rejects with `MY_APPS_FULL`, and the Widgets sheet says "My Apps holds at most 10 widgets" instead of offering **Add**. |
+| Widgets of one site | at most 6 widgets in My Apps for one site, all its Mini Apps together | `add` rejects with `MINI_APP_LIMIT`, and the Widgets sheet says "A Mini App can have at most 6 widgets in My Apps" instead of offering **Add**. |
 
 ## Text
 
@@ -37,7 +31,7 @@ A **site** is your Mini App's origin, such as `https://your-app.com`. Every Mini
 - Longer text is cut to its limit, not refused. Characters are counted as the user sees them, so an emoji counts once.
 - A character made of more than 12 code points or 6 combining marks ends the text there.
 - The same limits apply to translations, demos and the states you send.
-- A card may show less than the limit allows. [How much text fits](/mini-apps/widgets/content-and-states#how-much-text-fits) says how much each size shows.
+- A card may show less than the limit allows. [How much text fits](/mini-apps/widgets/content-and-states#how-much-text-fits) says how much each shape shows.
 
 ## Files, states and tokens
 
@@ -69,8 +63,8 @@ A **site** is your Mini App's origin, such as `https://your-app.com`. Every Mini
 | Images in a widget file | at most 8 images per widget | |
 | Images in a state | at most 4 different images in a state and its later states | Told apart by their hash. The keys of the file's images don't count. |
 | One image | a PNG, JPEG or WebP file of at most 1 MB and 1024 × 1024 pixels | 1 MB is 1,048,576 bytes. The format is read from the file's bytes. |
-| Image budget | 60 image downloads per hour and 120 per 24 hours for one site | Every download attempt counts, failed ones included. Gallery previews don't count. |
-| Downloads at once | 3 per site, 6 in all | Images that cards show now go first. The gallery downloads up to 6 previews at once. |
+| Image budget | 60 image downloads per hour and 120 per 24 hours for one site | Every download attempt counts, failed ones included. Widgets sheet previews don't count. |
+| Downloads at once | 3 per site, 6 in all | Images that cards show now go first. The Widgets sheet downloads up to 6 previews at once. |
 | Retries | 5 minutes after the start of the failed download, then 10, 20 and so on, at most every 6 hours | Also when the image didn't match its hash. |
 | `Retry-After` on an image | counted up to a day | Readable only with `Access-Control-Expose-Headers: Retry-After`. |
 
@@ -113,15 +107,15 @@ A state with lookup triggers is checked only when all of its lookups fit in what
 | Image download | 60 seconds per image to download it, and up to 60 seconds more to decode it |
 | A widget call Nimiq Pay doesn't answer | rejects after 155 seconds |
 | Consent sheet | closes 2 minutes after the call that asked for it |
-| Triggers and refreshes | checked every 15 seconds while Home is on screen and Nimiq Pay is in the foreground |
+| Triggers and refreshes | checked every 15 seconds while My Apps shows a widget and Nimiq Pay is in the foreground |
 
 ## When Nimiq Pay checks again
 
 | Event | When Nimiq Pay reads your widget file |
 | --- | --- |
-| Your Mini App opens | Searches for the file, unless the folder it opened in was checked in the last day. Then the first widget call searches instead. |
-| A network error, or a `5xx` or `429` answer | Your Mini App's next widget call searches again, and a launch waits 10 minutes. The gallery waits 10 minutes before reading that folder again, unless the user taps **Try again**. |
-| Widgets on Home | Re-checks the file while Home is on screen once the last check is an hour old; on pull to refresh once it is a minute old. |
-| The gallery opens | Reads each file once per run of Nimiq Pay, then keeps it until a re-check replaces it. |
+| Your Mini App's first widget call | Searches for the file. |
+| The user presses and holds your Mini App in My Apps | Searches for the file, if Nimiq Pay doesn't know yet whether the Mini App has widgets. |
+| A network error, or a `5xx` or `429` answer | Your Mini App's next widget call, and the next press and hold, search again. |
+| Widgets in My Apps | Re-checks the file while My Apps shows one of them once the last check is an hour old; on pull to refresh once it is a minute old. |
 
 A missing or invalid file is remembered until Nimiq Pay restarts. [When Nimiq Pay reads the file](/mini-apps/widgets/widget-file#when-nimiq-pay-reads-the-file) has the details.

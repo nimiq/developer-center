@@ -9,15 +9,15 @@ navigation:
 
 # Keep a Widget Up to Date
 
-Your Mini App runs only while it is open, but its widget stays on Home. This guide shows the three ways a widget changes, and how to combine them, on the Lumen Coffee order widget from the [Quickstart](/mini-apps/widgets/quickstart).
+Your Mini App runs only while it is open, but its widget stays in My Apps. This guide shows the three ways a widget changes, and how to combine them, on the Lumen Coffee order widget from the [Quickstart](/mini-apps/widgets/quickstart).
 
 ## Choose how your widget updates
 
 | Way | When it runs | Needs a server | Use it for |
 | --- | --- | --- | --- |
 | Your Mini App calls `update` | While your Mini App is open | No | What the user just did, such as placing an order |
-| Triggers in `next` | After your Mini App closes, while Home is on screen | No | Changes you can describe in advance: a time, a block height, a transaction, a payment |
-| A `refresh` URL | After your Mini App closes, while Home is on screen, at the interval you set | Yes, on your Mini App's origin | Data that changes on your server |
+| Triggers in `next` | After your Mini App closes, while My Apps shows a widget | No | Changes you can describe in advance: a time, a block height, a transaction, a payment |
+| A `refresh` URL | After your Mini App closes, while My Apps shows a widget, at the interval you set | Yes, on your Mini App's origin | Data that changes on your server |
 
 You can use all three on one widget. Whichever way a new state arrives, it replaces the whole state, its own `next` and `refresh` included.
 
@@ -30,12 +30,12 @@ Call `update(id, state)` whenever your own data changes. Nimiq Pay applies the s
 const widgets = window.nimiqPay?.widgets
 const statusLine = document.querySelector('#widget-status')
 
-async function showOrderOnHome() {
+async function showOrderInMyApps() {
   if (!widgets)
     return
   try {
-    const onHome = await widgets.list()
-    if (!onHome.includes('order'))
+    const inMyApps = await widgets.list()
+    if (!inMyApps.includes('order'))
       return
     await widgets.update('order', {
       content: {
@@ -53,8 +53,8 @@ async function showOrderOnHome() {
 }
 ```
 
-- `list()` resolves with the ids of your widgets on Home from your page's folder, the one where Nimiq Pay found your widget file ([Scope](/mini-apps/widgets/widget-file#scope)). Use it to decide whether to offer **Add to Home** or to send a state.
-- `update` resolves `true` when the state is applied, and `false` when it isn't, for example when the widget isn't on Home from your page's folder. [Methods](/mini-apps/widgets/javascript-api#methods) lists every case of both calls.
+- `list()` resolves with the ids of your widgets in My Apps from your page's folder, the one where Nimiq Pay found your widget file ([Scope](/mini-apps/widgets/widget-file#scope)). Use it to decide whether to offer **Add to My Apps** or to send a state.
+- `update` resolves `true` when the state is applied, and `false` when it isn't, for example when the widget isn't in My Apps from your page's folder. [Methods](/mini-apps/widgets/javascript-api#methods) lists every case of both calls.
 - A state that breaks a rule is refused whole: `update` rejects with `INVALID_STATE`, the message names the field, and the card keeps its last good state. The script shows the error on the page ([Read the error](/mini-apps/widgets/testing#read-the-error)).
 
 `path` is the page a tap on the card opens. That page searches for the widget file again, so keep each `path`, rows' included, in your widget file's folder or at most two levels below it ([Pages a widget opens](/mini-apps/widgets/widget-file#pages-a-widget-opens)).
@@ -107,7 +107,7 @@ await window.nimiqPay.widgets.update('order', {
 - Nimiq Pay checks the triggers in order, and the first that fires wins. A trigger's `state` can carry its own `next`, and `state: null` returns the widget to its resting state.
 - A trigger that needs a lookup, such as a payment, can't always be checked at once, for example right after Nimiq Pay starts. Until it can, it holds back the triggers after it. That is why the payment comes before the deadline: the deadline never wins over a payment that has not been checked yet. Give states with lookup triggers an `expiresAt`, as this one has. [Content and States](/mini-apps/widgets/content-and-states#triggers) has the exact rules.
 - A `nimiqPayment` looks for one transaction: two smaller payments don't add up. It reads only the address's most recent transactions ([Limits](/mini-apps/widgets/limits#chain-lookups)).
-- Nimiq Pay checks triggers only while Home is on screen and Nimiq Pay is in the foreground. A trigger whose moment passed while Home was hidden fires when the user next looks at Home, unless the state's `expiresAt` has passed too: then the widget returns to its resting state instead. Likewise, a state that a trigger brings shows only until its own `expiresAt`, even when the trigger fires late.
+- Nimiq Pay checks triggers only while My Apps shows a widget and Nimiq Pay is in the foreground. A trigger whose moment passed while no widget was on screen fires when the user next opens a My Apps page that shows a widget, unless the state's `expiresAt` has passed too: then the widget returns to its resting state instead. Likewise, a state that a trigger brings shows only until its own `expiresAt`, even when the trigger fires late.
 
 ## Refresh from your server
 
@@ -123,7 +123,7 @@ With a `refresh` URL, Nimiq Pay asks your server for a new state after your Mini
       "id": "points",
       "name": "Lumen points",
       "description": "Your loyalty points, refreshed from our server.",
-      "sizes": ["2x2"],
+      "sizes": ["2x2", "2x1"],
       "images": {
         "card": { "url": "./images/points-card.webp", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" }
       },
@@ -156,9 +156,9 @@ Your endpoint answers with a state in JSON:
 }
 ```
 
-When the points change, the next answer shows the new count. Here the server also sends `"tone": "positive"`, which adds the green dot:
+When the points change, the next answer shows the new count. Here the server also sends `"tone": "positive"`, which adds the green dot. In this shot two 2x2 widgets sit side by side: the left one still shows the resting count, the right one shows the refreshed count:
 
-![Two small Lumen Coffee widgets: before the refresh, Lumen points, 1240 PTS, 160 to a free coffee; after it, a green dot before Lumen points, 1360 PTS, 40 to a free coffee](/assets/images/mini-apps/widgets/example-refresh-server.webp)
+![Two 2x2 Lumen Coffee widgets side by side: the left one reads Lumen points, 1240 PTS, 160 to a free coffee; the right one, after a refresh, a green dot before Lumen points, 1360 PTS, 40 to a free coffee](/assets/images/mini-apps/widgets/example-refresh-server.webp)
 
 - An answer replaces the whole state. Repeat `refresh` in every answer that should be followed by another one: an answer without it stops the refreshes. JSON `null` returns the widget to its resting state.
 - While a state you sent is shown, only that state's `refresh` runs. The widget file's `refresh` runs again once the widget is back at rest.
@@ -220,15 +220,15 @@ await window.nimiqPay.widgets.update('order', {
 })
 ```
 
-A medium card shows the countdown and the progress bar; a large one adds the rows:
+A `4x1` card shows the countdown and the progress bar; `4x3` adds the rows:
 
-![Medium Lumen Coffee widget: Order A-42, Preparing your latte, Oat latte · Cinnamon bun, the countdown Ready in 4 min, and a progress bar](/assets/images/mini-apps/widgets/example-order-tracker.webp)
+![4x1 Lumen Coffee widget: Order A-42, Preparing your latte, Oat latte · Cinnamon bun, the countdown Ready in 4 min, and a progress bar](/assets/images/mini-apps/widgets/example-order-tracker.webp)
 
-While the order is being prepared and Home is on screen, Nimiq Pay asks `./api/order?id=a42` for the latest state about every two minutes, as `every: 120` asks. That alone comes close to your site's 30 refreshes per hour ([Limits](/mini-apps/widgets/limits#refreshes)), which suits a state that lasts minutes, like this one; give longer-lived states, and sites with several widgets, longer intervals. Your endpoint answers with the same shape, with the progress and ready time it knows now, and builds `next` and the countdown from the ready time it stores, so that every answer names the same moment. It repeats `next` and `refresh`, because each answer replaces the whole state. [Example endpoint](/mini-apps/widgets/refresh-endpoint#example-endpoint) shows one that reads a token.
+While the order is being prepared and My Apps shows the widget, Nimiq Pay asks `./api/order?id=a42` for the latest state about every two minutes, as `every: 120` asks. That alone comes close to your site's 30 refreshes per hour ([Limits](/mini-apps/widgets/limits#refreshes)), which suits a state that lasts minutes, like this one; give longer-lived states, and sites with several widgets, longer intervals. Your endpoint answers with the same shape, with the progress and ready time it knows now, and builds `next` and the countdown from the ready time it stores, so that every answer names the same moment. It repeats `next` and `refresh`, because each answer replaces the whole state. [Example endpoint](/mini-apps/widgets/refresh-endpoint#example-endpoint) shows one that reads a token.
 
 At the ready time, the trigger fires, even if your server doesn't answer:
 
-![Medium Lumen Coffee widget: a green dot before Order A-42, Ready for pickup, Show code A-42 at the counter](/assets/images/mini-apps/widgets/example-order-tracker-ready.webp)
+![4x1 Lumen Coffee widget: a green dot before Order A-42, Ready for pickup, Show code A-42 at the counter](/assets/images/mini-apps/widgets/example-order-tracker-ready.webp)
 
 The ready state has no `refresh`, so the refreshes stop. Its `expiresAt` takes the widget back to its resting state, "No order in progress", 30 minutes later.
 
@@ -249,4 +249,4 @@ const answer = {
 }
 ```
 
-To check the tracker, place an order, close your Mini App and watch the card on Home. Pull down on Home to make Nimiq Pay ask your refresh URL right away. A pull asks at most once a minute per widget ([When Nimiq Pay refreshes](/mini-apps/widgets/refresh-endpoint#when-nimiq-pay-refreshes)). If the card doesn't change, [Testing and Troubleshooting](/mini-apps/widgets/testing) maps each symptom to its cause.
+To check the tracker, place an order, close your Mini App and watch the card in My Apps. Pull down on Home to make Nimiq Pay ask your refresh URL right away. A pull asks at most once a minute per widget ([When Nimiq Pay refreshes](/mini-apps/widgets/refresh-endpoint#when-nimiq-pay-refreshes)). If the card doesn't change, [Testing and Troubleshooting](/mini-apps/widgets/testing) maps each symptom to its cause.

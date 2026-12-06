@@ -21,16 +21,16 @@ Nimiq Pay draws the card itself from the content, so you send no layout, colors 
 | `value` | object | required | The big line: a text or an amount ([Values and amounts](#values-and-amounts)). |
 | `info` | string | none | The line under the value. |
 | `tone` | string | `"neutral"` | `"neutral"`, `"positive"`, `"attention"` or `"negative"`. Any tone but neutral adds a colored dot: green, orange or red. Screen readers read it as "Good", "Needs attention" or "Problem". |
-| `progress` | number | none | How far along something is, from `0` to `1`. Medium and large cards show it as a bar. A number outside the range is moved to its nearest end. |
-| `countdown` | object | none | `{ "label", "until" }`, a time in milliseconds as `Date.now()` gives it, in states only; or `{ "label", "untilNimiqHeight" }`, a Nimiq block height. Both fields are required. Medium and large cards show it to the right of the value. |
-| `rows` | array | `[]` | Rows of `{ "label", "value", "path" }`, where `label` and `value` are required and `path` is optional. At most 3 rows: a fourth row is refused, not cut. Large cards only. A row with a `path` opens that page. |
-| `chart` | object | none | `{ "kind": "line" \| "bars", "points": [...] }`, on large cards only, below the value when there are no rows. |
+| `progress` | number | none | How far along something is, from `0` to `1`, shown as a bar. A number outside the range is moved to its nearest end. |
+| `countdown` | object | none | `{ "label", "until" }`, a time in milliseconds as `Date.now()` gives it, in states only; or `{ "label", "untilNimiqHeight" }`, a Nimiq block height. Both fields are required. Cards at least three columns wide and two rows high show it beside the value, and `4x1` shows it on the right ([What each shape shows](#what-each-shape-shows)). |
+| `rows` | array | `[]` | Rows of `{ "label", "value", "path" }`, where `label` and `value` are required and `path` is optional. At most 3 rows: a fourth row is refused, not cut. Shapes with room for them only ([What each shape shows](#what-each-shape-shows)). A row with a `path` opens that page. |
+| `chart` | object | none | `{ "kind": "line" \| "bars", "points": [...] }`, on the shapes that have room for it ([What each shape shows](#what-each-shape-shows)). |
 | `background` | object | none | An image or a faint chart behind the text ([Backgrounds](#backgrounds)). |
 | `path` | string | the widget's folder | The page a tap on the card opens ([URLs in the file](/mini-apps/widgets/widget-file#urls-in-the-file)). |
 
 Longer text is cut to its cap: label 24, value text 28, info 40, row label 20, countdown label 24 characters ([Limits](/mini-apps/widgets/limits#text)). [Text rules](#text-rules) describes how.
 
-The Lumen Coffee order, as a large card shows it:
+The Lumen Coffee order, as a `4x3` card shows it:
 
 <!-- example: state -->
 ```js
@@ -51,9 +51,9 @@ await window.nimiqPay.widgets.update('order', {
 })
 ```
 
-![Large Lumen Coffee widget: Order A-42, Preparing your latte, Oat latte · Cinnamon bun, the countdown Ready in 4 min, a progress bar, and the rows Items, Oat latte, cinnamon bun; Total, 185 NIM; and Pickup code, A-42, with an arrow, as that row opens a page](/assets/images/mini-apps/widgets/card-large-rows.webp)
+![4x3 Lumen Coffee widget: the icon and name with Oat latte · Cinnamon bun on the right, Order A-42, Preparing your latte, the countdown Ready in 4 min, a progress bar, and the rows Items, Oat latte, cinnamon bun; Total, 185 NIM; and Pickup code, A-42, with an arrow, as that row opens a page](/assets/images/mini-apps/widgets/card-4x3-rows.webp)
 
-A large card without rows shows the `chart`:
+A card with a `chart` and no rows shows the chart:
 
 <!-- example: state -->
 ```js
@@ -68,7 +68,7 @@ await window.nimiqPay.widgets.update('menu', {
 })
 ```
 
-![Large Lumen Coffee widget: Visitors today, Busiest at 10:00, Quietest after 16:00, above a blue line chart that peaks twice](/assets/images/mini-apps/widgets/card-chart.webp)
+![4x3 Lumen Coffee widget: the icon and name with Quietest after 16:00 on the right, Visitors today, Busiest at 10:00, above a blue line chart that peaks twice](/assets/images/mini-apps/widgets/card-4x3-chart.webp)
 
 ### Countdowns
 
@@ -95,38 +95,40 @@ Nimiq Pay formats amounts in the user's language:
 
 A card shows an amount too long for it in a smaller font, and as a last resort cuts it with an ellipsis.
 
-## What each size shows
+## What each shape shows
 
-| Look | Shape in `sizes` | Shows |
-| --- | --- | --- |
-| Icon | none: always offered | Your Mini App's icon and name, with a dot in the tone's color. A neutral tone shows no dot. No background. |
-| Small | `2x2` | The label, the value and the info. A text value can take two lines. |
-| Medium | `4x1` | The same, plus the countdown on the right and the progress bar. |
-| Large | `4x2` | The same, plus the rows, or the chart when there are no rows. Each row can open its own page. |
+A widget's `sizes` list the shapes it comes in, each written `<columns>x<rows>` on My Apps' grid of four columns: `2x1`, `3x1`, `4x1`, `2x2`, `3x2`, `4x2`, `2x3`, `4x3`, `2x4` and `4x4` ([Widget file](/mini-apps/widgets/widget-file#widget-fields)). The user decides which of your shapes a widget takes. The more room a shape has, the more of your content it shows. Every card shows the tone as a dot before the label, or before the value when there is no label. A neutral tone shows no dot.
 
-Small, medium and large cards also show a header with your Mini App's icon and name and the ⋯ menu, the background, and the statuses "Open to reconnect" and "Not updated since …" below the content. On an icon-size widget, a long press opens the ⋯ menu.
+| Shape | Shows |
+| --- | --- |
+| `2x1` | Your Mini App's icon and name, the label and the value. |
+| `3x1` | Your icon, larger and without the name, then the label, the value and the info. |
+| `4x1` | As `3x1`, plus on the right the countdown and a small chart, or the progress bar when there is no chart. |
+| `2x2` | Your icon and name, the chart, the label and the value, then the progress bar, or the info when there is no progress. |
+| `2x3`, `2x4` | Your icon and name, the label and the value, the progress bar or else the info, then the chart and the rows that fit. |
+| `3x2`, `4x2`, `4x3`, `4x4` | Your icon and name with the info on the right, the label, a larger value, the progress bar, then the chart and the rows that fit. The countdown shows beside the value. |
 
-The tone's dot sits before the label. Icon-size widgets show it on the icon:
+- **The countdown** shows on `4x1` and on cards at least three columns wide and two rows high. Two-column cards and `3x1` have no room for it.
+- **Rows and the chart.** How many rows fit depends on the shape and the screen's height. With a chart, a card keeps room for it and shows at most as many rows as it is grid rows tall, less one: at a common phone height, `4x2` shows the chart alone, `4x3` the chart and 2 rows, and `4x4` the chart and 3. Without a chart, `4x2` shows 1 or 2 rows, depending on the screen, and `2x3` and taller show all 3. Each row can open its own page.
+- **Statuses.** "Open to reconnect" and "Not updated since …" take the place of the info, or of the progress bar where that stands in for the info, and of the label on `2x1`.
 
-![Four icon-size widgets: three Lumen Roastery icons with an orange, a green and a red dot, and a Lumen Coffee icon without a dot](/assets/images/mini-apps/widgets/card-icon-tone-dots.webp)
+The tone's dot sits before the label. Without a label, it sits before the value:
 
-Without a label, the dot sits before the value:
-
-![Small Lumen Coffee widget with no label: a green dot before 1360 PTS, above the info 40 to a free coffee](/assets/images/mini-apps/widgets/card-small-tone-dot-no-label.webp)
+![2x2 Lumen Coffee widget with no label: the icon and name, then a green dot before 1360 PTS, above the info 40 to a free coffee](/assets/images/mini-apps/widgets/card-2x2-tone-dot-no-label.webp)
 
 ## How much text fits
 
 The [length limits](/mini-apps/widgets/limits#text) are what Nimiq Pay keeps, not what a card shows: text longer than its line ends in an ellipsis. Measured in Nimiq Pay's font on a 360 dp wide screen, a common phone width, with ordinary English text:
 
-| Part | Small card | Medium and large cards |
+| Part | Cards two columns wide | Cards three and four columns wide |
 | --- | --- | --- |
-| Label, info | One line of about 18 characters, about 16 for a label next to the tone's dot | One line that holds the whole label and info |
-| Text value | Two lines of about 12 characters | One line of about 24 characters, fewer next to a countdown |
-| Amount | A smaller font from about 9 characters with its currency, and smaller again as its number grows; sooner next to the tone's dot | The small card's steps next to a countdown; otherwise full size, smaller only for a number of over 16 characters, or over 14 next to the tone's dot |
+| Label, info | One line of about 18 characters, about 16 for a label next to the tone's dot | One line. Four columns hold the whole label and info; three columns and the icon of `3x1` and `4x1` leave less room |
+| Text value | Two lines of about 12 characters on `2x2`, one line elsewhere | One line of about 24 characters on four columns, fewer on three, beside the icon of `3x1` and `4x1` or next to a countdown |
+| Amount | Sized for a 320 dp screen: full size up to about 8 characters with its currency, then smaller sizes, the smallest holding about 14. On `2x2` the currency moves to a second line instead. Fewer next to the tone's dot. `2x1` starts a size smaller | On `3x1`, up to about 10 characters at full size; on `4x1`, about 17, or 7 when a countdown, chart or progress bar takes the right side of the card; on `3x2`, a size larger, up to about 12 characters at full size and 5 beside a countdown; on four columns, a size larger, up to about 17 characters at full size and 8 beside a countdown |
 
-- An amount's number is never broken across lines. Only the currency moves to a second line, and a number that still doesn't fit ends in an ellipsis.
-- Wide letters fit fewer, narrower screens show less, and wider screens more.
-- Put what matters first in each text, and check your strings in every size your widget offers.
+- An amount's number is never broken across lines. On `2x2` the currency can move to a second line; on every other shape the amount keeps to one line. A number that still doesn't fit ends in an ellipsis, keeping at least its first three characters, and only then is the currency cut too.
+- Wide letters fit fewer. Amounts are sized for a 320 dp screen, so an amount that fits shows whole on any phone, and a wider screen shows more of a cut one. For the other parts, a 320 dp screen shows about a sixth less, a 411 dp one about a fifth more.
+- Put what matters first in each text, and check your strings in every shape your widget offers.
 
 ## Text rules
 
@@ -151,7 +153,6 @@ Text that is too long is cut, not refused.
 | `{ "chart": { "kind", "points" } }` | Anywhere | A chart drawn faintly in the text color, with the rules of `chart`: bars for `"bars"`, and for `"line"` the area under the line, filled. |
 
 - A background has an image or a chart, not both.
-- Icon-size widgets draw no background.
 - An image sits under a white layer of 85% opacity, and covers the card as CSS `object-fit: cover` does.
 - Screen readers skip the background, so it must not carry anything the text doesn't say.
 
@@ -222,13 +223,13 @@ How Nimiq Pay checks triggers:
 - **A lookup that fails never fires a trigger.**
 - **A state with lookup triggers is checked whole or not at all:** only when all of its lookups fit in the check's lookup budget, at most every 30 seconds. Its `at` and `nimiqHeight` triggers wait with it. Its `expiresAt` doesn't.
 - **`nimiqPayment` looks for one transaction.** Two smaller payments don't add up. It reads only the address's newest 25 transactions, so on a busy address an older payment can drop out of view.
-- **Only while Home is on screen,** with Nimiq Pay in the foreground. A trigger whose moment passed while Home was hidden fires when the user next looks at Home, unless the state's `expiresAt` has passed too: expiry is checked first, and the widget returns to its resting state instead. A state that a trigger brings shows only until its own `expiresAt`, even when the trigger fires late.
+- **Only while My Apps shows a widget,** with Nimiq Pay in the foreground. A trigger whose moment passed while no widget was on screen fires when the user next opens a My Apps page that shows a widget, unless the state's `expiresAt` has passed too: expiry is checked first, and the widget returns to its resting state instead. A state that a trigger brings shows only until its own `expiresAt`, even when the trigger fires late.
 
 Give every state with lookup triggers an `expiresAt`, so that the widget returns to rest if a lookup never answers. Triggers use Nimiq Pay's own Nimiq client and Polygon connection, on the network Nimiq Pay is on, and nothing they look up goes to your Mini App or your server. [Chain lookups](/mini-apps/widgets/limits#chain-lookups) has the numbers.
 
 ## Demo content
 
-A widget's `demo` in the widget file is content that the gallery previews instead of the resting content:
+A widget's `demo` in the widget file is content that the Widgets sheet previews instead of the resting content:
 
 ```json
 {
@@ -243,10 +244,10 @@ A widget's `demo` in the widget file is content that the gallery previews instea
 ```
 
 - It has the fields and rules of [content](#content), as in the widget file: images by key only.
-- Its countdown is `{ "label", "in" }`, where `in` is a number of seconds: more than 0 seconds, at most 30 days. It holds still in the gallery. `until` and `untilNimiqHeight` are refused in a demo.
+- Its countdown is `{ "label", "in" }`, where `in` is a number of seconds: more than 0 seconds, at most 30 days. It holds still in the previews. `until` and `untilNimiqHeight` are refused in a demo.
 - A demo is content, not a state: `expiresAt`, `next` and `refresh` in it are ignored.
-- The gallery previews it in the widget's default look, the first one your `sizes` give, and takes a translated `demo` for the user's language.
-- It never shows on Home. A widget the user adds starts on its resting state.
+- The Widgets sheet previews it in each shape the widget lists, and takes a translated `demo` for the user's language ([The Widgets sheet](/mini-apps/widgets/widgets-sheet-and-translations#the-widgets-sheet)).
+- A card in My Apps shows it only while the user drags your Mini App's icon by its corner to turn it into your default widget. A widget the user adds starts on its resting state.
 - An invalid demo makes the whole file invalid.
 
 ## Validation rules
@@ -271,12 +272,12 @@ Nimiq Pay checks the widget file, every state you send and every refresh answer 
 
 A later Nimiq Pay may add values to format 1, and an older one still reads your file and your states. So in files, states and refresh answers alike, Nimiq Pay leaves out what it doesn't know, where nothing is lost:
 
-- a shape it doesn't know is dropped, and a widget with no shape it knows is left out of the file, while the rest of the file stays valid and a copy of that widget already on Home stays as it was last read;
+- a shape it doesn't know is dropped, and a widget with no shape it knows is left out of the file, while the rest of the file stays valid and a copy of that widget already in My Apps stays as it was last read;
 - a tone it doesn't know is shown as `neutral`;
 - a chart of a kind it doesn't know isn't drawn, and its `points` aren't checked, though its `kind` must still be a string; a background of a kind it doesn't know leaves the card plain;
 - a translation key that isn't a two-letter code is ignored;
 - fields it doesn't know are ignored, and permissions it doesn't know are dropped.
 
-A widget left out for its shapes still counts toward the at most 6 widgets in one widget file, and its `id` and `sizes` are still checked: the `id` must follow its rules and be unique. The rest of it isn't checked.
+A widget left out for its shapes still counts toward the at most 6 widgets in one widget file, and its `id` and `sizes` are still checked: the `id` must follow its rules and be unique, and `sizes` must be a list that is not empty. The rest of it isn't checked.
 
 Still refused: a `v` other than `1`; a value, countdown or trigger of a kind it doesn't know, which has none of the kinds this page lists; a transaction `status` other than `"confirmed"` or `"failed"`; and a known field of the wrong type, such as a shape or a tone that is not a string. [Versions](/mini-apps/widgets/versions) shows how to ship such changes.

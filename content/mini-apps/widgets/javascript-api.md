@@ -9,7 +9,7 @@ navigation:
 
 # Widgets JavaScript API
 
-Nimiq Pay adds `window.nimiqPay.widgets` to your Mini App's page. Your Mini App uses it to add its widgets to Home, send them states, give them tokens and clear them. This page lists each member with its parameters, results and rejections, and gives a TypeScript declaration to copy.
+Nimiq Pay adds `window.nimiqPay.widgets` to your Mini App's page. Your Mini App uses it to add its widgets to My Apps, send them states, give them tokens and clear them. This page lists each member with its parameters, results and rejections, and gives a TypeScript declaration to copy.
 
 ## Access
 
@@ -18,7 +18,7 @@ Nimiq Pay adds the object only to your page's top frame, on the origin Nimiq Pay
 ```js
 const widgets = window.nimiqPay?.widgets
 if (widgets) {
-  // Show your Add to Home button
+  // Show your Add to My Apps button
 }
 ```
 
@@ -26,7 +26,7 @@ if (widgets) {
 
 Having the object doesn't mean your widgets can be added:
 
-- **While widgets are off**, because the user hasn't turned on **Settings > Experimental > Home screen widgets** or Nimiq has turned widgets off for everyone, `add`, `list`, `update(id, state)` and `setToken(id, token)` reject with `WIDGETS_DISABLED`, without asking the user or contacting your site. `update(id, null)`, `setToken(id, null)` and `remove(id)` still apply.
+- **While widgets are off**, because the user hasn't turned on **Settings > Experimental > My Apps widgets** or Nimiq has turned widgets off for everyone, `add`, `list`, `update(id, state)` and `setToken(id, token)` reject with `WIDGETS_DISABLED`, without asking the user or contacting your site. `update(id, null)`, `setToken(id, null)` and `remove(id)` still apply.
 - **While Nimiq blocks your site's widgets**, `add` rejects with `WIDGETS_BLOCKED`, `update(id, state)` and `setToken(id, token)` resolve `false`, and `list` resolves `[]`. `update(id, null)`, `setToken(id, null)` and `remove(id)` still apply.
 
 Nimiq Pay doesn't tell your Mini App when either changes. Call again the next time it opens.
@@ -122,7 +122,7 @@ export type NimiqPayWidgetErrorType
     | 'INVALID_WIDGET_FILE'
     | 'WIDGETS_BLOCKED'
     | 'NO_SUCH_WIDGET'
-    | 'HOME_FULL'
+    | 'MY_APPS_FULL'
     | 'MINI_APP_LIMIT'
     | 'INVALID_STATE'
     | 'INVALID_TOKEN'
@@ -238,7 +238,7 @@ export type NimiqPayWidgetErrorType
     | 'INVALID_WIDGET_FILE'
     | 'WIDGETS_BLOCKED'
     | 'NO_SUCH_WIDGET'
-    | 'HOME_FULL'
+    | 'MY_APPS_FULL'
     | 'MINI_APP_LIMIT'
     | 'INVALID_STATE'
     | 'INVALID_TOKEN'
@@ -279,13 +279,13 @@ Every method but `list` takes a widget `id` from your widget file. An `id` that 
 
 ### `add(id)`
 
-Asks the user to add the widget to Home, with a sheet ([Consent sheets](#consent-sheets)).
+Asks the user to add the widget to My Apps, with a sheet ([Consent sheets](#consent-sheets)).
 
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `id` | string | The widget's `id` in your widget file. |
 
-**Resolves** `true` when the widget is on Home: the user tapped **Add to Home**, or the widget was already on Home, which shows no sheet to add it. **Resolves** `false` when it isn't: the user tapped **Not now**, now or earlier while your Mini App stayed open; the sheet closed unanswered; or your page could no longer ask, because a popup opened or your Mini App closed.
+**Resolves** `true` when the widget is in My Apps: the user tapped **Add to My Apps**, or the widget was already in My Apps, which shows no sheet to add it. **Resolves** `false` when it isn't: the user tapped **Not now**, now or earlier while your Mini App stayed open; the sheet closed unanswered; or your page could no longer ask, because a popup opened or your Mini App closed.
 
 **Rejects** with the types below. A type can appear twice, as the table follows the order of the checks.
 
@@ -298,13 +298,14 @@ Asks the user to add the widget to Home, with a sheet ([Consent sheets](#consent
 | `WIDGETS_BLOCKED` | Nimiq has blocked your site's widgets. |
 | `NO_WIDGET_FILE`, `WIDGET_FILE_UNREACHABLE`, `INVALID_WIDGET_FILE` | Nimiq Pay found no valid widget file for your page ([Where to put the file](/mini-apps/widgets/widget-file#where-to-put-the-file)). |
 | `NO_SUCH_WIDGET` | The file declares no widget with that `id`. |
-| `WIDGETS_UNAVAILABLE_HERE` | Nimiq Pay can't read Home's widgets right now. |
-| `HOME_FULL` | Home is full: at most 10 widgets on Home in all. |
-| `MINI_APP_LIMIT` | Your site has reached its share of Home: at most 6 widgets on Home for one site, all its Mini Apps together. |
+| `WIDGETS_UNAVAILABLE_HERE` | Nimiq Pay can't read the widgets in My Apps right now. |
+| `MY_APPS_FULL` | My Apps is full: at most 10 widgets in My Apps in all. |
+| `MINI_APP_LIMIT` | Your site has reached its share of My Apps: at most 6 widgets in My Apps for one site, all its Mini Apps together. |
 
-Whether widgets are on, whether your site can serve widgets, whether it is blocked, and the last three checks run again when the user taps **Add to Home**, as the sheet may have been open for a while.
+Whether widgets are on, whether your site can serve widgets, whether it is blocked, and the last three checks run again when the user taps **Add to My Apps**, as the sheet may have been open for a while.
 
-- The widget is added in the first look its `sizes` give. If the widget has a `refresh` in the widget file, Nimiq Pay refreshes it as soon as Home is on screen.
+- **Where it lands.** Adding a widget keeps your Mini App in My Apps if it isn't there yet. When the widget is your default widget, the first in your widget file, and your Mini App's tile is its icon, the icon turns into the widget, in its first shape in `sizes` or else the largest shape it lists that fits the page, and tiles in the way move aside on that page. When no shape fits, or the widget isn't the default, the widget gets its own tile after the last tile on the last page, or on a new page.
+- If the widget has a `refresh` in the widget file, Nimiq Pay refreshes it as soon as My Apps shows it.
 - Calls for the same `id` made while one is waiting share its sheet and its answer. Calls for different ids show their sheets one after the other.
 - `add` uses the widget file Nimiq Pay last read for your page ([When Nimiq Pay reads the file](/mini-apps/widgets/widget-file#when-nimiq-pay-reads-the-file)).
 
@@ -317,7 +318,7 @@ Replaces the widget's state, without asking the user.
 | `id` | string | The widget's `id`. |
 | `state` | object or `null` | A [state](/mini-apps/widgets/content-and-states#states), or `null` to clear the widget ([Clearing and removing](#clearing-and-removing)). |
 
-**Resolves** `true` when the state is applied. **Resolves** `false` when it isn't: the widget isn't on Home from your page's folder, Nimiq Pay finds no valid widget file for your page or can't reach it, Nimiq Pay is still starting or can't read Home's widgets, Nimiq has blocked your site's widgets, or your Mini App closed first.
+**Resolves** `true` when the state is applied. **Resolves** `false` when it isn't: the widget isn't in My Apps from your page's folder, Nimiq Pay finds no valid widget file for your page or can't reach it, Nimiq Pay is still starting or can't read the widgets in My Apps, Nimiq has blocked your site's widgets, or your Mini App closed first.
 
 **Rejects** with:
 
@@ -343,7 +344,7 @@ Stores a token for the widget. Nimiq Pay sends it as `Authorization: Bearer <tok
 | `id` | string | The widget's `id`. |
 | `token` | string or `null` | 1 to 2048 visible ASCII characters, or `null` to clear the widget and its token ([Clearing and removing](#clearing-and-removing)). |
 
-**Resolves** `true` once the token is stored. **Resolves** `false` when it isn't: the widget isn't on Home from your page's folder, Nimiq Pay finds no valid widget file for your page or can't reach it, Nimiq Pay is still starting or can't read Home's widgets, Nimiq has blocked your site's widgets, your Mini App closed first, or Nimiq Pay couldn't store it.
+**Resolves** `true` once the token is stored. **Resolves** `false` when it isn't: the widget isn't in My Apps from your page's folder, Nimiq Pay finds no valid widget file for your page or can't reach it, Nimiq Pay is still starting or can't read the widgets in My Apps, Nimiq has blocked your site's widgets, your Mini App closed first, or Nimiq Pay couldn't store it.
 
 **Rejects** with:
 
@@ -360,27 +361,27 @@ Stores a token for the widget. Nimiq Pay sends it as `Authorization: Bearer <tok
 
 ### `remove(id)`
 
-Removes the widget from Home, without asking the user.
+Removes the widget from My Apps, without asking the user.
 
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `id` | string | The widget's `id`. |
 
-**Resolves** `true` once the removal is stored, even when no widget with that `id` is on Home. **Resolves** `false` in the moment after Nimiq Pay starts, before it has read Home's widgets, and when it couldn't store the removal.
+**Resolves** `true` once the removal is stored, even when no widget with that `id` is in My Apps. **Resolves** `false` in the moment after Nimiq Pay starts, before it has read the widgets in My Apps, and when it couldn't store the removal.
 
-**Rejects** with `WIDGETS_UNAVAILABLE_HERE` while a popup your page opened is open, or when Nimiq Pay can't read Home's widgets.
+**Rejects** with `WIDGETS_UNAVAILABLE_HERE` while a popup your page opened is open, or when Nimiq Pay can't read the widgets in My Apps.
 
 `remove` goes by site, like the clears: see [Clearing and removing](#clearing-and-removing).
 
 ### `list()`
 
-**Resolves** with the ids of your widgets on Home from your page's folder, the scope where Nimiq Pay found your widget file. **Resolves** `[]` when none is on Home, when Nimiq Pay finds no valid widget file for your page or can't reach it, when it is still starting or can't read Home's widgets, when Nimiq has blocked your site's widgets, and while a popup your page opened is open.
+**Resolves** with the ids of your widgets in My Apps from your page's folder, the scope where Nimiq Pay found your widget file. **Resolves** `[]` when none is in My Apps, when Nimiq Pay finds no valid widget file for your page or can't reach it, when it is still starting or can't read the widgets in My Apps, when Nimiq has blocked your site's widgets, and while a popup your page opened is open.
 
 **Rejects** with `WIDGETS_DISABLED` while widgets are off.
 
-Use it to decide whether to offer **Add to Home** or to send a state.
+Use it to decide whether to offer **Add to My Apps** or to send a state.
 
-Nimiq Pay doesn't tell your Mini App when the user adds a widget from the gallery, removes one or changes its size, and refresh requests don't say which size a widget shows. Call `list()` when your Mini App opens.
+Nimiq Pay doesn't tell your Mini App when the user adds a widget from the Widgets sheet, removes one or changes its shape, and refresh requests don't say which shape a widget shows. Call `list()` when your Mini App opens.
 
 ### `version`
 
@@ -392,39 +393,39 @@ Three calls take your data off a widget:
 
 | Call | The state and its images | The token, and the images downloaded with it | The widget |
 | --- | --- | --- | --- |
-| `update(id, null)` | Cleared | Kept | Stays on Home, at rest |
-| `setToken(id, null)` | Cleared | Cleared | Stays on Home, at rest |
-| `remove(id)` | Removed | Removed | Removed from Home |
+| `update(id, null)` | Cleared | Kept | Stays in My Apps, at rest |
+| `setToken(id, null)` | Cleared | Cleared | Stays in My Apps, at rest |
+| `remove(id)` | Removed | Removed | Removed from My Apps |
 
 - **An id is per site.** Each call acts on every widget with that `id` on your origin, whichever folder it was added from. So a page in another folder, or a Mini App that moved, can still sign someone out. Mini Apps that share a site should not share widget ids.
 - **No network or file needed.** All three work without a network or a widget file, while Nimiq blocks your widgets or widgets are off, and when your Mini App closes right after the call.
-- **`false` until Home's widgets are read.** In the moment after Nimiq Pay starts, before it has read Home's widgets, all three resolve `false` and change nothing. While Nimiq Pay can't read Home's widgets, `update(id, null)` and `setToken(id, null)` keep resolving `false`, and `remove` rejects, until the user has been back on Home, where Nimiq Pay reads them again. They also resolve `false` when Nimiq Pay couldn't store the change, so it might not survive a restart.
-- **`true` once stored,** even when no widget with that `id` is on Home. You can clear every id of your widget file without calling `list` first.
-- **A cleared widget rests.** It shows the resting content from your widget file, in its size and with what the user allowed. "Open to reconnect" and "No longer available" end. It doesn't refresh at once: the widget's `refresh` in the widget file runs after its interval, with the user's addresses if they allowed them.
+- **`false` until the widgets in My Apps are read.** In the moment after Nimiq Pay starts, before it has read them, all three resolve `false` and change nothing. While Nimiq Pay can't read the widgets in My Apps, `update(id, null)` and `setToken(id, null)` keep resolving `false`, and `remove` rejects, until the user has been on My Apps, where Nimiq Pay reads them again. They also resolve `false` when Nimiq Pay couldn't store the change, so it might not survive a restart.
+- **`true` once stored,** even when no widget with that `id` is in My Apps. You can clear every id of your widget file without calling `list` first.
+- **A cleared widget rests.** It shows the resting content from your widget file, in its shape and with what the user allowed. "Open to reconnect" and "No longer available" end. It doesn't refresh at once: the widget's `refresh` in the widget file runs after its interval, with the user's addresses if they allowed them.
 - **Stored images go.** Nimiq Pay deletes the stored images that no widget uses any more right after the call, or when it next starts.
-- **Refused from a popup, and `remove` while Home's widgets can't be read.** While a popup your page opened is open, all three reject with `WIDGETS_UNAVAILABLE_HERE` and change nothing. `remove` also rejects so when Nimiq Pay can't read Home's widgets.
+- **Refused from a popup, and `remove` while the widgets in My Apps can't be read.** While a popup your page opened is open, all three reject with `WIDGETS_UNAVAILABLE_HERE` and change nothing. `remove` also rejects so when Nimiq Pay can't read the widgets in My Apps.
 
 [Sign the user out](/mini-apps/widgets/per-user-widgets#sign-the-user-out) shows a sign-out that clears every widget.
 
 ## Consent sheets
 
-`add` asks the user with a native sheet. It shows your Mini App's icon, the title "Add {widget name} to Home?" with the widget's name in the user's language, and these lines, where `{host}` is your site's hostname:
+`add` asks the user with a native sheet. It shows your Mini App's icon, the title "Add {widget name} to My Apps?" with the widget's name in the user's language, and these lines, where `{host}` is your site's hostname:
 
-- "Appears as {name} on Home", only when the widget shows a name instead of your address: your widget file's top-level `name` or, for a Mini App listed in Nimiq Pay, the name in your [nimiq/awesome listing](/mini-apps/development/mini-app-icon#set-your-icon-with-a-listing-logo);
+- "Appears as {name} in My Apps", only when the widget shows a name instead of your address: your widget file's top-level `name` or, for a Mini App listed in Nimiq Pay, the name in your [nimiq/awesome listing](/mini-apps/development/mini-app-icon#set-your-icon-with-a-listing-logo);
 - "Shows what {host} sends";
 - "May contact {host} regularly to stay up to date";
 - "Cannot see your balance or move funds", or, for a widget with the `addresses` permission, "Sends your addresses to {host} with every refresh" and "Cannot move funds";
 - "Remove it any time from its menu".
 
-The buttons are **Add to Home** and **Not now**. The widget's description is never on the sheet.
+The buttons are **Add to My Apps** and **Not now**. The widget's description is never on the sheet.
 
-When the widget is already on Home, `add` resolves `true` without that sheet, but may first ask about a change in your widget file that waits for the user's approval ([Change, rename or withdraw widgets](/mini-apps/widgets/widget-file#change-rename-or-withdraw-widgets)): "Show {address} as {name}?" for a new top-level `name`, and "Let {name} send your addresses to {host}?" for a permission the file added. Each is asked at most once while your Mini App stays open, unless its sheet closed by itself after 2 minutes.
+When the widget is already in My Apps, `add` resolves `true` without that sheet, but may first ask about a change in your widget file that waits for the user's approval ([Change, rename or withdraw widgets](/mini-apps/widgets/widget-file#change-rename-or-withdraw-widgets)): "Show {address} as {name}?" for a new top-level `name`, and "Let {name} send your addresses to {host}?" for a permission the file added. Each is asked at most once while your Mini App stays open, unless its sheet closed by itself after 2 minutes.
 
 - **Once per widget.** After **Not now**, `add` for that widget resolves `false` at once until the user closes your Mini App.
 - **Closes after 2 minutes.** A sheet closes 2 minutes after the call that asked for it, time spent waiting behind another sheet included. `add` then resolves `false`, and may ask again later.
 - **One sheet at a time.** A sheet replaces any other sheet still on screen, such as a payment approval, which then answers as if the user said no. Ask for one thing at a time.
 
-Adding a widget from the gallery needs no sheet: tapping **Add** there is the user's consent. Only a widget with the `addresses` permission asks first.
+Adding a widget from the Widgets sheet needs no sheet: picking an entry or tapping **Add** there is the user's consent. Only a widget with the `addresses` permission asks first.
 
 ## Where calls work
 

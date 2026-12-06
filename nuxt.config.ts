@@ -166,6 +166,7 @@ export default defineNuxtConfig({
       '/mini-apps/localization': { redirect: '/mini-apps/features/localization' },
       '/mini-apps/dual-chain-mini-app-tutorial': { redirect: '/mini-apps/tutorials/dual-chain-mini-app-tutorial' },
       '/mini-apps/mini-app-tutorial': { redirect: '/mini-apps/tutorials/mini-app-tutorial' },
+      '/mini-apps/widgets/gallery-and-translations': { redirect: '/mini-apps/widgets/widgets-sheet-and-translations' },
       // Matching redirects for the raw markdown routes (consumed by llms.txt, MCP, and the "view as markdown" links)
       '/raw/mini-apps/build-with-ai.md': { redirect: '/raw/mini-apps/development/build-with-ai.md' },
       '/raw/mini-apps/load-local-mini-app.md': { redirect: '/raw/mini-apps/development/load-local-mini-app.md' },
@@ -174,6 +175,7 @@ export default defineNuxtConfig({
       '/raw/mini-apps/localization.md': { redirect: '/raw/mini-apps/features/localization.md' },
       '/raw/mini-apps/dual-chain-mini-app-tutorial.md': { redirect: '/raw/mini-apps/tutorials/dual-chain-mini-app-tutorial.md' },
       '/raw/mini-apps/mini-app-tutorial.md': { redirect: '/raw/mini-apps/tutorials/mini-app-tutorial.md' },
+      '/raw/mini-apps/widgets/gallery-and-translations.md': { redirect: '/raw/mini-apps/widgets/widgets-sheet-and-translations.md' },
     },
   },
   site: {

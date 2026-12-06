@@ -73,18 +73,18 @@ If your Mini App sends a new state or token, or clears or removes the widget, wh
 
 | Answer | What Nimiq Pay does |
 | --- | --- |
-| `401` or `403`, to a widget with a token | Keeps the card's content and adds "Open to reconnect" below it, except on an icon. Refreshes pause, and so do the images that need the token, until your Mini App calls `setToken` or `update`, or clears the widget. |
+| `401` or `403`, to a widget with a token | Keeps the card's content and adds "Open to reconnect" below it. Refreshes pause, and so do the images that need the token, until your Mini App calls `setToken` or `update`, or clears the widget. |
 | `401` or `403`, to a widget without a token | A failed refresh, as below. |
-| `410` | Shows "No longer available" in place of the content, except on an icon. Refreshes and trigger checks stop until your Mini App calls `setToken` or `update`, or clears the widget, even after the user logs out of Nimiq Pay and back in. The user can remove the widget from its ⋯ menu. |
+| `410` | Shows "No longer available" in place of the content. Refreshes and trigger checks stop until your Mini App calls `setToken` or `update`, or clears the widget, even after the user logs out of Nimiq Pay and back in. The user can remove the widget by pressing and holding it, then tapping **Remove**. |
 | Any other failure: a network error, a timeout, a missing `Access-Control-Allow-Origin`, a redirect, `429`, `503` or any status other than `200`, or a `200` that is not a valid state | The card keeps its last state. The next try waits for the back-off, and at least as long as `Retry-After` asks. After 3 failed refreshes in a row, the card adds "Not updated since …" with the time of its last update, until the next good answer or any other new state: one you send, a clear, a trigger that fires or an expiry. |
 
 `Retry-After` takes seconds or a date. It works with any failed status but a redirect or `410`, and with `401` or `403` only for a widget without a token. While it lasts, pull to refresh and the images that need the token wait too.
 
 The statuses look like this:
 
-![Small Lumen Coffee widget, Lumen points, 1360 PTS, 40 to a free coffee, with the line Not updated since 6:59 AM](/assets/images/mini-apps/widgets/card-stale.webp)
+![2x2 Lumen Coffee widget with a green dot before Lumen points, 1360 PTS, and the line Not updated since the time of the last update in place of the info](/assets/images/mini-apps/widgets/card-stale.webp)
 
-![Medium Lumen Coffee widget reading only No longer available below its header](/assets/images/mini-apps/widgets/card-gone.webp)
+![4x1 Lumen Coffee widget: the icon and the words No longer available, and nothing else](/assets/images/mini-apps/widgets/card-gone.webp)
 
 [Fix a card that looks wrong](/mini-apps/widgets/testing#fix-a-card-that-looks-wrong) lists the causes of each status, and how to fix them.
 
@@ -92,7 +92,7 @@ The statuses look like this:
 
 - **At the interval.** After each change of state, from an answer it accepts, a state you send, a trigger that fires or a clear, the next refresh is due `every` seconds later, plus a random delay of up to 30 seconds so that phones don't all ask at once. `every` is kept between 60 seconds and 24 hours. A state you send with a `refresh` is first refreshed after its interval, not at once.
 - **Early, in five cases:**
-  - right after the widget is added, if the widget has a `refresh` in the widget file;
+  - as soon as My Apps shows the widget after it is added, if the widget has a `refresh` in the widget file;
   - after the user logs out of Nimiq Pay and back in, for each widget that has a `refresh` in the widget file and had no token;
   - when your Mini App sets a token other than the widget's current one, or any token while its refreshes are paused;
   - when a countdown to `until` in the shown state reaches 0, once, if that state has a `refresh`;
@@ -100,7 +100,7 @@ The statuses look like this:
 - **Within your site's budget.** All widgets of your site share one budget: 30 refreshes per hour, 60 per 3 hours and 180 per 24 hours for one site. The widget that has waited longest goes first, and a refresh over budget waits until the budget allows it. The first refresh after an add or after logging in again, and pull to refresh, don't wait for the budget, but they count.
 - **Pull to refresh and countdowns: at most once a minute per widget.** Pull to refresh and the countdown refresh wait until a minute has passed since the widget's last request or clear. Neither asks while the widget's refreshes are paused or stopped, as on a card with "Open to reconnect" or "No longer available" ([Error answers](#error-answers)), or while a `Retry-After` lasts. The other early refreshes don't wait for the minute: a new token makes a refresh due at once, however recent the last one.
 - **Slower after failures.** The back-off is twice the interval after the first failure, doubling with each failure, at most 30 minutes after the failure. A `Retry-After` is counted up to a day.
-- **Only while Home is on screen,** with Nimiq Pay in the foreground, widgets on and your site not blocked. A refresh that came due while Home was hidden runs when the user next looks at Home.
+- **Only while My Apps shows a widget,** with Nimiq Pay in the foreground, widgets on and your site not blocked. A refresh that came due while no widget was on screen runs when the user next opens a My Apps page that shows a widget.
 
 A clear, with `update(id, null)` or `setToken(id, null)`, doesn't refresh at once: the widget's `refresh` in the widget file runs after its interval. [Limits](/mini-apps/widgets/limits#refreshes) has every number in one table.
 
