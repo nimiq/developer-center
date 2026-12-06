@@ -304,7 +304,7 @@ Asks the user to add the widget to Home, with a sheet ([Consent sheets](#consent
 
 Whether widgets are on, whether your site can serve widgets, whether it is blocked, and the last three checks run again when the user taps **Add to Home**, as the sheet may have been open for a while.
 
-- The widget is added in the first size of its `sizes`. If the widget has a `refresh` in the widget file, Nimiq Pay refreshes it as soon as Home is on screen.
+- The widget is added in the first look its `sizes` give. If the widget has a `refresh` in the widget file, Nimiq Pay refreshes it as soon as Home is on screen.
 - Calls for the same `id` made while one is waiting share its sheet and its answer. Calls for different ids show their sheets one after the other.
 - `add` uses the widget file Nimiq Pay last read for your page ([When Nimiq Pay reads the file](/mini-apps/widgets/widget-file#when-nimiq-pay-reads-the-file)).
 

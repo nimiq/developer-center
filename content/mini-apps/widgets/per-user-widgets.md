@@ -146,7 +146,7 @@ A widget can send the user's addresses with its refreshes, so your server can sh
       "id": "cashback",
       "name": "Cashback",
       "description": "Your NIM cashback for payments at Lumen.",
-      "sizes": ["medium"],
+      "sizes": ["4x1"],
       "permissions": ["addresses"],
       "content": {
         "label": "Cashback",

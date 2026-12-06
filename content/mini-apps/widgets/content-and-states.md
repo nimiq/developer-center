@@ -97,12 +97,12 @@ A card shows an amount too long for it in a smaller font, and as a last resort c
 
 ## What each size shows
 
-| Size | Shows |
-| --- | --- |
-| `icon` | Your Mini App's icon and name, with a dot in the tone's color. A neutral tone shows no dot. No background. |
-| `small` | The label, the value and the info. A text value can take two lines. |
-| `medium` | The same, plus the countdown on the right and the progress bar. |
-| `large` | The same, plus the rows, or the chart when there are no rows. Each row can open its own page. |
+| Look | Shape in `sizes` | Shows |
+| --- | --- | --- |
+| Icon | none: always offered | Your Mini App's icon and name, with a dot in the tone's color. A neutral tone shows no dot. No background. |
+| Small | `2x2` | The label, the value and the info. A text value can take two lines. |
+| Medium | `4x1` | The same, plus the countdown on the right and the progress bar. |
+| Large | `4x2` | The same, plus the rows, or the chart when there are no rows. Each row can open its own page. |
 
 Small, medium and large cards also show a header with your Mini App's icon and name and the ⋯ menu, the background, and the statuses "Open to reconnect" and "Not updated since …" below the content. On an icon-size widget, a long press opens the ⋯ menu.
 
@@ -245,7 +245,7 @@ A widget's `demo` in the widget file is content that the gallery previews instea
 - It has the fields and rules of [content](#content), as in the widget file: images by key only.
 - Its countdown is `{ "label", "in" }`, where `in` is a number of seconds: more than 0 seconds, at most 30 days. It holds still in the gallery. `until` and `untilNimiqHeight` are refused in a demo.
 - A demo is content, not a state: `expiresAt`, `next` and `refresh` in it are ignored.
-- The gallery previews it in the widget's default size, the first of `sizes`, and takes a translated `demo` for the user's language.
+- The gallery previews it in the widget's default look, the first one your `sizes` give, and takes a translated `demo` for the user's language.
 - It never shows on Home. A widget the user adds starts on its resting state.
 - An invalid demo makes the whole file invalid.
 
@@ -271,12 +271,12 @@ Nimiq Pay checks the widget file, every state you send and every refresh answer 
 
 A later Nimiq Pay may add values to format 1, and an older one still reads your file and your states. So in files, states and refresh answers alike, Nimiq Pay leaves out what it doesn't know, where nothing is lost:
 
-- a size it doesn't know is dropped, and a widget with no size it knows is left out of the file, while the rest of the file stays valid and a copy of that widget already on Home stays as it was last read;
+- a shape it doesn't know is dropped, and a widget with no shape it knows is left out of the file, while the rest of the file stays valid and a copy of that widget already on Home stays as it was last read;
 - a tone it doesn't know is shown as `neutral`;
 - a chart of a kind it doesn't know isn't drawn, and its `points` aren't checked, though its `kind` must still be a string; a background of a kind it doesn't know leaves the card plain;
 - a translation key that isn't a two-letter code is ignored;
 - fields it doesn't know are ignored, and permissions it doesn't know are dropped.
 
-A widget left out for its sizes still counts toward the at most 6 widgets in one widget file, and its `id` and `sizes` are still checked: the `id` must follow its rules and be unique. The rest of it isn't checked.
+A widget left out for its shapes still counts toward the at most 6 widgets in one widget file, and its `id` and `sizes` are still checked: the `id` must follow its rules and be unique. The rest of it isn't checked.
 
-Still refused: a `v` other than `1`; a value, countdown or trigger of a kind it doesn't know, which has none of the kinds this page lists; a transaction `status` other than `"confirmed"` or `"failed"`; and a known field of the wrong type, such as a size or a tone that is not a string. [Versions](/mini-apps/widgets/versions) shows how to ship such changes.
+Still refused: a `v` other than `1`; a value, countdown or trigger of a kind it doesn't know, which has none of the kinds this page lists; a transaction `status` other than `"confirmed"` or `"failed"`; and a known field of the wrong type, such as a shape or a tone that is not a string. [Versions](/mini-apps/widgets/versions) shows how to ship such changes.

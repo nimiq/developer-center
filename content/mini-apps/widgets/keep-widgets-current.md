@@ -123,7 +123,7 @@ With a `refresh` URL, Nimiq Pay asks your server for a new state after your Mini
       "id": "points",
       "name": "Lumen points",
       "description": "Your loyalty points, refreshed from our server.",
-      "sizes": ["small", "icon"],
+      "sizes": ["2x2"],
       "images": {
         "card": { "url": "./images/points-card.webp", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" }
       },

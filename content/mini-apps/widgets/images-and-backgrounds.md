@@ -45,7 +45,7 @@ await window.nimiqPay.widgets.update('cups', {
 Before you design an image, know how it will be cut:
 
 - **The image covers the whole card.** Nimiq Pay scales it to fill the card, centers it, and cuts off what doesn't fit, as CSS `object-fit: cover` does. Keep what matters in the middle.
-- **Cards have no fixed shape.** A small card is about square. Medium and large cards span the width of Home and grow with what they show, so a medium card is much wider than it is tall, and a large card with rows or a chart is closer to square.
+- **Cards have no fixed proportions.** A small card (`2x2`) is about square. Medium (`4x1`) and large (`4x2`) cards span the width of Home and grow with what they show, so a medium card is much wider than it is tall, and a large card with rows or a chart is closer to square.
 - **Icon-size widgets draw no background.**
 - **Screen readers skip the background.** It must not carry anything the text doesn't say.
 
@@ -63,7 +63,7 @@ List a widget's images under `images`, each under a key, and name the key in `ba
       "id": "menu",
       "name": "Today's specials",
       "description": "What's on the counter today, with prices in NIM.",
-      "sizes": ["large"],
+      "sizes": ["4x2"],
       "images": {
         "warm": { "url": "./images/specials-warm.webp", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" },
         "light": { "url": "./images/specials-light.webp", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" },

@@ -19,7 +19,15 @@ The card's header belongs to Nimiq Pay: your Mini App's icon and name, and a ⋯
 
 ## Sizes
 
-A widget comes in up to four sizes: icon, small, medium and large. You list the sizes your widget supports, and the first one is the default. The user can switch to any other size you list from the widget's ⋯ menu.
+A widget file lists shapes in `sizes`. A shape is its columns × rows on Home's four-column grid, written `<columns>x<rows>`. Nimiq Pay accepts `2x1`, `3x1`, `4x1`, `2x2`, `3x2`, `4x2`, `2x3`, `4x3`, `2x4` and `4x4`. Home draws three of them, and each gives the widget a look:
+
+| Shape in `sizes` | Look on Home |
+| --- | --- |
+| `2x2` | Small card |
+| `4x1` | Medium card |
+| `4x2` | Large card |
+
+A widget also comes as an icon. Nimiq Pay always offers it, so you never list it. The first look your shapes give is the default. The ⋯ menu and the gallery list the looks in a fixed order: Icon, Small, Medium, Large. The user can switch to any other look from the widget's ⋯ menu. A shape Home doesn't draw is accepted and not offered on Home. A widget that lists none of the three shows as the medium card.
 
 On Home, an icon takes a quarter of the width, a small card half, and medium and large cards the full width.
 
@@ -29,19 +37,19 @@ An **icon** shows your Mini App's icon and name, with a colored dot when the ton
 
 ![Icon-size widget: the Lumen Coffee icon with a green dot, above the name Lumen Coffee](/assets/images/mini-apps/widgets/card-points-icon.webp)
 
-A **small** card shows the label, the value and the info line.
+A **small** card (`2x2`) shows the label, the value and the info line.
 
 ![Small Lumen Coffee widget: Lumen points, 1240 PTS, 160 to a free coffee](/assets/images/mini-apps/widgets/card-small.webp)
 
-A **medium** card shows the same, plus a countdown on the right and a progress bar.
+A **medium** card (`4x1`) shows the same, plus a countdown on the right and a progress bar.
 
 ![Medium Lumen Coffee widget: Order A-42, Preparing your latte, Oat latte · Cinnamon bun, the countdown Ready in 4 min, and a progress bar about 40% full](/assets/images/mini-apps/widgets/card-medium-countdown-progress.webp)
 
-A **large** card adds rows below, or a chart when there are no rows.
+A **large** card (`4x2`) adds rows below, or a chart when there are no rows.
 
 ![Large Lumen Coffee widget: the same order with the rows Items, Oat latte, cinnamon bun; Total, 185 NIM; and Pickup code, A-42](/assets/images/mini-apps/widgets/card-large-rows.webp)
 
-[Content and States](/mini-apps/widgets/content-and-states) lists everything each size shows.
+[Content and States](/mini-apps/widgets/content-and-states) lists everything each look shows.
 
 ## How a widget stays current
 
@@ -61,7 +69,7 @@ The user decides which widgets are on Home.
 
 Users can also add widgets from the gallery. They open it from Home, with **Add widgets** while Home has no widgets and **Add** next to the Widgets heading after that, or from the **Widgets** button on the Mini Apps screen. Tapping **Add** in the gallery is the user's consent.
 
-**The ⋯ menu.** Each widget has a ⋯ menu; on an icon-size widget, a long press opens it. The menu starts with your Mini App's icon and name, the widget's name and your site's address. Below them, the user can pick another of the sizes you list, share your Mini App, or remove the widget from Home:
+**The ⋯ menu.** Each widget has a ⋯ menu; on an icon-size widget, a long press opens it. The menu starts with your Mini App's icon and name, the widget's name and your site's address. Below them, the user can pick another look, share your Mini App, or remove the widget from Home:
 
 ![The widget's menu: Size with the choices Small, Medium and Large, then Share, Remove from Home, and Cancel](/assets/images/mini-apps/widgets/menu-basic.webp)
 

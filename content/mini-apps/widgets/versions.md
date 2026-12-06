@@ -33,16 +33,16 @@ Every widget file follows a format, named by its `"v"`. Today there is one forma
 
 ## Add features without breaking older versions
 
-A later Nimiq Pay may add values to format 1, such as a new size, tone, chart kind or field. Your file stays `"v": 1`, and an older Nimiq Pay shows what it knows:
+A later Nimiq Pay may add values to format 1, such as a new shape, tone, chart kind or field. Your file stays `"v": 1`, and an older Nimiq Pay shows what it knows:
 
-- it drops a size it doesn't know, so its default is the first size it knows;
+- it drops a shape it doesn't know, so its default is the first look its known shapes give;
 - it shows a tone it doesn't know as `neutral`;
 - it draws no chart or background for a kind it doesn't know;
 - it ignores fields and permissions it doesn't know.
 
 An older Nimiq Pay still refuses some values: a value, countdown or trigger of a kind it doesn't know, a transaction `status` it doesn't know, or a known field of the wrong type. [Content and States](/mini-apps/widgets/content-and-states#values-a-later-nimiq-pay-may-add) lists what is dropped and what is refused.
 
-**Keep at least one size every version knows** in each widget. An older Nimiq Pay leaves out a widget with no size it knows: it can't be added there, and a copy already on Home stays as that Nimiq Pay last read it.
+**Keep at least one shape every version knows** in each widget. An older Nimiq Pay leaves out a widget with no shape it knows: it can't be added there, and a copy already on Home stays as that Nimiq Pay last read it.
 
 ## Ship a change that older versions would misread
 

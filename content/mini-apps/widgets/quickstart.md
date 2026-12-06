@@ -38,7 +38,7 @@ Nimiq Pay learns about your widgets from a file named `nimiq-pay-widgets.json`. 
       "id": "order",
       "name": "Order status",
       "description": "Follows your order from the counter to pickup.",
-      "sizes": ["medium", "small", "large"],
+      "sizes": ["4x1", "2x2", "4x2"],
       "content": {
         "label": "Your order",
         "value": { "text": "No order in progress" },
@@ -54,7 +54,7 @@ Nimiq Pay learns about your widgets from a file named `nimiq-pay-widgets.json`. 
 - The top-level `name` is your Mini App's name. Your widgets show it in their header instead of your site's address. For a Mini App listed in Nimiq Pay, they show the name in its listing instead ([Show your Mini App's name](/mini-apps/widgets/gallery-and-translations#show-your-mini-apps-name)).
 - `id` is what your JavaScript passes to `add` and `update`.
 - The widget's `name` appears in the gallery, on the sheet that asks the user, and in the widget's ⋯ menu. The `description` appears only in the gallery.
-- `sizes` lists the sizes the widget supports. The first one, `medium`, is the default.
+- `sizes` lists the shapes the widget supports: `4x1` is the medium card, `2x2` the small one and `4x2` the large one. The first look is the default, here `4x1`, the medium card. The icon is always offered and never listed.
 - `content` is the widget's resting state: what it shows until your Mini App sends something else. `"path": "./"` makes a tap on the card open the folder of the widget file, here the root of your site.
 
 The [Widget File reference](/mini-apps/widgets/widget-file) lists every field.

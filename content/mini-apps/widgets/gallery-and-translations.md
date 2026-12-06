@@ -34,7 +34,7 @@ A Mini App with an invalid widget file doesn't appear in the gallery. The [Widge
 
 ## Name and describe each widget
 
-Each gallery tile shows the widget's `name`, its `description`, the sizes it comes in, and a preview:
+Each gallery tile shows the widget's `name`, its `description`, the looks it comes in, and a preview:
 
 ![Gallery tile for Lumen points: the description Your loyalty points, refreshed from our server., the sizes Icon · Small, an Add button, and a small preview reading Lumen points, 1240 PTS, 160 to a free coffee](/assets/images/mini-apps/widgets/gallery-widget-tile.webp)
 
@@ -44,13 +44,13 @@ Each gallery tile shows the widget's `name`, its `description`, the sizes it com
 
 ## Pick the default size
 
-The first size in `sizes` is the default. A widget is added in that size, and the gallery previews it in that size. The user can switch to any other size you list from the widget's ⋯ menu.
+The first look your `sizes` give is the default: `2x2` is the small card, `4x1` the medium card and `4x2` the large card. A widget is added in that look, and the gallery previews it in that look. The user can switch to any other look from the widget's ⋯ menu. The icon is always offered, and you never list it.
 
-The Lumen Coffee order widget lists `["medium", "small", "large"]`, because a medium card shows the countdown and the progress bar. The gallery lists the sizes in a fixed order and previews the first one in your list:
+The Lumen Coffee order widget lists `["4x1", "2x2", "4x2"]`, because the medium card (`4x1`) shows the countdown and the progress bar. The gallery lists the looks in a fixed order and previews the first look your list gives:
 
 ![Gallery tile for Order status, already added: an On Home label in place of Add, the sizes Small · Medium · Large, and a medium preview reading Order A-42, Preparing your latte, Oat latte · Cinnamon bun, Ready in 4 min, with a progress bar](/assets/images/mini-apps/widgets/gallery-on-home.webp)
 
-Put first the size that shows what you want to show off. [Content and States](/mini-apps/widgets/content-and-states#what-each-size-shows) lists what each size shows.
+Put first the shape of the look that shows what you want to show off. [Content and States](/mini-apps/widgets/content-and-states#what-each-size-shows) lists what each look shows.
 
 ## Show the widget in use with a demo
 
@@ -66,7 +66,7 @@ A resting state often says little: "No order in progress". A `demo` shows the wi
       "id": "order",
       "name": "Order status",
       "description": "Follows your order from the counter to pickup.",
-      "sizes": ["medium", "small", "large"],
+      "sizes": ["4x1", "2x2", "4x2"],
       "content": {
         "label": "Your order",
         "value": { "text": "No order in progress" },
@@ -119,7 +119,7 @@ Add `translations` to a widget, keyed by two-letter language code. Each entry ca
       "id": "order",
       "name": "Order status",
       "description": "Follows your order from the counter to pickup.",
-      "sizes": ["medium", "small", "large"],
+      "sizes": ["4x1", "2x2", "4x2"],
       "content": {
         "label": "Your order",
         "value": { "text": "No order in progress" },
@@ -167,4 +167,4 @@ The gallery takes each widget's name, description and demo from the entry for th
 - **States you send are not translated.** Send them in the user's language, which your Mini App reads from `window.nimiqPay.language` ([Localization](/mini-apps/features/localization)).
 - **Refresh requests carry the language** as `lang` in the query, so your endpoint can answer in it.
 
-To check your work, open the gallery from the **Widgets** button on the Mini Apps screen and look at each tile: its name, description, sizes and preview. Nimiq Pay keeps the widget file it read, so restart it after each edit ([See your changes](/mini-apps/widgets/testing#see-your-changes)). If your Mini App is in a folder and its file was missing when you last opened it, also open it after the restart and tap its **Add to Home** button: that call searches for the file again, and the gallery lists a Mini App in a folder only once a search has found its file ([Your Mini App is missing from the gallery](/mini-apps/widgets/testing#your-mini-app-is-missing-from-the-gallery)).
+To check your work, open the gallery from the **Widgets** button on the Mini Apps screen and look at each tile: its name, description, looks and preview. Nimiq Pay keeps the widget file it read, so restart it after each edit ([See your changes](/mini-apps/widgets/testing#see-your-changes)). If your Mini App is in a folder and its file was missing when you last opened it, also open it after the restart and tap its **Add to Home** button: that call searches for the file again, and the gallery lists a Mini App in a folder only once a search has found its file ([Your Mini App is missing from the gallery](/mini-apps/widgets/testing#your-mini-app-is-missing-from-the-gallery)).

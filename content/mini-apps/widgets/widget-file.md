@@ -9,7 +9,7 @@ navigation:
 
 # Widget File Reference
 
-`nimiq-pay-widgets.json` declares your Mini App's widgets: their names, sizes and resting content, and the images and refresh URLs they use. Nimiq Pay reads it from your site. This page lists every field, where the file may live, and when Nimiq Pay reads it.
+`nimiq-pay-widgets.json` declares your Mini App's widgets: their names, shapes and resting content, and the images and refresh URLs they use. Nimiq Pay reads it from your site. This page lists every field, where the file may live, and when Nimiq Pay reads it.
 
 ## Example
 
@@ -25,7 +25,7 @@ The Lumen Coffee file, with three widgets:
       "id": "order",
       "name": "Order status",
       "description": "Follows your order from the counter to pickup.",
-      "sizes": ["medium", "small", "large"],
+      "sizes": ["4x1", "2x2", "4x2"],
       "content": {
         "label": "Your order",
         "value": { "text": "No order in progress" },
@@ -50,7 +50,7 @@ The Lumen Coffee file, with three widgets:
       "id": "points",
       "name": "Lumen points",
       "description": "Your loyalty points, refreshed from our server.",
-      "sizes": ["small", "icon"],
+      "sizes": ["2x2"],
       "images": {
         "card": { "url": "./images/points-card.webp", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" }
       },
@@ -66,7 +66,7 @@ The Lumen Coffee file, with three widgets:
       "id": "menu",
       "name": "Today's specials",
       "description": "What's on the counter today, with prices in NIM.",
-      "sizes": ["large"],
+      "sizes": ["4x2"],
       "images": {
         "warm": { "url": "./images/specials-warm.webp", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" }
       },
@@ -182,7 +182,7 @@ Nimiq Pay ignores fields it doesn't know.
 | `id` | string | Yes | Lower-case letters, digits and dashes, not starting with a dash, at most 32 characters. Unique in the file. Your JavaScript passes it to `add`, `update`, `setToken` and `remove`. |
 | `name` | string | Yes | Shown in the gallery, on the sheet that asks the user to add the widget, and in the widget's ⋯ menu. Cut to its [length limit](/mini-apps/widgets/limits#text). |
 | `description` | string | No | Shown in the gallery only, never on the sheet. Cut to its [length limit](/mini-apps/widgets/limits#text). |
-| `sizes` | array of strings | Yes | `"icon"`, `"small"`, `"medium"`, `"large"`, at least one. The first is the default: the size the widget is added in, and the size of its gallery preview. Repeated sizes count once. Sizes a Nimiq Pay doesn't know are dropped, and a widget left with none is left out of the file ([Values a later Nimiq Pay may add](/mini-apps/widgets/content-and-states#values-a-later-nimiq-pay-may-add)). |
+| `sizes` | array of strings | Yes | Shapes, each written `<columns>x<rows>`, at least one: `2x1`, `3x1`, `4x1`, `2x2`, `3x2`, `4x2`, `2x3`, `4x3`, `2x4`, `4x4`. Home draws `2x2` as its small card, `4x1` as its medium card and `4x2` as its large card. The first of these in your list is the default: the look the widget is added in, and the look of its gallery preview. The ⋯ menu and the gallery list the looks in a fixed order: Icon, Small, Medium, Large. A widget that lists none of the three shows as the medium card. The icon is always offered, so you never list it. A shape Home doesn't draw is accepted and not offered on Home. Repeated shapes count once. Shapes a Nimiq Pay doesn't know are dropped, and a widget left with none is left out of the file ([Values a later Nimiq Pay may add](/mini-apps/widgets/content-and-states#values-a-later-nimiq-pay-may-add)). |
 | `content` | object | Yes | The widget's resting state: what it shows when nothing else was sent. See [Content](/mini-apps/widgets/content-and-states#content). In the file, a countdown counts down to a block height only, and a background image is a key. |
 | `demo` | object | No | What the gallery previews instead of the resting content. Never shown on Home. See [Demo content](/mini-apps/widgets/content-and-states#demo-content). |
 | `images` | object | No | The images a background can name by key, at most 8 images per widget. Each key follows the `id` rules. See [Image object](#image-object). |
@@ -243,8 +243,8 @@ So an edit to your file reaches widgets on Home within the hour, while the user 
 
 When a re-check finds a valid file:
 
-- **Edits apply** to the widgets on Home: content, demo, images, refresh, sizes, translations and the widget's `name` and `description`. Nobody approves them.
-- **A widget whose size is no longer listed** switches to the first size in `sizes`.
+- **Edits apply** to the widgets on Home: content, demo, images, refresh, `sizes`, translations and the widget's `name` and `description`. Nobody approves them.
+- **A widget whose look is no longer offered** switches to the first look your `sizes` give.
 - **A new top-level `name` waits for the user's approval.** Your widgets keep the name the user approved until they tap **Use the new name**, followed by the name, in a widget's ⋯ menu, or your Mini App calls `add` for a widget that is on Home, which asks them. Dropping `name`, or setting it to your address, applies at once, as that only shows your address.
 - **A new permission waits too.** Adding `"addresses"` grants nothing by itself: the widget's ⋯ menu offers it, and your `add` call for that widget asks. Removing a permission applies at once.
 - **A widget leaves Home** only when a valid file no longer declares it. `{ "v": 1, "widgets": [] }` withdraws every widget of that folder, and `add` then rejects with `NO_SUCH_WIDGET`.

@@ -156,7 +156,7 @@ no valid nimiq-pay-widgets.json in https://your-app.com/coffee/ (https://your-ap
 `INVALID_WIDGET_FILE` means that at least one folder had a file that breaks a rule. Its reason names the field, starting at `file`:
 
 ```text
-no valid nimiq-pay-widgets.json in https://your-app.com/ (file.widgets[0].sizes: expected at least one size)
+no valid nimiq-pay-widgets.json in https://your-app.com/ (file.widgets[0].sizes: expected at least one shape)
 ```
 
 | Reason in the message | Meaning |
