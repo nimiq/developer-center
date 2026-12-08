@@ -17,7 +17,7 @@ The guarantees below hold as long as the following are true:
 
 - **The oracle owners attest honestly.** Each oracle is written by its owner, and the oracle cannot fully check what it is given.
 - **Nimiq macro blocks are final.** A lock is only provable once a [macro block](/protocol/consensus/block-format) has made it irreversible.
-- **The EVM network does not reorganize deeper than the confirmation depth.** A burn is relayed once it is a set number of blocks deep, 128 by default, because an EVM network has [no point at which a burn becomes final](/bridge/how-it-works/burn-and-release#_2-wait-for-confirmations).
+- **The EVM network does not reverse finalized blocks.** A burn is relayed once the EVM network has [finalized its block](/bridge/how-it-works/burn-and-release#_2-wait-for-finality).
 
 ## Guarantees
 
@@ -55,6 +55,8 @@ The owners are the point of trust because neither oracle can fully check what it
 
 The interfaces on both networks allow an oracle to be owned by a threshold or multisig arrangement rather than a single key.
 
+Ownership of an oracle can be transferred to another key. The new owner has the same powers as the old one, including over transfers already in progress, because no lock or burn is tied to an owner. Users trust whoever owns the oracle at the time.
+
 ### The EVM bridge contract owner
 
 The bridge contract on the EVM network has an owner with real powers. It can change which oracle the contract reads, which Nimiq bridge account and network it accepts locks from, and the parser it uses to read a lock for each protocol version. Pointing the contract at a different oracle is equivalent to owning the oracle, and so is installing a dishonest lock parser.
@@ -84,7 +86,7 @@ A dishonest or compromised owner is a **safety** failure. Value can be taken, an
 
 **On Nimiq, the loss is bounded.** A Nimiq oracle owner who commits a fabricated root can have NIM released against burns that never happened. Every other check still applies, including the nonce and the format of the record, and the most that can be released is what the bridge contract holds.
 
-**On the EVM network, it is not.** An EVM oracle owner who submits a fabricated header that passes the oracle's checks can have NIM minted on the EVM network against locks that never happened, and minting creates new tokens rather than drawing on a balance. The EVM bridge contract owner has the same reach, by pointing the contract at an oracle it controls.
+**On the EVM network, it is not.** An EVM oracle owner who submits a fabricated header that passes the oracle's checks can have NIM minted on the EVM network against locks that never happened, and minting creates new tokens, so no balance limits how many. The EVM bridge contract owner has the same reach, by pointing the contract at an oracle it controls.
 
 A fabricated header is detectable at once. Its hash is not the hash of any Nimiq block, and anyone running a Nimiq node can compare the two. The bridge cannot prevent either attack, but both are visible to anyone who checks, which is the purpose of [independent verification](#what-anyone-can-verify).
 
@@ -126,7 +128,7 @@ The bridge checks every transfer, but four things are up to the user.
 
 ## Known limitations
 
-**A reorganization of the EVM network deeper than the confirmation depth.** It can undo a burn after the NIM behind it has already been released. A higher confirmation depth makes this less likely but cannot rule it out. The relayer re-checks the last block it processed on every cycle and raises an alarm if that block has changed.
+**A failure of the EVM network's finality.** If the EVM network reverses a block it had marked as finalized, a burn in it can be undone after the NIM behind it has already been released. The relayer re-checks the last block it processed on every cycle and raises an alarm if that block has changed.
 
 **A compromised oracle owner.** The loss is [bounded on Nimiq and unbounded on the EVM network](#if-an-owner-attests-falsely). Every attested value can be [recomputed by anyone](#what-anyone-can-verify), so a false attestation is visible to whoever checks.
 

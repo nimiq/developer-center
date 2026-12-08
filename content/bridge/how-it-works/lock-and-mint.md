@@ -13,7 +13,7 @@ Moving NIM to an EVM network takes four steps: the NIM is locked in the bridge c
 
 The NIM stays locked on Nimiq for as long as its counterpart on the EVM network exists, and NIM is minted there only against proof of a lock that has already been finalized.
 
-The header feed runs continuously. The relayer submits every Nimiq macro block header to the oracle in order, whether or not anyone is bridging. A lock does not cause a submission. It waits for the next one that happens to cover it.
+The header feed runs continuously. The relayer submits every Nimiq macro block header to the oracle in order, about one a minute, whether or not anyone is bridging. Nothing is sent for a lock in particular. A lock can be minted once the oracle holds a macro block header from the lock's epoch, at or after the lock's block. The first macro block after the lock is the first such header.
 
 If the relayer goes offline, locks are still accepted on Nimiq, but they cannot be minted until a macro block header covering them reaches the oracle. The oracle accepts only the next macro block header, so missed macro block headers cannot be skipped. When the relayer returns, it submits the missed macro block headers in order, several per transaction. Its Nimiq node must still hold them. After a longer outage, the oracle advances only with macro block headers from a node that kept them.
 
@@ -44,9 +44,17 @@ The contract balance is the total NIM locked by every user of that bridge, not a
 
 The nonce belongs to the destination. Every EVM address has its own count on the bridge contract, and a mint is accepted only if the lock carries exactly one more than the last nonce minted to that address. The first mint to an address that has never received one carries nonce 1.
 
-This is replay protection, and it is strict in the same way the other direction is. A lock whose nonce skips ahead cannot be minted, and neither can any later lock for that address, because each one waits for a predecessor that will never arrive. A lock whose nonce repeats a value already minted cannot be minted at all.
+This is replay protection, and it is strict in the same way the other direction is. A lock whose nonce skips ahead cannot be minted until locks carrying the missing nonces are made and minted, and every later lock for that address waits behind it. A lock whose nonce repeats a value already minted cannot be minted at all.
 
 The count is readable from the bridge contract as `mintNonces`, keyed by address. The value to put in a lock is that count plus one, plus however many locks to the same destination have already been made but not yet minted. Keeping track of those is left to whoever builds the lock.
+
+For example, Alice's address has received two mints, so `mintNonces` returns 2.
+
+1. Alice locks NIM with nonce 3. Before it is minted, she locks more with nonce 4.
+2. She mints the first lock. `mintNonces` is now 3.
+3. She mints the second lock. `mintNonces` is now 4.
+
+A lock with nonce 6 would wait until a lock with nonce 5 is minted. A lock with nonce 4 or lower can never be minted, because those nonces are used.
 
 ::callout{icon="i-tabler-alert-triangle" color="warning"}
 Two locks to the same destination must not carry the same nonce. The count advances when a mint happens, not when a lock happens, so reading it again before the first mint has landed returns the same value as before. If two locks collide on a nonce, only one of them can ever be minted and the NIM behind the other stays locked permanently.
@@ -68,7 +76,7 @@ This wait exists so the other network is never asked to mint against something t
 
 ## 3. A header covering the lock is committed
 
-The relayer submits Nimiq macro block headers to the oracle on the EVM network by calling `submit`, one per macro block, in order. This runs on its own schedule.
+The relayer submits Nimiq macro block headers to the oracle on the EVM network by calling `submit`, one per macro block, in order. This happens at every macro block, about once a minute, whether or not anyone has locked NIM.
 
 What this means for a transfer is that the third step is usually already done, or about to be, without anything having asked for it. The lock needs a header from its own epoch, at or after the block the lock was in, and the feed produces one every batch.
 
@@ -84,17 +92,19 @@ Minting is a call to `mint` with five arguments. Three of them describe the lock
 
 | **Argument** | **What it is** |
 | --- | --- |
-| `historicTx` | The lock, serialized exactly as it appears as a leaf of Nimiq's history tree |
+| `historicTx` | The lock transaction, serialized exactly as it appears as a leaf of Nimiq's history tree |
 | `mmrProof` | The [history tree proof](/protocol/storage/merkle-trees#merkle-mountain-range) that this leaf is covered by the header's history root |
 | `header` | The content serialization of a macro header from the lock's epoch, at or after the lock's block |
 | `index` | The oracle index that header's block hash was written at |
-| `ring` | The oracle slot's value before that index, then every block hash written to the slot since |
+| `ring` | The oracle slot's value before that index, followed by every block hash written to the slot since |
 
 A Nimiq node supplies the first three directly: `getTransactionHistoryProof` for the transaction and its proof, and `getRawMacroHeader` for the header. The last two come from the oracle on the EVM network, and `ring` is assembled from the oracle's `Submitted` events.
 
+For example, the header covering Bob's lock was written at index 1500, into slot 476. The ring starts with the value that slot held before, written at index 476. If Bob mints before index 2524 is written, that value is the whole ring. If he mints later, the ring also carries the block hash written at index 2524, and one more for each later rotation. For a new oracle with fewer than 1,024 headers, the starting value is zero.
+
 ### Who can call it, and who pays
 
-`mint` has to be sent by the destination itself. `mintWithSignature` takes the same five arguments plus a signature, and anyone can submit it, but the signature has to be the destination's authorization of that one lock. Either way the minted NIM goes to the destination and never to the submitter.
+`mint` has to be sent by the destination itself. The proof is in its arguments, and the contract checks it, so the sender does not have to be trusted. `mintWithSignature` takes the same five arguments plus a signature, and anyone can submit it, but the signature has to be the destination's authorization of that one lock. The authorization is an EIP-712 signature over the lock's history tree leaf, as described on the [EVM bridge contract reference](/bridge/reference/evm/bridge-contract#the-mint-authorization). Either way the minted NIM goes to the destination and never to the submitter.
 
 The destination does not have to be an ordinary account. A contract wallet can consent as well, either by calling `mint` or by signing in a way it accepts under EIP-1271.
 

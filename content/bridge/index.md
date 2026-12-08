@@ -25,6 +25,8 @@ Converting means selling NIM and buying something else. The user stops holding N
 
 Bridging keeps the NIM. Every NIM on the EVM network is backed by NIM locked in the bridge contract, so the position is unchanged: the same amount of the same asset, now usable somewhere it was not usable before. Bridging back returns the original NIM.
 
+The locked NIM sit in the bridge contract on Nimiq, and no person holds them. The contract's rules decide when NIM leave it. A release needs proof of a burn and the signature of the address the burn names. [Security and trust](/bridge/security-and-trust) covers what has to be trusted for that.
+
 ::callout{icon="i-tabler-info-circle" color="info"}
 **NIM on an EVM network is NIM, held somewhere else.** The same asset in a different place, not a second coin and not a derivative of NIM. When the network is named, it is NIM on Polygon. The bridge contract declares the symbol `wNIM`, which is the name a wallet or a block explorer shows, so the reference and the operating guides call it `wNIM` to match the code.
 ::
@@ -39,9 +41,9 @@ The oracle on the EVM network has a second job as well, carrying messages in the
 
 | | **Bridge contract** | **Oracle contract** |
 | --- | --- | --- |
-| **What it holds** | The locked NIM | Hashes |
+| **What it holds** | The locked NIM | Hashes of the other network's data: Nimiq block hashes on the EVM network, roots of burn records on Nimiq |
 | **What it does** | Locks, releases, mints and burns | Records what happened on the other network |
-| **Who writes to it** | Users, by sending it a transaction | Its owner, for what it stores |
+| **Who writes to it** | Users, by sending it a transaction | Its owner. Anyone can call the EVM oracle's forwarder, which stores nothing |
 | **What it reads** | The oracle contract on its own network | Nothing |
 
 **Each network has one of each.** There is a bridge contract and an oracle contract on Nimiq, and a bridge contract and an oracle contract on the EVM network. They are separate contracts sitting alongside each other, not one contained in the other. A bridge contract only ever reads the oracle on its own network, never the one across the gap.
@@ -60,7 +62,7 @@ The bridge works on four operations, two in each direction.
 
 Both directions require proof. Nothing is minted without proof that NIM was locked, and nothing is released without proof that NIM was burned on the EVM network. That proof is what the oracle contracts exist to make possible.
 
-**The bridge moves a user's own funds between their own addresses.** Both directions require the address receiving the funds to authorize the final step, and the ordering rules assume that whoever starts a transfer is the one who completes it, so sending to somebody else through the bridge is not a supported use. Naming an address the user does not control, such as an exchange deposit address, leaves the transfer stuck and the funds unrecoverable.
+**A transfer goes from the user's own Nimiq address to the user's own EVM address, or back.** Both directions require the address receiving the funds to authorize the final step, and the ordering rules assume that whoever starts a transfer is the one who completes it, so sending to somebody else through the bridge is not a supported use. Naming an address the user does not control, such as an exchange deposit address, leaves the transfer stuck and the funds unrecoverable.
 
 ## The wrapped token
 
@@ -72,7 +74,7 @@ Once minted, NIM on an EVM network is an ordinary token there and can be held, s
 
 ## Bridge instances
 
-Each bridge instance is configured at creation for the network it serves.
+Each bridge is set up for one EVM network when its contracts are created. The Nimiq bridge contract records that network's chain id and how to read its burns, and none of this can change afterward.
 
 More than one bridge can exist at the same time. There can be bridges to several different networks, and there can be several independent bridges to the same network. Anyone can deploy their own rather than using an existing one, and bridges deployed by different operators have no connection to each other. Each holds its own locked NIM and issues its own wrapped token.
 

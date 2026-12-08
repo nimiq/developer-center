@@ -22,8 +22,8 @@ Each round runs every check below. A check that cannot complete, for example bec
 | Nimiq oracle | Every value written to the Nimiq oracle, read from its update transactions, with the record tree rebuilt from the EVM oracle's `DataForwarded` logs | A written root is the root of no prefix of the real records, or the updates do not add up to the slots the oracle holds |
 | EVM oracle headers | Every block hash the EVM oracle stores with the Nimiq block at that height | A stored hash is not the Nimiq block's hash, a stored height is past the Nimiq chain, or the oracle stores headers of another network, batch length or epoch length than the node's. In that last case no header is compared |
 | EVM oracle slots | The slots the EVM oracle holds with its `Submitted` logs, folded again | They differ |
-| Bridge wiring | The oracle, Nimiq bridge, network id and decimals `PolygonBridge` is set to | `PolygonBridge` mints against another oracle, another Nimiq bridge or another network, or wNIM does not have 5 decimals |
-| Lock parsers | The protocol versions the EVM oracle accepts with the lock parsers `PolygonBridge` has | A version the oracle accepts has no lock parser, so its locks cannot be minted |
+| Bridge wiring | The oracle, Nimiq bridge, network id and decimals `EvmBridge` is set to | `EvmBridge` mints against another oracle, another Nimiq bridge or another network, or wNIM does not have 5 decimals |
+| Lock parsers | The protocol versions the EVM oracle accepts with the lock parsers `EvmBridge` has | A version the oracle accepts has no lock parser, so its locks cannot be minted |
 | Supply | wNIM in circulation with the NIM the Nimiq bridge contract holds | More wNIM exists than the bridge contract holds |
 | Mints | Every `Minted` log with the lock its leaf names | A mint has no lock behind it, pays another value, destination or nonce than its lock, or a lock is minted twice |
 | Locks | Every lock with the mints | A lock is at or before the EVM oracle's anchor and can never be minted |
@@ -53,21 +53,21 @@ Every node, a history node included, also drops the blocks of epochs older than 
 
 ### An EVM RPC endpoint
 
-The same kind of endpoint the relayer uses. The verifier reads the logs of the EVM oracle and `PolygonBridge` from their deployment on, in ranges of 1,000 blocks, and the contracts' state 64 blocks behind the newest block. It does not need an archive node.
+The same kind of endpoint the relayer uses. The verifier reads the logs of the EVM oracle and `EvmBridge` from their deployment on, in ranges of 1,000 blocks, and the contracts' state 64 blocks behind the newest block. It does not need an archive node.
 
 ### The bridge's addresses
 
 The verifier needs the addresses of the four contracts it checks, and the EVM block the bridge was deployed at:
 
 - the Nimiq oracle and the Nimiq bridge contract;
-- the EVM oracle and `PolygonBridge`;
+- the EVM oracle and `EvmBridge`;
 - an EVM block at or before the deployment of both EVM contracts.
 
 The operator has all of them in `~/nimiq-bridge/bridge.env` from [deploy a bridge](/bridge/operating/deploy-a-bridge).
 
 ### Build the verifier
 
-The verifier is in the relayer's repository, `polygon-bridge-monitor`, and the relayer's build in [run a relayer](/bridge/operating/run-a-relayer#_1-build-the-relayer) already builds it.
+The verifier is in the relayer's repository, `evm-bridge-monitor`, and the relayer's build in [run a relayer](/bridge/operating/run-a-relayer#_1-build-the-relayer) already builds it.
 
 Anyone who has not built the relayer needs [Rust](https://rustup.rs) and [Git](https://git-scm.com/downloads). Clone the [interoperability repository](https://github.com/nimiq/interoperability) and build the verifier:
 
@@ -75,7 +75,7 @@ Anyone who has not built the relayer needs [Rust](https://rustup.rs) and [Git](h
 mkdir -p ~/nimiq-bridge
 cd ~/nimiq-bridge
 git clone https://github.com/nimiq/interoperability.git
-cd interoperability/polygon-bridge-monitor
+cd interoperability/evm-bridge-monitor
 cargo build --release --bin oracle-verifier
 ```
 
@@ -91,7 +91,7 @@ cat > ~/nimiq-bridge/verifier.toml <<EOF
 nimiq_rpc_url = "$NIMIQ_HISTORY_WS"
 evm_rpc_url = "$EVM_RPC_URL"
 nimiq_oracle_address = "$NIMIQ_ORACLE"
-evm_bridge_address = "$POLYGON_BRIDGE"
+evm_bridge_address = "$EVM_BRIDGE"
 
 [oracle_verifier]
 nimiq_bridge_address = "$NIMIQ_BRIDGE"
@@ -108,7 +108,7 @@ Every value must be filled in. Anyone else writes the same file with a text edit
 | `nimiq_rpc_url` | The history node's WebSocket endpoint |
 | `evm_rpc_url` | The EVM network's RPC endpoint |
 | `nimiq_oracle_address` | The Nimiq oracle, in its `NQ` form |
-| `evm_bridge_address` | `PolygonBridge` |
+| `evm_bridge_address` | `EvmBridge` |
 | `oracle_verifier.nimiq_bridge_address` | The Nimiq bridge contract, in its `NQ` form |
 | `oracle_verifier.evm_oracle_address` | The EVM oracle |
 | `oracle_verifier.burns_from_block` | The EVM block the verifier starts reading logs at. It has to be at or before the deployment of both EVM contracts. A later block makes the verifier miss logs, and it then raises alarms on honest values |
@@ -120,7 +120,7 @@ Two optional settings in `[oracle_verifier]` change how it runs: `watch_interval
 Run one round:
 
 ```bash
-~/nimiq-bridge/interoperability/polygon-bridge-monitor/target/release/oracle-verifier --config ~/nimiq-bridge/verifier.toml
+~/nimiq-bridge/interoperability/evm-bridge-monitor/target/release/oracle-verifier --config ~/nimiq-bridge/verifier.toml
 ```
 
 It logs each check as it goes and exits when the round ends. The exit code says how the round went:

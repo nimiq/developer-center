@@ -31,11 +31,11 @@ The deployment uses two terminals, and the relayer adds a third. Each step names
 | --- | --- | --- |
 | Node | The Nimiq node, for as long as the bridge runs | `~/nimiq-bridge/core-rs-albatross` |
 | Commands | Every other command in this guide | `~/nimiq-bridge/core-rs-albatross` |
-| Relayer | The relayer, from [run a relayer](/bridge/operating/run-a-relayer) | `~/nimiq-bridge/interoperability/polygon-bridge-monitor` |
+| Relayer | The relayer, from [run a relayer](/bridge/operating/run-a-relayer) | `~/nimiq-bridge/interoperability/evm-bridge-monitor` |
 
 ### Access to Amoy
 
-Polygon Amoy is a public test network that Polygon runs. Nothing has to be installed or run for it. Every EVM command in this guide reaches Amoy through an RPC URL, from a public Amoy endpoint or an RPC provider. Amoy's chain id is 80002, and gas is paid in POL.
+Polygon Amoy is a public test network that Polygon runs. Nothing has to be installed or run for it. Every EVM command in this guide reaches Amoy through an RPC URL, from a public Amoy endpoint or an RPC provider. Amoy's chain id is 80002, and gas is paid in POL. The relayer also needs the endpoint to support the `finalized` block tag, which public Amoy endpoints do.
 
 ### Build the Nimiq tools
 
@@ -127,6 +127,8 @@ cd ../bridge && npm install && npx hardhat compile
 cd ~/nimiq-bridge/core-rs-albatross
 ```
 
+The first time, Hardhat asks whether to share usage data, and the compile waits until you answer. Either answer works.
+
 ### Keep your values in bridge.env
 
 Each step produces values that later steps use, such as contract addresses. They are shell variables, which exist only in the terminal where they are set, so this guide keeps them in a file. Create it with the values already known:
@@ -140,7 +142,7 @@ export BATCHES_PER_EPOCH=720
 EOF
 ```
 
-The last three are fixed for the Nimiq testnet. `./target/release/nimiq-rpc policy-constants` shows the node's batch and epoch lengths as `blocks_per_batch` and `batches_per_epoch`.
+`NIMIQ_NETWORK_ID`, `BLOCKS_PER_BATCH` and `BATCHES_PER_EPOCH` are fixed for the Nimiq testnet. `./target/release/nimiq-rpc policy-constants` shows the node's batch and epoch lengths as `blocks_per_batch` and `batches_per_epoch`.
 
 Whenever a step says to add a line to `bridge.env`, add it at the end of the file in a text editor and save. Every command block that uses a value from the file starts with `source ~/nimiq-bridge/bridge.env`, which loads the file again, so the block always sees your latest values, in any terminal.
 
@@ -152,7 +154,7 @@ A bridge uses three keys.
 | --- | --- |
 | Nimiq operator key | Sends both Nimiq creation transactions and owns the Nimiq oracle. The relayer signs every update to the Nimiq oracle with it, so it must be the oracle's owner |
 | EVM relayer key | Deploys and owns the EVM oracle. Only the owner can submit headers, and the relayer submits them with this key |
-| EVM deployer key | Deploys `PolygonBridge` and `LockParser`, and owns `PolygonBridge`. Only the owner can configure it |
+| EVM deployer key | Deploys `EvmBridge` and `LockParser`, and owns `EvmBridge`. Only the owner can configure it |
 
 In the commands terminal, create the Nimiq operator key:
 
@@ -193,7 +195,7 @@ Check that `source ~/nimiq-bridge/bridge.env && echo "$NIMIQ_OPERATOR"` prints y
 ### Fund the keys
 
 - **The Nimiq operator key** pays both creation deposits and the fees, 10.01 NIM with the amounts in this guide, plus 1 NIM for the test transfer in [run a relayer](/bridge/operating/run-a-relayer). Request testnet NIM for its `NQ` address from the [faucet](/web-client/faucet).
-- **Both EVM keys** pay gas in POL on Amoy. Request testnet POL for both addresses in the [Polygon support Discord](https://discord.gg/polygon-support-635865020172861441). About 1 POL each covers the deployment and a short test. The relayer key needs more the longer the relayer runs, because it submits every Nimiq macro block header to the EVM oracle.
+- **Both EVM keys** pay gas in POL on Amoy. Request testnet POL for both addresses in the [Polygon support Discord](https://discord.gg/polygon-support-635865020172861441). About 1 POL each covers the deployment and a short test. The relayer key needs more the longer the relayer runs, because it submits every Nimiq macro block header to the EVM oracle, about one a minute. For longer testing, plan on about 10 POL in total.
 
 ### Import the operator key
 
@@ -241,7 +243,7 @@ source ~/nimiq-bridge/bridge.env
 ./target/release/nimiq-rpc raw-macro-header "$ANCHOR_BLOCK"
 ```
 
-Add `export ANCHOR_HEADER=0x` followed by the whole line to `bridge.env`. On testnet it starts with `0x05`, the network id.
+The output has no `0x` in front, so add it. Add `export ANCHOR_HEADER=0x` followed by the command's whole output to `bridge.env`. On testnet, `ANCHOR_HEADER` then starts with `0x05`, the network id.
 
 Read the current Amoy block. No contract of this bridge has events before it, so the relayer starts reading Amoy there:
 
@@ -273,21 +275,21 @@ The constructor takes the anchor header, the [header format](/bridge/reference/e
 
 ## 2. Deploy the EVM bridge contract
 
-`PolygonBridge` is the bridge contract and the token at once. It takes no constructor arguments, and the deployer key becomes its owner:
+`EvmBridge` is the bridge contract and the token at once. It takes no constructor arguments, and the deployer key becomes its owner:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
 cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DEPLOYER_KEY" --json \
-  --create "$(jq -r .bytecode "$INTEROP/evm/bridge/artifacts/contracts/1_EvmBridge.sol/PolygonBridge.json")" \
+  --create "$(jq -r .bytecode "$INTEROP/evm/bridge/artifacts/contracts/1_EvmBridge.sol/EvmBridge.json")" \
   | jq -r .contractAddress
 ```
 
-Add it to `bridge.env`, for example `export POLYGON_BRIDGE=0x1eb1b67484a14e0d445dfbac3cc7578c7711b28a`. Then point the contract at the oracle from step 1:
+Add it to `bridge.env`, for example `export EVM_BRIDGE=0x1eb1b67484a14e0d445dfbac3cc7578c7711b28a`. Then point the contract at the oracle from step 1:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
 cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DEPLOYER_KEY" \
-  "$POLYGON_BRIDGE" "setOracle(address)" "$EVM_ORACLE"
+  "$EVM_BRIDGE" "setOracle(address)" "$EVM_ORACLE"
 ```
 
 `cast send` prints the transaction receipt, with `status 1 (success)` when it went through. The rest of the configuration needs the Nimiq bridge contract, so it waits until step 6.
@@ -334,7 +336,7 @@ curl -s http://127.0.0.1:8648 -H 'Content-Type: application/json' \
 NQ34 S5A4 KAR8 4D36 RYA0 7BN5 9BCM DJPM QFGM
 ```
 
-If it prints anything other than an `NQ` address, the transaction is not in a block yet. Run it again after a few seconds.
+If it prints `null`, the transaction is not in a block yet. Run it again after a few seconds. If it still prints `null` after a minute, the node dropped the transaction, most often because the operator key does not hold enough NIM for the deposit. Check its balance with `./target/release/nimiq-rpc get "$NIMIQ_OPERATOR"`, then send the transaction again.
 
 Add it to `bridge.env` with quotes, for example `export NIMIQ_ORACLE="NQ34 S5A4 KAR8 4D36 RYA0 7BN5 9BCM DJPM QFGM"`. Check the oracle:
 
@@ -349,12 +351,12 @@ It shows an `Oracle` account with the operator's raw address as `owner`, `hash_c
 
 The Nimiq bridge contract holds the locked NIM and releases them against burns proven through the Nimiq oracle. Its creation data is permanent. No transaction changes its oracle, source chain id or chain configuration afterward. All of it is described on the [Nimiq bridge contract reference](/bridge/reference/nimiq/bridge-contract#creating-a-bridge-contract).
 
-The [chain configuration](/bridge/reference/nimiq/chain-config) describes Amoy to Nimiq, including the contract whose burns the bridge accepts. For Amoy it is a fixed hex string that ends with that contract's address, the `PolygonBridge` address from step 2. Build it by appending the address, in lowercase and without `0x`, to the fixed part. The last command prints `398`, the length of a correct configuration:
+The [chain configuration](/bridge/reference/nimiq/chain-config) describes Amoy to Nimiq, including the contract whose burns the bridge accepts. For Amoy it is a fixed hex string that ends with that contract's address, the `EvmBridge` address from step 2. The following commands build it for you. They append the address, in lowercase and without `0x`, to the fixed part, and the last one prints `398`, the length of a correct configuration:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
 AMOY_CHAIN_CONFIG_PREFIX=82f10401000000000000000000000000000000000000000000000000000000000000000001010200170000041c0f736f757263655f636f6e74726163740048051c06616d6f756e740014041c0e7461726765745f616464726573730028051c0c7461726765745f6e6f6e636500280500ffffffff0f141c116275726e5f626c6f636b5f6865696768740068051c0f7461726765745f636861696e5f6964008801041c0e6272696467655f616464726573732014
-export CHAIN_CONFIG="${AMOY_CHAIN_CONFIG_PREFIX}$(echo "${POLYGON_BRIDGE#0x}" | tr 'A-F' 'a-f')"
+export CHAIN_CONFIG="${AMOY_CHAIN_CONFIG_PREFIX}$(echo "${EVM_BRIDGE#0x}" | tr 'A-F' 'a-f')"
 echo "${#CHAIN_CONFIG}"
 ```
 
@@ -372,13 +374,21 @@ source ~/nimiq-bridge/bridge.env
 | Oracle | `$NIMIQ_ORACLE` | The oracle from step 4 |
 | Source chain id | `80002` | Amoy's chain id. It must equal the chain id in the chain configuration |
 | Chain configuration | `$CHAIN_CONFIG` | The configuration built above |
-| Value | `10` | The creation deposit in NIM. It stays in the contract for good |
+| Value | `10` | The creation deposit in NIM. It cannot be withdrawn |
 
 ::callout{icon="i-tabler-info-circle" color="info"}
-Deposit at least 10 NIM. Whether bridge contracts will require a minimum creation deposit is still being decided.
+Deposit at least 10 NIM.
 ::
 
-Consensus rejects the transaction if it fails the [creation checks](/bridge/reference/nimiq/chain-config#creation-checks), and nothing is created. Read the new contract's address with the same `curl` command as in step 4 and this transaction's hash. Add it to `bridge.env` with quotes, for example `export NIMIQ_BRIDGE="NQ95 SX3Y PXNF G6KN BE11 E5JJ NL28 1U5N CM3R"`. Check the contract:
+Consensus rejects the transaction if it fails the [creation checks](/bridge/reference/nimiq/chain-config#creation-checks), and nothing is created. Read the new contract's address as in step 4, with this transaction's hash in place of the example:
+
+```bash
+curl -s http://127.0.0.1:8648 -H 'Content-Type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"getTransactionByHash","params":["3f6a1c9e8b2d47f05e1a9c3b7d2e8f4a6c0b5d9e1f3a7c2b8d4e6f0a1c3e5b79"]}' \
+  | jq -r .result.data.to
+```
+
+Add it to `bridge.env` with quotes, for example `export NIMIQ_BRIDGE="NQ95 SX3Y PXNF G6KN BE11 E5JJ NL28 1U5N CM3R"`. Check the contract:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
@@ -402,7 +412,7 @@ It shows a `Bridge` account with `oracle_address` set to the oracle and `source_
 
 ## 6. Link the EVM bridge contract to Nimiq
 
-`PolygonBridge` needs three more settings before it can mint: the Nimiq bridge contract's address, the Nimiq network id, and the lock parser for the anchor's protocol version. The protocol version is the second and third bytes of the anchor header:
+`EvmBridge` needs three more settings before it can mint: the Nimiq bridge contract's address, the Nimiq network id, and the lock parser for the anchor's protocol version. The protocol version is the second and third bytes of the anchor header:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
@@ -416,11 +426,11 @@ Send the three settings with the deployer key. `setNimiqBridgeAddress` takes the
 ```bash
 source ~/nimiq-bridge/bridge.env
 cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DEPLOYER_KEY" \
-  "$POLYGON_BRIDGE" "setNimiqBridgeAddress(address)" "0x$NIMIQ_BRIDGE_RAW"
+  "$EVM_BRIDGE" "setNimiqBridgeAddress(address)" "0x$NIMIQ_BRIDGE_RAW"
 cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DEPLOYER_KEY" \
-  "$POLYGON_BRIDGE" "setNimiqNetworkId(uint8)" "$NIMIQ_NETWORK_ID"
+  "$EVM_BRIDGE" "setNimiqNetworkId(uint8)" "$NIMIQ_NETWORK_ID"
 cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DEPLOYER_KEY" \
-  "$POLYGON_BRIDGE" "setLockParser(uint16,address)" "$HEADER_VERSION" "$LOCK_PARSER"
+  "$EVM_BRIDGE" "setLockParser(uint16,address)" "$HEADER_VERSION" "$LOCK_PARSER"
 ```
 
 The owner can change these settings at any time, which makes the deployer key a [trusted role](/bridge/security-and-trust#the-evm-bridge-contract-owner).
@@ -431,11 +441,11 @@ Read each setting back.
 
 ```bash
 source ~/nimiq-bridge/bridge.env
-cast call --rpc-url "$EVM_RPC_URL" "$POLYGON_BRIDGE" "oracle()(address)"
-cast call --rpc-url "$EVM_RPC_URL" "$POLYGON_BRIDGE" "nimiqBridgeAddress()(address)"
-cast call --rpc-url "$EVM_RPC_URL" "$POLYGON_BRIDGE" "nimiqNetworkId()(uint8)"
-cast call --rpc-url "$EVM_RPC_URL" "$POLYGON_BRIDGE" "lockParsers(uint16)(address)" "$HEADER_VERSION"
-cast call --rpc-url "$EVM_RPC_URL" "$POLYGON_BRIDGE" "decimals()(uint8)"
+cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "oracle()(address)"
+cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "nimiqBridgeAddress()(address)"
+cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "nimiqNetworkId()(uint8)"
+cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "lockParsers(uint16)(address)" "$HEADER_VERSION"
+cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "decimals()(uint8)"
 cast call --rpc-url "$EVM_RPC_URL" "$EVM_ORACLE" "owner()(address)"
 cast call --rpc-url "$EVM_RPC_URL" "$EVM_ORACLE" "anchorHeight()(uint32)"
 ```

@@ -31,7 +31,7 @@ It also emits `TokensBurned`, carrying the same target, nonce, amount and chain 
 
 ### The nonce has to be right
 
-A release is accepted only if its nonce is exactly one higher than the last nonce released to that target. Nothing earlier in the process checks this, so a burn made with the wrong nonce is accepted, destroys the NIM on the EVM network, and then cannot be released.
+A release is accepted only if its nonce is exactly one higher than the last nonce released to that target. Nothing earlier in the process checks this, so a burn made with the wrong nonce is accepted and destroys the NIM on the EVM network. If its nonce was already released, it can never be released.
 
 The value to use is the target's stored nonce plus one, plus however many burns to that target have already been made but not yet released. The stored value is readable from any Nimiq node with `getBridgeNonce`, and the first release to an address that has never received one carries nonce 1. Counting the burns still in flight is left to whoever builds them.
 
@@ -39,17 +39,17 @@ The value to use is the target's stored nonce plus one, plus however many burns 
 Two burns to the same target must not carry the same nonce. The stored counter advances when a release is processed, not when a burn happens, so reading it again before the first release has landed returns the same value as before. If two burns collide on a nonce, only one of them can ever be released and the NIM behind the other stays locked permanently.
 ::
 
-A nonce that skips ahead fails differently but is also unrecoverable in practice. The release waits for a predecessor that does not exist, and every later release for that target waits behind it.
+A nonce that skips ahead fails differently. Its release cannot go through until burns carrying the missing nonces are made and released, and every later release for that target waits behind it.
 
-## 2. Wait for confirmations
+## 2. Wait for finality
 
 The burn now waits, but not for the same reason the other direction waits.
 
-Nimiq has macro blocks, which finalize a batch and make its transactions irreversible. An EVM network offers no equivalent guarantee, so there is no point at which the burn becomes final by rule. Instead the transfer waits a fixed number of blocks and treats the burn as settled once the chance of a reorganization removing it has become small enough.
+Nimiq has macro blocks, which finalize a batch and make its transactions irreversible. An EVM network finalizes blocks by its own rules, and its nodes mark the newest finalized block with the `finalized` tag. The relayer treats a burn as settled once the burn's block is finalized. On Polygon that takes seconds. On Ethereum it takes longer, usually a quarter of an hour or more.
 
-That number is a setting on the relayer rather than a property of either contract. It defaults to 128 blocks and is configurable per deployment. Raising it makes a reorganization less likely to strand the bridge; lowering it makes transfers complete sooner.
+The wait is not a setting. It follows the network's own finality. If the network stops finalizing blocks, burns wait until it starts again, and nothing is lost.
 
-The risk it manages is specific: if a burn were relayed and the NIM released, and the burn were then removed by a reorganization, the NIM on the EVM network would exist again while the NIM backing it had already been paid out.
+The risk it manages is specific: if a burn were relayed and the NIM released, and the burn were then removed by a reorganization, the NIM on the EVM network would exist again while the NIM backing it had already been paid out. Waiting for finality means only a failure of the network's finality can cause this.
 
 ## 3. The burn is committed to the Nimiq oracle
 
@@ -101,7 +101,7 @@ The contract checks the following, and rejects the transaction if any of them fa
 | The nonce is exactly one higher than the last one released to that target | Replaying a burn, and releasing burns for an address out of order |
 | The proof is no deeper than the configured maximum, counting the record tree and the rotation levels together | Forcing unbounded verification work with an artificially deep proof |
 | The proof reconstructs the current value of the oracle slot the root was written to | Releasing against a burn the oracle never committed to |
-| The contract still holds its creation deposit after the release | Releasing more than the bridge has locked |
+| The contract's balance covers the burned amount | Releasing more NIM than the contract holds |
 
 Only then is the balance reduced by the whole burned amount, the nonce recorded against the target, and the release logged.
 

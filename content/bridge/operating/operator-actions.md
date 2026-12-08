@@ -34,7 +34,7 @@ A bridge has three keys, each the owner of one contract:
 | --- | --- | --- |
 | Nimiq operator key | The Nimiq oracle. It writes the roots, can transfer the oracle and can delete it | `bridge.env`, `relayer.toml` and the node's wallet |
 | EVM relayer key | The EVM oracle. It submits the headers, sets the header format of a new protocol version and can transfer the oracle | `bridge.env` and `relayer.toml` |
-| EVM deployer key | `PolygonBridge`. It changes the oracle, the Nimiq bridge address, the network id and the lock parsers | `bridge.env` |
+| EVM deployer key | `EvmBridge`. It changes the oracle, the Nimiq bridge address, the network id and the lock parsers | `bridge.env` |
 
 All three are stored in plain text. Anyone who can read `bridge.env` or `relayer.toml` holds the keys in it, so keep both files readable only by you.
 
@@ -142,10 +142,10 @@ Keep POL on the EVM relayer key. It pays for a header submission at every macro 
 If the relayer was stopped for longer, it exits with an error that names a block the node no longer has:
 
 ```
-ERROR polygon_bridge_monitor: Exiting error="The Nimiq->EVM worker stopped: The Nimiq node no longer has macro block 3510810, the next header the EVM oracle accepts. ..."
+ERROR evm_bridge_monitor: Exiting error="The Nimiq->EVM worker stopped: The Nimiq node no longer has macro block 3510810, the next header the EVM oracle accepts. ..."
 ```
 
-The EVM oracle cannot advance past that block. The bridge moves again with a new EVM oracle, anchored where the node still holds every macro block, and `PolygonBridge` pointed at it.
+The EVM oracle cannot advance past that block. The bridge moves again with a new EVM oracle, anchored where the node still holds every macro block, and `EvmBridge` pointed at it.
 
 ::callout{icon="i-tabler-alert-triangle" color="warning"}
 This applies only after the relayer stayed stopped longer than the node keeps macro blocks. In that case, two kinds of transfers can be left behind by the recovery:
@@ -193,14 +193,14 @@ cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_RELAYER_KEY" --json \
 
 Add it to `bridge.env`, for example `export NEW_EVM_ORACLE=0xe343a59eaed2ceae8b6f91ff1fedf8d98c6e9032`.
 
-### 3. Point PolygonBridge at it
+### 3. Point EvmBridge at it
 
 From this transaction on, mints are proven against the new oracle, and burns are forwarded to it. The command prints `status 1 (success)`:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
 cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DEPLOYER_KEY" \
-  "$POLYGON_BRIDGE" "setOracle(address)" "$NEW_EVM_ORACLE"
+  "$EVM_BRIDGE" "setOracle(address)" "$NEW_EVM_ORACLE"
 ```
 
 ### 4. Switch the relayer to the new oracle
@@ -217,13 +217,13 @@ grep evm_oracle_address ~/nimiq-bridge/relayer.toml
 Add `export EVM_ORACLE=` followed by the new address to `bridge.env`, so later commands use the new oracle. Then start the relayer with the same database:
 
 ```bash
-cargo run --release --bin polygon-bridge-monitor -- --config ~/nimiq-bridge/relayer.toml
+cargo run --release --bin evm-bridge-monitor -- --config ~/nimiq-bridge/relayer.toml
 ```
 
 It warns once that the database records another EVM oracle, and continues:
 
 ```
-WARN polygon_bridge_monitor::nimiq_to_evm: The database records the progress of another EVM oracle; this one's replaces it recorded_oracle=0xb8fd24458da759ea41c41c6430ad7c6724342c05
+WARN evm_bridge_monitor::nimiq_to_evm: The database records the progress of another EVM oracle; this one's replaces it recorded_oracle=0xb8fd24458da759ea41c41c6430ad7c6724342c05
 ```
 
 In the commands terminal, check the relay as in [run a relayer](/bridge/operating/run-a-relayer#_4-check-the-relay). Once `backlog` is 0, the bridge is moving again.
@@ -233,7 +233,7 @@ In the commands terminal, check the relay as in [run a relayer](/bridge/operatin
 A hard fork raises the Nimiq protocol version, and every macro block header carries that version. Both EVM contracts look up what they need by version number, so each new version has to be registered with them. Registered before the fork, it keeps the bridge running through it:
 
 - The EVM oracle reads a header with the [header format](/bridge/reference/evm/oracle-contract#header-formats) of its version. It rejects the first header of a version without one, with `EvmOracle: unsupported header version`, and the relayer submits nothing after it until the format is set.
-- `PolygonBridge` reads a lock with the [lock parser](/bridge/reference/evm/bridge-contract#lock-parsers) of its version. Locks of a version without one revert with `No lock parser for the protocol version` until one is set.
+- `EvmBridge` reads a lock with the [lock parser](/bridge/reference/evm/bridge-contract#lock-parsers) of its version. Locks of a version without one revert with `No lock parser for the protocol version` until one is set.
 
 When the fork keeps the macro block header format, nothing new is deployed. The next version takes the current version's format and lock parser. Run this once, before the fork:
 
@@ -242,20 +242,20 @@ source ~/nimiq-bridge/bridge.env
 CURRENT=$(cast call --rpc-url "$EVM_RPC_URL" "$EVM_ORACLE" "latestVersion()(uint16)")
 NEXT=$((CURRENT + 1))
 FORMAT=$(cast call --rpc-url "$EVM_RPC_URL" "$EVM_ORACLE" "headerFormat(uint16)((uint16,uint16,uint16,uint16,uint16,uint16))" "$CURRENT")
-PARSER=$(cast call --rpc-url "$EVM_RPC_URL" "$POLYGON_BRIDGE" "lockParsers(uint16)(address)" "$CURRENT")
+PARSER=$(cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "lockParsers(uint16)(address)" "$CURRENT")
 cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_RELAYER_KEY" \
   "$EVM_ORACLE" "setHeaderFormat(uint16,(uint16,uint16,uint16,uint16,uint16,uint16))" "$NEXT" "$FORMAT"
 cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DEPLOYER_KEY" \
-  "$POLYGON_BRIDGE" "setLockParser(uint16,address)" "$NEXT" "$PARSER"
+  "$EVM_BRIDGE" "setLockParser(uint16,address)" "$NEXT" "$PARSER"
 ```
 
-The first `cast send` registers the format with the EVM oracle, signed by its owner, the relayer key. The second registers the lock parser with `PolygonBridge`, signed by its owner, the deployer key. Each prints `status 1 (success)`. Check that the next version now has both:
+The first `cast send` registers the format with the EVM oracle, signed by its owner, the relayer key. The second registers the lock parser with `EvmBridge`, signed by its owner, the deployer key. Each prints `status 1 (success)`. Check that the next version now has both:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
 NEXT=$(( $(cast call --rpc-url "$EVM_RPC_URL" "$EVM_ORACLE" "latestVersion()(uint16)") + 1 ))
 cast call --rpc-url "$EVM_RPC_URL" "$EVM_ORACLE" "headerFormat(uint16)((uint16,uint16,uint16,uint16,uint16,uint16))" "$NEXT"
-cast call --rpc-url "$EVM_RPC_URL" "$POLYGON_BRIDGE" "lockParsers(uint16)(address)" "$NEXT"
+cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "lockParsers(uint16)(address)" "$NEXT"
 ```
 
 ```

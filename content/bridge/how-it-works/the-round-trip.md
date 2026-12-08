@@ -19,31 +19,35 @@ This section covers how these operations work: how the parts connect, what a pro
 
 Each network holds a [bridge contract and an oracle contract](/bridge#the-two-contracts). A relayer runs off-chain between the two.
 
-On the EVM network the bridge contract is also [the token](/bridge#the-wrapped-token) for NIM on that network, so minting and burning act on the same contract that verifies proofs. Neither network can read the other's state. That inability is the gap the bridge exists to work around.
+On the EVM network the bridge contract is also [the token](/bridge#the-wrapped-token) for NIM on that network, so minting and burning act on the same contract that verifies proofs. Neither network can read the other's state, and the bridge exists to work around that.
 
-The relayer holds no funds and can move none, despite being the only component that crosses between networks. It never sends a bridge transaction at all, so it cannot complete a transfer on anyone's behalf and cannot forge one. It can, however, stop. Nothing moves without the oracle updates it writes, so a relayer that stops running brings the bridge to a halt. That makes it liveness infrastructure, something the bridge needs in order to make progress. What it is trusted for, and what the oracle keys it holds could do, is covered in [security and trust model](/bridge/security-and-trust).
+The relayer holds no funds and can move none, despite being the only component that crosses between networks. It never sends a bridge transaction at all, so it cannot complete a transfer on anyone's behalf and cannot forge one. It can, however, stop. Mints and releases need the oracle updates it writes, so while it is stopped, transfers wait. Locks and burns are still accepted, and nothing is lost. When the relayer restarts, it catches up, as long as the Nimiq node still holds the macro blocks it missed. A longer stop needs the [recovery in operator actions](/bridge/operating/operator-actions#recover-a-relayer-that-stopped-for-too-long). That makes it liveness infrastructure, something the bridge needs in order to make progress. What it is trusted for, and what the oracle keys it holds could do, is covered in [security and trust model](/bridge/security-and-trust).
 
 **A bridge contract reads the oracle on its own network.** On a mint or a release, it retrieves the value the proof names from the [oracle](/bridge/how-it-works/oracles) beside it and verifies the proof against it. Nothing sits between them, and a bridge contract never reads the oracle across the gap.
+
+On the EVM network, the bridge contract also needs a **lock parser**, a small contract that reads a Nimiq lock out of the proven transaction. Each Nimiq protocol version has one registered, so a Nimiq upgrade needs a parser registered for it, not a new bridge.
 
 **The EVM bridge contract also writes to its own oracle.** Burning NIM on the EVM network changes the bridge contract's own state, and Nimiq cannot see that state. The burn has to be announced instead, somewhere the relayer is listening, and the oracle's **forwarder** is where announcements are made.
 
 Any contract can hand the forwarder a message, and it emits that message as an event tagged with the address of whoever handed it over. The tag is set by the network rather than chosen by the sender, so nothing can claim to come from the bridge unless it does. The oracle keeps no copy and never reads what it is given, so the same forwarder serves anything that needs to speak to Nimiq rather than only the bridge. Deciding which announcements matter is left to the far end.
 
-**The relayer writes across the gap, never back to the network it read from.** The oracle it writes into is on the other network, the side that lacks the information.
+**The relayer reads from one network and writes to the other.** It reads Nimiq and writes to the EVM oracle, and it reads the EVM oracle's events and writes to the Nimiq oracle. Each oracle receives what its own network cannot see.
 
-### The two directions are not mirrored
+### The relayer works differently in each direction
 
-The relayer does the same kind of thing in both directions, but not on the same terms.
+Toward the EVM network, the relayer copies Nimiq macro block headers to the EVM oracle. Nimiq produces a macro block about every minute, and the relayer submits every header, in order, whether or not anyone is bridging.
 
-| | **Nimiq to the EVM network** | **The EVM network to Nimiq** |
+Toward Nimiq, there are no headers to copy, because Nimiq cannot check an EVM block header. The relayer builds its own record instead. It collects the burns announced through the forwarder into a Merkle tree and writes the tree's root to the Nimiq oracle. It does this only when there is a new burn.
+
+For example, Alice locks 10 NIM on Nimiq. Nothing is sent for her lock in particular. About a minute later, Nimiq produces its next macro block, the relayer submits its header as it does every minute, and Alice can mint. Later, Bob burns 5 NIM on Polygon. This time the burn is what makes the relayer act. Once Polygon finalizes the burn's block, the relayer adds the burn to its tree and writes the new root to the Nimiq oracle, and Bob can release.
+
+| | **Toward the EVM network** | **Toward Nimiq** |
 | --- | --- | --- |
-| **What the relayer commits** | Macro block headers that Nimiq produces | A Merkle tree root over burn records, which the relayer builds itself |
-| **What triggers it** | Nothing. It runs continuously, header after header | A burn, picked up from the oracle's forwarder events |
-| **Relationship to a transfer** | A transfer waits for the feed to pass over it | A transfer causes the commit |
+| **What the relayer writes** | Every Nimiq macro block header | The root of a Merkle tree over all burns |
+| **When** | About once a minute, always | When a new burn is finalized |
+| **What a transfer waits for** | The next header after its lock | A root that covers its burn |
 
-In one direction the relayer forwards something the source network already published, on a schedule of its own, whether or not anyone is bridging. In the other, there is nothing published to forward, because an EVM network produces no structure Nimiq can verify a single burn against, so the relayer builds one.
-
-That difference is the source of most of what else differs between the two flow pages, including what has to be trusted. [Security and trust model](/bridge/security-and-trust) covers that.
+That difference is the source of most of what else differs between [lock and mint](/bridge/how-it-works/lock-and-mint) and [burn and release](/bridge/how-it-works/burn-and-release), including what has to be trusted. [Security and trust model](/bridge/security-and-trust) covers that.
 
 ## What a proof is here
 
@@ -65,10 +69,10 @@ The destination has to authorize the mint, either by sending it or by signing it
 
 To get the NIM back, the user burns their NIM on the EVM network, naming the Nimiq address that should receive it, the **target**. Burning destroys it there and makes the locked NIM available again.
 
-Once the burn is unlikely to be reversed, the relayer commits a record of it to the oracle on Nimiq. The locked NIM is then released against a proof that the burn happened, and the target has to authorize the release by signing it. [Burn and release](/bridge/how-it-works/burn-and-release) covers this in full.
+Once the EVM network has finalized the burn's block, the relayer adds the burn to its Merkle tree of burns and writes the tree's root to the oracle on Nimiq, in a transaction signed with the oracle owner's key. The locked NIM is then released against a proof that the burn happened, and the target has to authorize the release by signing it. [Burn and release](/bridge/how-it-works/burn-and-release) covers this in full.
 
 ## What holds throughout
 
 At every point in a round trip, NIM in circulation on the EVM network is backed 1:1 by NIM locked in the bridge contract. Minting requires proof of a lock that has already been finalized, and release requires proof of a burn that has already happened. Neither side can run ahead of the other.
 
-The checks that maintain this are listed on the two flow pages. What it means for the guarantees the bridge offers, and how anyone can confirm it independently, is covered in [security and trust model](/bridge/security-and-trust).
+The checks that maintain this are listed on [lock and mint](/bridge/how-it-works/lock-and-mint#what-the-contract-checks) and [burn and release](/bridge/how-it-works/burn-and-release#what-the-contract-checks). What it means for the guarantees the bridge offers, and how anyone can confirm it independently, is covered in [security and trust model](/bridge/security-and-trust).

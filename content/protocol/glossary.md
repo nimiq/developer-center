@@ -45,11 +45,11 @@ Part of the structure of a block. The body contains the block's transactions and
 
 ## Bridge
 
-A system that moves NIM between Nimiq and another network. NIM is locked on Nimiq and an equal amount of wNIM is created on the other network. Burning the wNIM releases the NIM. See [Bridge](/bridge).
+A system that moves NIM between Nimiq and another network. NIM is locked on Nimiq and the same amount of NIM is created on the other network, where it carries the symbol [wNIM](#wnim). Burning it there releases the locked NIM. See [Bridge](/bridge).
 
 ## Bridge Contract
 
-An account type that holds the NIM locked by the bridge and releases it against a proof of a matching burn on the other network. There is one bridge contract per connected network.
+An account type that holds the NIM locked by the bridge and releases it against a proof of a matching burn on the other network. Each bridge has one, and several bridges can serve the same network.
 
 ## Checkpoint Block
 
@@ -253,4 +253,4 @@ List of all the active and potential validators.
 
 ## wNIM
 
-NIM on an EVM network, such as NIM on Polygon. Both names refer to the same token: `wNIM` is the symbol the bridge contract declares and the name wallets and block explorers show. It is not a second coin. Each wNIM is backed by NIM locked in the bridge contract on Nimiq. See [The wrapped token](/bridge#the-wrapped-token).
+NIM on an EVM network, such as NIM on Polygon. `wNIM` is the name the code uses. It is the symbol the bridge contract declares, so wallets and block explorers show it too. Both names refer to the same token, and it is not a second coin. Each wNIM is backed by NIM locked in the bridge contract on Nimiq. See [The wrapped token](/bridge#the-wrapped-token).

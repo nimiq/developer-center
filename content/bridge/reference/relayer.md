@@ -9,7 +9,7 @@ navigation:
 
 # Relayer
 
-The relayer is `polygon-bridge-monitor`, one process that runs two workers and an HTTP API. One worker carries Nimiq macro block headers to the EVM oracle, and the other carries burn records from the EVM oracle to the Nimiq oracle. The relayer never mints or releases, and its keys cannot redeem a transfer. It only writes the values that mints and releases are proven against. Why that makes it a trusted role, and what it could do if dishonest, is explained in [oracles](/bridge/how-it-works/oracles).
+The relayer is `evm-bridge-monitor`, one process that runs two workers and an HTTP API. One worker carries Nimiq macro block headers to the EVM oracle, and the other carries burn records from the EVM oracle to the Nimiq oracle. The relayer never mints or releases, and its keys cannot redeem a transfer. It only writes the values that mints and releases are proven against. Why that makes it a trusted role, and what it could do if dishonest, is explained in [oracles](/bridge/how-it-works/oracles).
 
 Running one is covered in [run a relayer](/bridge/operating/run-a-relayer).
 
@@ -27,20 +27,20 @@ The node must still hold every macro block the oracle has yet to receive. A node
 
 ### EVM to Nimiq: burn records
 
-Every `polling_interval` seconds, the worker reads the EVM oracle's `DataForwarded` logs up to `confirmation_blocks` blocks behind the tip, so that a reorganization of the EVM network cannot remove a burn after its root was published. For each log it:
+Every `polling_interval` seconds, the worker reads the EVM oracle's `DataForwarded` logs up to the newest block the EVM node tags as `finalized`, so that only a failure of the EVM network's finality can remove a burn after its root was published. It runs only on the networks the bridge supports, recognized by chain id: Ethereum, Ethereum Sepolia, Polygon and Polygon Amoy. For each log it:
 
 1. Stores the record, `source ++ data`, once per transaction hash and log index.
 2. Rebuilds the record tree over every stored record, in block-then-log order, with `blake2b(blake2b(record))` leaves.
 3. Writes a changed root to the Nimiq oracle in an update signed by the oracle owner's key.
 4. Waits until a macro block has made the update final, and records the root with its oracle index.
 
-An update that is not yet in a block is sent again every 30 seconds, up to `oracle_transaction_retry_count` times. The wait for a macro block is bounded at 10 minutes per allowed attempt. After that the worker retries the same EVM blocks, and first checks whether the root landed anyway.
+An update that is not yet in a block is sent again every 30 seconds, up to `oracle_transaction_retry_count` times. The wait for a macro block is bounded at `oracle_transaction_wait_secs` per allowed attempt, 10 minutes by default. After that the worker retries the same EVM blocks, and first checks whether the root landed anyway.
 
 ## Keys
 
 | Key | Setting | Owns | Signs and pays for |
 | --- | --- | --- | --- |
-| Nimiq oracle owner key | `polygon_to_nimiq.nimiq_oracle_private_key` | The Nimiq oracle | Every root update. Updates are sent with a fee of 0 |
+| Nimiq oracle owner key | `evm_to_nimiq.nimiq_oracle_private_key` | The Nimiq oracle | Every root update. Updates are sent with a fee of 0 |
 | EVM oracle owner key | `nimiq_to_evm.evm_private_key` | The EVM oracle | Every header submission, and its gas |
 
 Both are stored in the configuration file in plain text. The relayer keeps them out of its logs. How the operator holds and changes them is covered in [operator actions](/bridge/operating/operator-actions#how-the-keys-are-held).
@@ -52,17 +52,17 @@ The relayer reads one TOML file, passed with `--config`. The settings at the top
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `database_path` | `./bridge-monitor-db` | The folder of the relayer's [database](#state). Created if it does not exist |
-| `evm_rpc_url` | Required | The EVM network's RPC endpoint |
+| `evm_rpc_url` | Required | The EVM network's RPC endpoint. It must support the `finalized` block tag and point at one node, not a load-balanced pool. The relayer reads the newest block, the finalized block and the logs in separate calls, and a pool's backends can lag one another, so a lagging one could return too few logs |
 | `nimiq_rpc_url` | Required | The Nimiq node's RPC endpoint |
-| `evm_bridge_address` | None | `PolygonBridge`. Read by the oracle verifier, not by the workers |
+| `evm_bridge_address` | None | `EvmBridge`. Read by the oracle verifier, not by the workers |
 | `nimiq_oracle_address` | Required by the burn direction | The Nimiq oracle, in its `NQ` form |
-| `log_level` | `info` | The log filter, for example `debug` or `polygon_bridge_monitor=debug,hyper=info` |
+| `log_level` | `info` | The log filter, for example `debug` or `evm_bridge_monitor=debug,hyper=info` |
 | `api_bind_address` | `0.0.0.0` | The address the [API](#api) listens on |
 | `api_port` | `8080` | The port the API listens on |
-| `api_username`, `api_password` | None | Basic authentication for the API. Both must be set to turn it on |
+| `api_username`, `api_password` | None | Basic authentication for the API. Both must be set to turn it on. With only one set, the relayer refuses to start |
 | `api_cors_origins` | Any origin | The origins allowed to call the API from a browser, comma separated |
 
-### `[polygon_to_nimiq]`
+### `[evm_to_nimiq]`
 
 The burn direction.
 
@@ -74,8 +74,11 @@ The burn direction.
 | `evm_oracle_address` | `nimiq_to_evm.evm_oracle_address` | The EVM oracle whose `DataForwarded` logs are read |
 | `start_block` | The latest block | The EVM block to start reading at on the first run. Ignored once the database holds a cursor |
 | `polling_interval` | `12` | Seconds between checks for new EVM blocks |
-| `confirmation_blocks` | `128` | EVM blocks to wait before a burn is treated as final and its root is published. Higher is safer and makes releases slower |
 | `oracle_transaction_retry_count` | `1` | How many times an update not yet in a block is sent again |
+| `oracle_transaction_wait_secs` | `600` | Seconds an update is given per allowed attempt to be made final by a macro block. At least 60, at most 86,400 |
+| `reconciled_deep_reorgs` | None | The `current_hash` of each deep reorganization alarm an operator has reconciled. Those alarms are cleared at startup and not raised again |
+
+No setting changes how long a burn waits. The worker publishes a burn's root once the EVM node tags its block as `finalized`, so the node must support the `finalized` block tag.
 
 ### `[nimiq_to_evm]`
 
@@ -102,14 +105,19 @@ The database keeps everything the relayer needs to resume after a restart.
 | `ForwardedRecords` | Every record read from the EVM oracle, with its transaction hash, block and log index |
 | `MerkleRoot` | Every root a macro block has made final, by oracle index, with the number of records it covers and the slot value it overwrote |
 | `EvmBlockCursor` | The last EVM block fully processed |
-| `EvmFinalityAnchor` | That block's hash, read again later to detect a reorganization deeper than `confirmation_blocks` |
+| `EvmFinalityAnchor` | That block's hash, read again later to detect a reorganization of a finalized block |
+| `EvmFinalityProgress` | The EVM network's newest block and newest finalized block, at the last check |
+| `RecordLeaves` | Each record's leaf, by its position in the record tree |
+| `TransactionRecords` | Each record by the EVM transaction that forwarded it, so `/proof` finds a transaction's records directly |
+| `BurnRelayTarget` | The EVM chain and oracle, and the Nimiq network and oracle, the database was first written for |
+| `DeepReorgAlarms` | The deep reorganization alarms not yet reconciled |
 | `NimiqHeaderRelayProgress` | The header direction's progress and the oracle and network it checked |
 | `NimiqHeaderSubmissions` | Header submissions not yet seen mined, so a restarted relayer recognizes its own |
 
 A stopped relayer started again with the same database resumes where it stopped, and `start_block` is ignored:
 
 ```
-INFO polygon_bridge_monitor::polygon_to_nimiq: Resuming Polygon->Nimiq monitoring from persisted cursor resume_block=76 blocks_behind_tip=157
+INFO evm_bridge_monitor::evm_to_nimiq: Resuming EVM->Nimiq monitoring from persisted cursor resume_block=76 blocks_behind_tip=157
 ```
 
 Deleting the database makes it start again from `start_block`.
@@ -126,18 +134,36 @@ Browsers send a preflight request without credentials before calling an API that
 
 ### `GET /relay-status`
 
-The header direction's progress as of its last check.
+The progress of both directions, and the deep reorganization alarms not yet reconciled.
 
 | Field | Meaning |
 | --- | --- |
 | `submitted_height` | The last macro block the EVM oracle holds |
 | `nimiq_macro_height` | The node's newest macro block |
 | `backlog` | The headers between the two, not yet submitted |
+| `evm_scanned_block` | The last EVM block the burn direction has fully read |
+| `evm_latest_block` | The EVM network's newest block, at the last check |
+| `evm_final_block` | The newest block the EVM node tags as `finalized`, at the last check |
+| `evm_finality_lag` | The blocks between `evm_final_block` and `evm_latest_block` |
+| `evm_finality_stalled` | `true` when that lag shows the network has stopped finalizing blocks. Burns then wait, and are not lost |
+| `evm_finality_read_at` | When the last check read these values, in seconds since the Unix epoch. If it falls behind, the relayer cannot reach the EVM node |
+| `deep_reorg_alarms` | Each finalized EVM block that was replaced after the relayer read it, with the hash it had then and the hash it has now. Burns relayed from it may no longer exist |
 
-All three are `null` before the first check.
+The header direction's fields are `null` before its first check, and the burn direction's before its first. An alarm stays listed, across restarts, until an operator has checked the released NIM against the current chain and added the alarm's `current_hash` to `reconciled_deep_reorgs`.
 
 ```json
-{ "backlog": 0, "nimiq_macro_height": 264, "submitted_height": 264 }
+{
+  "backlog": 0,
+  "deep_reorg_alarms": [],
+  "evm_final_block": 166,
+  "evm_finality_lag": 2,
+  "evm_finality_read_at": 1796636110,
+  "evm_finality_stalled": false,
+  "evm_latest_block": 168,
+  "evm_scanned_block": 166,
+  "nimiq_macro_height": 264,
+  "submitted_height": 264
+}
 ```
 
 ### `GET /root`
@@ -156,7 +182,9 @@ The newest root published to the Nimiq oracle.
 
 ### `GET /proof/:tx_hash`
 
-The release proofs for the burns in an EVM transaction, one entry per log, against the newest published root. `tx_hash` takes the hash with or without `0x`. Until a published root covers the transaction, which takes at least `confirmation_blocks` EVM blocks after the burn, it returns `404`. The message is `Forwarded record not found` while the relayer has not stored the burn yet, and `Forwarded record not yet published to the oracle` once it has stored it but no published root covers it.
+The release proofs for the burns in an EVM transaction, one entry per log, against the newest published root. `tx_hash` takes the hash with or without `0x`. Until a published root covers the transaction, which takes at least until the EVM network has finalized the burn's block, it returns `404`. The message is `Forwarded record not found` while the relayer has not stored the burn yet, and `Forwarded record not yet published to the oracle` once it has stored it but no published root covers it.
+
+An answer holds at most 64 entries, in log order. A transaction with more burns is read in pages. `?from_log_index=` sets the first log index the answer may hold, so the next page starts at the log index after the last entry of the previous one. An answer past the transaction's last record is empty.
 
 | Field | Meaning |
 | --- | --- |
@@ -190,7 +218,17 @@ How the proof becomes the release's `merkleProof` is described in [build a relea
 
 ## When it stops
 
-The workers retry whatever retrying can fix: an unreachable node, a lost connection, a rejected or unmined transaction. A worker stops, and the relayer exits with code 1, when:
+The relayer refuses to start when:
+
+- Only one of `api_username` and `api_password` is set.
+- The configuration still sets `confirmation_blocks`.
+- The EVM network is not one the bridge runs on: Ethereum (1), Ethereum Sepolia (11155111), Polygon (137) or Polygon Amoy (80002).
+
+The burn direction also waits to start until the EVM node marks a block as finalized.
+
+Once running, the workers retry whatever retrying can fix: an unreachable node, a lost connection, a rejected or unmined transaction. A worker stops, and the relayer exits with code 1, in the cases below.
+
+The header direction stops when:
 
 - The EVM oracle stores headers of another network, or other batch or epoch lengths, than the node.
 - The database was written for another chain.
@@ -198,10 +236,18 @@ The workers retry whatever retrying can fix: an unreachable node, a lost connect
 - The EVM oracle owner key does not own the EVM oracle, or ownership moved while it ran.
 - The node no longer holds the next macro block the EVM oracle needs.
 
+The burn direction stops when:
+
+- The configured Nimiq oracle address holds no Nimiq oracle.
+- `nimiq_oracle_private_key` does not own the Nimiq oracle.
+- The database was written for another EVM chain or oracle, or another Nimiq network or oracle.
+
+Either direction stops when a write fails after its oracle has changed owner.
+
 The log names the reason, for example:
 
 ```
-ERROR polygon_bridge_monitor: Exiting error="The Nimiq->EVM worker stopped: The configured EVM oracle address holds no EvmOracle: 0x1eb1b67484a14e0d445dfbac3cc7578c7711b28a does not answer the oracle's network ID: Contract call reverted with data: 0x"
+ERROR evm_bridge_monitor: Exiting error="The Nimiq->EVM worker stopped: The configured EVM oracle address holds no EvmOracle: 0x1eb1b67484a14e0d445dfbac3cc7578c7711b28a does not answer the oracle's network ID: Contract call reverted with data: 0x"
 ```
 
 Because it exits instead of waiting, run it under a supervisor that restarts it or reports the exit.

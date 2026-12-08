@@ -40,7 +40,7 @@ The guide uses three terminals. Each step names the terminal it runs in.
 | --- | --- | --- |
 | Node | The local networks' log | `~/nimiq-bridge/interoperability` |
 | Commands | Every other command in this guide | `~/nimiq-bridge/core-rs-albatross` |
-| Relayer | The relayer | `~/nimiq-bridge/interoperability/polygon-bridge-monitor` |
+| Relayer | The relayer | `~/nimiq-bridge/interoperability/evm-bridge-monitor` |
 
 ### Get the code
 
@@ -58,7 +58,7 @@ git checkout albatross-next
 cargo build --release --bin nimiq-rpc --bin nimiq-address
 cd ~/nimiq-bridge/interoperability/evm/oracle && npm install && npx hardhat compile
 cd ~/nimiq-bridge/interoperability/evm/bridge && npm install && npx hardhat compile
-cd ~/nimiq-bridge/interoperability/polygon-bridge-monitor && cargo build --release
+cd ~/nimiq-bridge/interoperability/evm-bridge-monitor && cargo build --release
 ```
 
 The first time, Hardhat asks whether to share usage data. Either answer works.
@@ -261,16 +261,16 @@ Add it to `bridge.env`, for example `export EVM_ORACLE=0x5fbdb2315678afecb367f03
 ```bash
 source ~/nimiq-bridge/local/bridge.env
 cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DEPLOYER_KEY" --json \
-  --create "$(jq -r .bytecode "$INTEROP/evm/bridge/artifacts/contracts/1_EvmBridge.sol/PolygonBridge.json")" \
+  --create "$(jq -r .bytecode "$INTEROP/evm/bridge/artifacts/contracts/1_EvmBridge.sol/EvmBridge.json")" \
   | jq -r .contractAddress
 ```
 
-Add it to `bridge.env`, for example `export POLYGON_BRIDGE=0x8464135c8f25da09e49bc8782676a84730c318bc`. Point it at the oracle, and deploy the lock parser:
+Add it to `bridge.env`, for example `export EVM_BRIDGE=0x8464135c8f25da09e49bc8782676a84730c318bc`. Point it at the oracle, and deploy the lock parser:
 
 ```bash
 source ~/nimiq-bridge/local/bridge.env
 cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DEPLOYER_KEY" \
-  "$POLYGON_BRIDGE" "setOracle(address)" "$EVM_ORACLE"
+  "$EVM_BRIDGE" "setOracle(address)" "$EVM_ORACLE"
 cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DEPLOYER_KEY" --json \
   --create "$(jq -r .bytecode "$INTEROP/evm/bridge/artifacts/contracts/5_LockParser.sol/LockParser.json")" \
   | jq -r .contractAddress
@@ -302,7 +302,7 @@ Build the chain configuration, and create the bridge contract with a 10 NIM depo
 ```bash
 source ~/nimiq-bridge/local/bridge.env
 AMOY_CHAIN_CONFIG_PREFIX=82f10401000000000000000000000000000000000000000000000000000000000000000001010200170000041c0f736f757263655f636f6e74726163740048051c06616d6f756e740014041c0e7461726765745f616464726573730028051c0c7461726765745f6e6f6e636500280500ffffffff0f141c116275726e5f626c6f636b5f6865696768740068051c0f7461726765745f636861696e5f6964008801041c0e6272696467655f616464726573732014
-export CHAIN_CONFIG="${AMOY_CHAIN_CONFIG_PREFIX}$(echo "${POLYGON_BRIDGE#0x}" | tr 'A-F' 'a-f')"
+export CHAIN_CONFIG="${AMOY_CHAIN_CONFIG_PREFIX}$(echo "${EVM_BRIDGE#0x}" | tr 'A-F' 'a-f')"
 echo "${#CHAIN_CONFIG}"
 ./target/release/nimiq-rpc create-bridge "$NIMIQ_OPERATOR" "$NIMIQ_OPERATOR" "$NIMIQ_ORACLE" 80002 "$CHAIN_CONFIG" 10
 ```
@@ -330,22 +330,22 @@ Send the three settings. Each prints `status 1 (success)`:
 ```bash
 source ~/nimiq-bridge/local/bridge.env
 cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DEPLOYER_KEY" \
-  "$POLYGON_BRIDGE" "setNimiqBridgeAddress(address)" "0x$NIMIQ_BRIDGE_RAW"
+  "$EVM_BRIDGE" "setNimiqBridgeAddress(address)" "0x$NIMIQ_BRIDGE_RAW"
 cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DEPLOYER_KEY" \
-  "$POLYGON_BRIDGE" "setNimiqNetworkId(uint8)" "$NIMIQ_NETWORK_ID"
+  "$EVM_BRIDGE" "setNimiqNetworkId(uint8)" "$NIMIQ_NETWORK_ID"
 cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DEPLOYER_KEY" \
-  "$POLYGON_BRIDGE" "setLockParser(uint16,address)" "$HEADER_VERSION" "$LOCK_PARSER"
+  "$EVM_BRIDGE" "setLockParser(uint16,address)" "$HEADER_VERSION" "$LOCK_PARSER"
 ```
 
 ### Check the deployment
 
 ```bash
 source ~/nimiq-bridge/local/bridge.env
-cast call --rpc-url "$EVM_RPC_URL" "$POLYGON_BRIDGE" "oracle()(address)"
-cast call --rpc-url "$EVM_RPC_URL" "$POLYGON_BRIDGE" "nimiqBridgeAddress()(address)"
-cast call --rpc-url "$EVM_RPC_URL" "$POLYGON_BRIDGE" "nimiqNetworkId()(uint8)"
-cast call --rpc-url "$EVM_RPC_URL" "$POLYGON_BRIDGE" "lockParsers(uint16)(address)" "$HEADER_VERSION"
-cast call --rpc-url "$EVM_RPC_URL" "$POLYGON_BRIDGE" "decimals()(uint8)"
+cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "oracle()(address)"
+cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "nimiqBridgeAddress()(address)"
+cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "nimiqNetworkId()(uint8)"
+cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "lockParsers(uint16)(address)" "$HEADER_VERSION"
+cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "decimals()(uint8)"
 cast call --rpc-url "$EVM_RPC_URL" "$EVM_ORACLE" "owner()(address)"
 cast call --rpc-url "$EVM_RPC_URL" "$EVM_ORACLE" "anchorHeight()(uint32)"
 ```
@@ -365,18 +365,18 @@ The lines print, in order. Addresses may differ in upper and lower case only:
 In the relayer terminal, write the relayer's configuration from `bridge.env`. It is the configuration of [run a relayer](/bridge/operating/run-a-relayer#_2-write-the-configuration), with `network = "unit-albatross"`:
 
 ```bash
-cd ~/nimiq-bridge/interoperability/polygon-bridge-monitor
+cd ~/nimiq-bridge/interoperability/evm-bridge-monitor
 source ~/nimiq-bridge/local/bridge.env
 cat > ~/nimiq-bridge/local/relayer.toml <<EOF
 database_path = "$HOME/nimiq-bridge/local/relayer-db"
 evm_rpc_url = "$EVM_RPC_URL"
 nimiq_rpc_url = "ws://127.0.0.1:8648/ws"
-evm_bridge_address = "$POLYGON_BRIDGE"
+evm_bridge_address = "$EVM_BRIDGE"
 nimiq_oracle_address = "$NIMIQ_ORACLE"
 api_bind_address = "127.0.0.1"
 api_port = 8080
 
-[polygon_to_nimiq]
+[evm_to_nimiq]
 enabled = true
 nimiq_oracle_private_key = "$NIMIQ_OPERATOR_KEY"
 evm_oracle_address = "$EVM_ORACLE"
@@ -397,7 +397,7 @@ cat ~/nimiq-bridge/local/relayer.toml
 Every value in the printed file must be filled in. Start the relayer and leave it running:
 
 ```bash
-cargo run --release --bin polygon-bridge-monitor -- --config ~/nimiq-bridge/local/relayer.toml
+cargo run --release --bin evm-bridge-monitor -- --config ~/nimiq-bridge/local/relayer.toml
 ```
 
 In the commands terminal, check the relay. Once `backlog` is 0, the relay is current:
@@ -419,8 +419,8 @@ Build the lock data and lock 1 NIM. The `echo` line prints `112`, and the last c
 
 ```bash
 source ~/nimiq-bridge/local/bridge.env
-LOCK_NONCE=$(( $(cast call --rpc-url "$EVM_RPC_URL" "$POLYGON_BRIDGE" "mintNonces(address)(uint64)" "$EVM_DESTINATION") + 1 ))
-LOCK_DATA=$(printf '%016x' "$LOCK_NONCE")$(echo "${EVM_DESTINATION#0x}" | tr 'A-F' 'a-f')$(printf '%016x' 80002)$(echo "${POLYGON_BRIDGE#0x}" | tr 'A-F' 'a-f')
+LOCK_NONCE=$(( $(cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "mintNonces(address)(uint64)" "$EVM_DESTINATION") + 1 ))
+LOCK_DATA=$(printf '%016x' "$LOCK_NONCE")$(echo "${EVM_DESTINATION#0x}" | tr 'A-F' 'a-f')$(printf '%016x' 80002)$(echo "${EVM_BRIDGE#0x}" | tr 'A-F' 'a-f')
 echo "${#LOCK_DATA}"
 ./target/release/nimiq-rpc bridge-deposit "$NIMIQ_OPERATOR" "$NIMIQ_BRIDGE" "$LOCK_DATA" 1
 ```
@@ -454,10 +454,10 @@ PROOF=$(rpc getTransactionHistoryProof "[\"$LOCK_TX\", $PROOF_BLOCK]" | jq .resu
 HISTORIC_TX=0x$(echo "$PROOF" | jq -r .historicTransaction)
 MMR_PROOF=$(echo "$PROOF" | jq -r '"(\(.mmrSize),\(.leafIndex),[\(.nodes | map("0x"+.) | join(","))])"')
 PROOF_HEADER=0x$(./target/release/nimiq-rpc raw-macro-header "$PROOF_BLOCK")
-ORACLE_INDEX=$(cast logs --rpc-url "$EVM_RPC_URL" --address "$EVM_ORACLE" --from-block "$EVM_START_BLOCK" --json \
+ORACLE_INDEX=$(cast logs --rpc-url "$EVM_RPC_URL" --address "$EVM_ORACLE" --from-block "$EVM_START_BLOCK" --query-size 10000 --json \
   "Submitted(uint256 indexed index,uint32 indexed height,bytes32 blockHash,bytes32 newEntry)" "" "$PROOF_BLOCK" \
   | jq -r '.[0].topics[1]' | cast to-dec)
-cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DESTINATION_KEY" "$POLYGON_BRIDGE" \
+cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DESTINATION_KEY" "$EVM_BRIDGE" \
   "mint(bytes,(uint64,uint64,bytes32[]),bytes,uint256,bytes32[])" \
   "$HISTORIC_TX" "$MMR_PROOF" "$PROOF_HEADER" "$ORACLE_INDEX" \
   "[0x0000000000000000000000000000000000000000000000000000000000000000]"
@@ -472,13 +472,13 @@ In the commands terminal, burn 0.5 wNIM on the EVM side, back to the operator. T
 ```bash
 source ~/nimiq-bridge/local/bridge.env
 BURN_NONCE=$(( $(rpc getBridgeNonce "[\"$NIMIQ_BRIDGE\", \"$NIMIQ_OPERATOR\"]" | jq -r .result.data) + 1 ))
-cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DESTINATION_KEY" --json "$POLYGON_BRIDGE" \
+cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DESTINATION_KEY" --json "$EVM_BRIDGE" \
   "burn(bytes,uint256,uint256)" "0x$NIMIQ_OPERATOR_RAW" "$BURN_NONCE" 50000 | jq -r .transactionHash
 ```
 
 Add it to `bridge.env`, for example `export BURN_TX=0xd442f2c7a173557c4c4e512a9231172b126345222bcf70b660b1e96609027c19`.
 
-Wait for the relayer's proof of the burn. The command prints nothing, saves the proof in a file, and returns to the prompt once the proof exists, after about three minutes:
+Wait for the relayer's proof of the burn. The command prints nothing, saves the proof in a file, and returns to the prompt once the proof exists, after about half a minute:
 
 ```bash
 source ~/nimiq-bridge/local/bridge.env
@@ -513,8 +513,8 @@ A few seconds after the release, run these in the commands terminal, after `sour
 | Command | Expected |
 | --- | --- |
 | `./target/release/nimiq-rpc get "$NIMIQ_BRIDGE"` | `balance` is `1050000`: the 10 NIM deposit plus 1 NIM locked, minus 0.5 NIM released |
-| `cast call --rpc-url "$EVM_RPC_URL" "$POLYGON_BRIDGE" "balanceOf(address)(uint256)" "$EVM_DESTINATION"` | `50000`, 0.5 wNIM still on the EVM side |
-| `cast call --rpc-url "$EVM_RPC_URL" "$POLYGON_BRIDGE" "mintNonces(address)(uint64)" "$EVM_DESTINATION"` | `1` |
+| `cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "balanceOf(address)(uint256)" "$EVM_DESTINATION"` | `50000`, 0.5 wNIM still on the EVM side |
+| `cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "mintNonces(address)(uint64)" "$EVM_DESTINATION"` | `1` |
 | `rpc getBridgeNonce "[\"$NIMIQ_BRIDGE\", \"$NIMIQ_OPERATOR\"]"` | `"data":1` |
 | `./target/release/nimiq-rpc get "$NIMIQ_OPERATOR"` | `balance` is `8949000`: the 100 NIM from step 4, minus the oracle deposit (0.01 NIM), the bridge deposit (10 NIM) and the lock (1 NIM), plus the release (0.5 NIM) |
 

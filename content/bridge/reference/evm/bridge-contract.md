@@ -9,7 +9,7 @@ navigation:
 
 # Bridge contract (EVM)
 
-`PolygonBridge` is the bridge contract on the EVM network. It is also the wNIM token itself. wNIM balances are kept in this contract, and its address is the token's address. It mints wNIM when a lock on Nimiq is proven against the [EVM oracle](/bridge/reference/evm/oracle-contract), and it burns wNIM and forwards each burn through that oracle to Nimiq. The contract is named after Polygon, the first network it runs on, but it works on any EVM network that supports Blake2b hashing. To understand how a transfer works end to end, read [lock and mint](/bridge/how-it-works/lock-and-mint) and [burn and release](/bridge/how-it-works/burn-and-release).
+`EvmBridge` is the bridge contract on the EVM network. It is also the wNIM token itself. wNIM balances are kept in this contract, and its address is the token's address. It mints wNIM when a lock on Nimiq is proven against the [EVM oracle](/bridge/reference/evm/oracle-contract), and it burns wNIM and forwards each burn through that oracle to Nimiq. It works on any EVM network that supports Blake2b hashing. To understand how a transfer works end to end, read [lock and mint](/bridge/how-it-works/lock-and-mint) and [burn and release](/bridge/how-it-works/burn-and-release).
 
 ## Token
 
@@ -30,7 +30,7 @@ Each one has a public getter of the same name.
 
 ## Deploying
 
-Deploying `PolygonBridge` takes no arguments. The account that deploys it becomes its owner, the only account that can configure it. During deployment, the contract checks that the network has the EIP-152 `blake2f` precompile, which it needs to verify mint proofs. On a network without it, deployment fails with `blake2f unavailable`.
+Deploying `EvmBridge` takes no arguments. The account that deploys it becomes its owner, the only account that can configure it. During deployment, the contract checks that the network has the EIP-152 `blake2f` precompile, which it needs to verify mint proofs. On a network without it, deployment fails with `blake2f unavailable`.
 
 A new deployment does nothing until it is [configured](#configuration). `burn` works once the owner has set the oracle and the Nimiq bridge address. `mint` and `mintWithSignature` also need the Nimiq network id and a lock parser for the protocol version the locks were written under.
 

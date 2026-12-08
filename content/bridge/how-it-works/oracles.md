@@ -35,13 +35,15 @@ Because a slot keeps a commitment to its whole history, a proof against an old w
 
 Nothing is ever thrown away, so a delay makes a proof longer rather than worthless. A fixed number of slots usually means eviction, where old entries are dropped and a proof built against one becomes worthless.
 
-What grows instead is the cost, and it grows at a steady rate. A proof picks up one extra node each time the buffer rotates. On the EVM network a header arrives about every minute and there are 1024 slots, so a rotation takes roughly 17 hours.
+What grows instead is the cost, and it grows at a steady rate. A proof picks up one extra node each time the buffer rotates. On the EVM network a header arrives about every minute and there are 1024 slots, so a rotation takes roughly 17 hours. Each extra node is 32 more bytes the mint has to send, and on Polygon a transaction's size sets its cost.
+
+For example, Alice mints right after her lock, and her proof carries no extra nodes. Bob mints three days after his lock. The buffer has rotated four times since, so his proof carries four extra nodes, which costs little. Charlie waits a year. His proof carries about 513 extra nodes and costs about 720,000 gas.
 
 | **Minted after** | **Cost of the proof** |
 | --- | --- |
 | Under 17 hours | Nothing extra. The proof is as short as it can be |
-| A year | About 513 extra nodes, on the order of a million gas to verify |
-| About 7.5 years | It no longer fits. The mint exceeds Polygon's 128 KB transaction limit |
+| A year | About 513 extra nodes, about 720,000 gas |
+| About 7.9 years | It no longer fits. The mint exceeds Polygon's 128 KB transaction limit |
 
 This is an accepted limitation rather than an open problem. It affects only locks left unminted, and minting promptly avoids it entirely.
 
@@ -76,13 +78,15 @@ pub struct OracleContract {
 }
 ```
 
+The balance never changes. The oracle accepts no transfers, and its updates carry no value. It goes to zero only when the owner withdraws the whole deposit, which deletes the oracle.
+
 The number of slots is `hash_count`, fixed when the contract is created, never changed afterward, and not permitted to be zero.
 
 `hash_algorithm` is fixed at creation as well, and for the same kind of reason the capacity is. A contract that depends on this oracle, such as a bridge, can check which hash function it uses before a single value has been written to it. Every value an update carries has to match it.
 
 Before the first write the contract holds no hashes and `latest_index` is `None`. The first write resizes the buffer to `hash_count` zero hashes and starts the index at 0.
 
-`latest_index` is **the index of the last value written**, so it is itself a valid index that can be read.
+An index counts writes. The first value written has index 0, the next 1, and so on. `latest_index` is **the index of the last value written**, so it can itself be read.
 
 Callers also need the oldest index whose slot still holds the value written at it. It marks where the window starts, and a release proof for any older index needs one more step for each time its slot has been written since. The contract works it out from the two fields above as `latest_index - hash_count + 1`, or 0 while some slots have never been written. `getEarliestIndex` returns it.
 
@@ -105,13 +109,13 @@ Reading a slot with `getEntry` returns the current value of the slot an index wa
 
 `EvmOracle` is a standalone Solidity contract, deployed separately from the bridge contract that reads it. Its public surface is declared in an `IOracle` interface, which the bridge contract compiles against.
 
-Unlike the Nimiq oracle, this one knows what it is storing. It holds **Nimiq macro block headers**, and it checks each one before storing it.
+The Nimiq oracle stores any hash it is given. The EVM oracle is built for one kind of data, **Nimiq macro block headers**, and checks each one before storing it.
 
 It has two jobs, and neither of them is specific to the bridge. It knows Nimiq's header format and it carries bytes outward for whoever calls it, but it knows nothing about transfers, tokens or who is bridging. The same pair of oracles could serve a different pair of contracts without being changed.
 
 ### What it stores and what it checks
 
-A submitted header is the content serialization of a Nimiq macro block header. The contract stores its block hash, computed with Blake2b, in the ring buffer. It keeps the header's height alongside, which the Nimiq oracle has no equivalent of, and which is why height-based lookups exist only on this side.
+The relayer sends headers to the EVM oracle one at a time with `submit`. A submitted header is the content serialization of a Nimiq macro block header. The contract stores its block hash, computed with Blake2b, in the ring buffer. It keeps the header's height alongside, which the Nimiq oracle has no equivalent of, and which is why height-based lookups exist only on this side.
 
 Before storing anything it checks that the header follows from the one before it:
 
@@ -160,19 +164,19 @@ The number of slots is `WINDOW_SIZE`, a constant of 1024, rather than chosen at 
 
 The difference between `getEntry` and `entryAt` matters when building a proof. `getEntry` is bounded to the window and reverts with `EvmOracle: index too old` below it. `entryAt` reverts only for an index that has not been written yet, which makes it the one a mint proof resolves against.
 
-One function sits outside the interface. `getDataForHeight` returns the index and slot value for a given Nimiq height. Because submissions are strictly one batch apart, the index is computed from the height rather than searched for.
+One function is on `EvmOracle` but not in `IOracle`. `getDataForHeight` returns the index and slot value for a given Nimiq height. Because submissions are strictly one batch apart, the index is computed from the height rather than searched for.
 
 ### The outbound forwarder
 
 The EVM oracle carries one function that has nothing to do with storing headers. `forward` takes a byte string, emits it as a `DataForwarded` event tagged with the caller's address, and stores nothing.
 
-This is the EVM network's only way to say something that Nimiq will hear. It is **permissionless**. Any contract can call it, the owner is not involved, and the data is never inspected. The length is capped, and that is the only restriction.
+This is how the EVM network sends data toward Nimiq. The relayer reads these events and carries them to the Nimiq oracle. The forwarder is **permissionless**. Any contract can call it, the owner is not involved, and the length is capped, which is the only restriction.
 
-The relayer commits every record the forwarder emits, so the filtering happens at the far end. The bridge contract on Nimiq accepts a record only if the source address tagged onto it is the one contract that bridge was configured to accept. [Burn and release](/bridge/how-it-works/burn-and-release) covers how a burn travels this path.
+Neither the oracle nor the relayer inspects the data. The relayer commits every record the forwarder emits, so the filtering happens on Nimiq. The bridge contract on Nimiq accepts a record only if the source address tagged onto it is the one contract that bridge was configured to accept. [Burn and release](/bridge/how-it-works/burn-and-release) covers how a burn travels this path.
 
 ## Who can write
 
-On both networks, **only the owner of an oracle can write to it**. On Nimiq an `Update` not signed by the owner is rejected; on the EVM side `submit` carries `onlyOwner`. The forwarder is the one exception, and it stores nothing.
+On both networks, **only the owner of an oracle can write to it**. On Nimiq an `Update` not signed by the owner is rejected; on the EVM side `submit` carries `onlyOwner`. The forwarder is the one function anyone can call. It writes nothing to the oracle's storage, so it cannot change what the oracle holds.
 
 Reading, by contrast, is open to anyone on both networks, and the values needed to check an attestation independently are public on the source network.
 
