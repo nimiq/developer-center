@@ -75,10 +75,12 @@ A release is a transaction sent from the bridge contract to the target of a burn
 | Field | Value |
 | --- | --- |
 | `sender` | The bridge contract |
-| `recipient` | The target address named in the burn record |
+| `recipient` | The target address named in the burn record. It must be a basic account |
 | `value` | The NIM the target receives. Must not be zero |
 | `fee` | Taken from the burned amount. `value` plus `fee` must equal the burned amount exactly |
+| `flags`, `recipient_data` | None. A release carries neither |
 | `sender_data` | The release data |
+| `proof` | Empty. The target's signature is in the release data |
 
 ```rust
 pub struct OutgoingBridgeTransactionData {
