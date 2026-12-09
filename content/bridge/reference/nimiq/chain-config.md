@@ -174,7 +174,8 @@ Consensus rejects a bridge contract at creation if its configuration could accep
 | `source_chain_id` is not zero, and `chain_id` equals it | Records that can never name the right chain |
 | `source_contract` is a valid address in `address_format`, and not all zero bytes | A bridge that accepts records from no real contract |
 | `hash_function` is `Blake2b`, `Sha256` or `Keccak256` | A hash function the release path does not support. `Sha512` is rejected |
-| The oracle exists, is an oracle contract, and uses the same hash function | Proofs that can never match what the oracle stores |
+| The oracle exists, is an oracle contract, has not been withdrawn from, and uses the same hash function | Proofs that can never match what the oracle stores, or an oracle that releases nothing |
 | The program contains no `Assert` and no `PushExpected` operation | Operations that exist for a validation mode releases never use, and that make every release invalid |
+| The program has at most 64 operations | A program too costly to run on every release |
 
 The checks catch the mistakes that are visible in the configuration itself. They cannot catch a program that reads the wrong offsets, or a `source_contract` that is a real address but the wrong one. Such a bridge can leave burns unreleasable, or read them incorrectly, and its configuration can never be corrected.

@@ -192,13 +192,13 @@ export NIMIQ_OPERATOR_RAW=ca97c95be261897ef150729f342e7d547ad45d9c
 export NIMIQ_OPERATOR_KEY=9aae2349cca24562204881af106edeae6cd9c4fb5722ab9fdf85d737c25b2ef2
 ```
 
-The local network starts with one account that holds NIM. Its key and address are fixed in the interoperability repository's test setup, so the next commands use them as written. They import that account into the node and send 100 NIM to your operator:
+The local network starts with one account that holds NIM. Its key and address are fixed in the interoperability repository's test setup, so the next commands use them as written. They import that account into the node and send 10,100 NIM to your operator:
 
 ```bash
 source ~/nimiq-bridge/local/bridge.env
 ./target/release/nimiq-rpc import 6c9320ac201caf1f8eaa5b05f5d67a9e77826f3f6be266a0ecccc20416dc6587
 ./target/release/nimiq-rpc unlock "NQ46 U66M JNLD 0DJ7 0E9P Q7XR V9KV H976 813A"
-./target/release/nimiq-rpc basic "NQ46 U66M JNLD 0DJ7 0E9P Q7XR V9KV H976 813A" "$NIMIQ_OPERATOR" 100
+./target/release/nimiq-rpc basic "NQ46 U66M JNLD 0DJ7 0E9P Q7XR V9KV H976 813A" "$NIMIQ_OPERATOR" 10100
 ```
 
 Import and unlock your operator key, so the node can sign with it, and check its balance:
@@ -210,7 +210,7 @@ source ~/nimiq-bridge/local/bridge.env
 ./target/release/nimiq-rpc get "$NIMIQ_OPERATOR"
 ```
 
-`get` shows your raw address and a `balance` of `10000000`, which is 100 NIM in luna. If it shows 0, wait a few seconds and run `get` again.
+`get` shows your raw address and a `balance` of `1010000000`, which is 10,100 NIM in luna. If it shows 0, wait a few seconds and run `get` again.
 
 ## 5. Deploy the contracts
 
@@ -282,7 +282,7 @@ The first command prints a receipt with `status 1 (success)`, and the second the
 
 ```bash
 source ~/nimiq-bridge/local/bridge.env
-./target/release/nimiq-rpc create-oracle "$NIMIQ_OPERATOR" "$NIMIQ_OPERATOR" 1000 blake2b 0.01
+./target/release/nimiq-rpc create-oracle "$NIMIQ_OPERATOR" "$NIMIQ_OPERATOR" 10 blake2b 10000
 ```
 
 It prints the transaction hash in `data`. A few seconds later, read the new oracle's address, with your hash in place of the example:
@@ -516,7 +516,7 @@ A few seconds after the release, run these in the commands terminal, after `sour
 | `cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "balanceOf(address)(uint256)" "$EVM_DESTINATION"` | `50000`, 0.5 wNIM still on the EVM side |
 | `cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "mintNonces(address)(uint64)" "$EVM_DESTINATION"` | `1` |
 | `rpc getBridgeNonce "[\"$NIMIQ_BRIDGE\", \"$NIMIQ_OPERATOR\"]"` | `"data":1` |
-| `./target/release/nimiq-rpc get "$NIMIQ_OPERATOR"` | `balance` is `8949000`: the 100 NIM from step 4, minus the oracle deposit (0.01 NIM), the bridge deposit (10 NIM) and the lock (1 NIM), plus the release (0.5 NIM) |
+| `./target/release/nimiq-rpc get "$NIMIQ_OPERATOR"` | `balance` is `8950000`: the 10,100 NIM from step 4, minus the oracle deposit (10,000 NIM), the bridge deposit (10 NIM) and the lock (1 NIM), plus the release (0.5 NIM) |
 
 ## Stop and start over
 

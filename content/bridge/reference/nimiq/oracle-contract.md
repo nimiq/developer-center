@@ -19,25 +19,25 @@ pub struct OracleContract {
     pub balance: Coin,
     pub hash_count: u16,
     pub hash_algorithm: HashType,
-    pub hashes: Vec<AnyHash>,
     pub latest_index: Option<u64>,
 }
 ```
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `owner` | `Address` | The only address that can write to the contract, transfer it or delete it |
-| `balance` | `Coin` | The deposit paid at creation. No other transaction adds to it |
-| `hash_count` | `u16` | The number of slots. Fixed at creation, and never zero |
+| `owner` | `Address` | The only address that can write to the contract, transfer it or withdraw it |
+| `balance` | `Coin` | The deposit paid at creation, at least 1,000 NIM per slot. No other transaction adds to it |
+| `hash_count` | `u16` | The number of slots, from 1 to 500. Fixed at creation |
 | `hash_algorithm` | `HashType` | The hash algorithm of every stored value. Fixed at creation |
-| `hashes` | `Vec<AnyHash>` | The slots. Empty before the first write, and exactly `hash_count` values after it |
 | `latest_index` | `Option<u64>` | The index of the last value written. `None` before the first write. It never wraps |
 
-Read through RPC, an oracle account shows its balance, `owner`, `hashCount`, `hashAlgorithm` and `hashes`, with the slots in slot order.
+The slots are stored apart from the account, each under its own key, so they are not fields of `OracleContract`. A slot that has never been written holds the zero hash.
+
+Read through RPC, an oracle account shows its balance, `owner`, `hashCount`, `hashAlgorithm` and `latestIndex`. [`getSlots`](/bridge/reference/rpc#getslots) returns the slots' values.
 
 ## Indices and slots
 
-Every value written gets the next **index**, starting at 0. Index `i` is written to slot `i mod hash_count`. Writing a value does not replace the slot's content. The slot becomes the hash of its previous value followed by the new one, in `hash_algorithm`, so it commits to every value ever written to it. On the first write, every slot starts from the zero hash.
+Every value written gets the next **index**, starting at 0. Index `i` is written to slot `i mod hash_count`. Writing a value does not replace the slot's content. The slot becomes the hash of its previous value followed by the new one, in `hash_algorithm`, so it commits to every value ever written to it.
 
 | Term | Meaning |
 | --- | --- |
@@ -59,7 +59,7 @@ pub struct CreationTransactionData {
 }
 ```
 
-The only check on the creation data is that `hash_count` is not zero. `hash_algorithm` is one of `blake2b`, `sha256`, `sha512` or `keccak256`. A bridge contract cannot use an oracle whose algorithm is `sha512`, because the [creation checks](/bridge/reference/nimiq/chain-config#creation-checks) for a bridge reject it.
+`hash_count` must be from 1 to 500, and `value` must be at least `hash_count` times 1,000 NIM. `hash_algorithm` is one of `blake2b`, `sha256`, `sha512` or `keccak256`. A bridge contract cannot use an oracle whose algorithm is `sha512`, because the [creation checks](/bridge/reference/nimiq/chain-config#creation-checks) for a bridge reject it.
 
 `createNewOracleTransaction` and `sendNewOracleTransaction` build this transaction on a node, signed by a wallet unlocked on that node.
 
@@ -90,6 +90,7 @@ Writes `hashes` to the next indices, in order.
 
 - Every hash must use the contract's `hash_algorithm`.
 - An update can carry at most `hash_count` hashes.
+- An oracle that has been [withdrawn](#withdrawing-an-oracle-contract) from takes no update.
 - An update with no hashes is accepted and changes nothing.
 
 If the block is reverted, the slots the update wrote get back their previous values.
@@ -102,17 +103,17 @@ Makes `new_owner` the owner, in one step. The new owner does not have to accept.
 
 `createChangeOracleOwnerTransaction` and `sendChangeOracleOwnerTransaction` build this transaction, with the same two wallets as an update.
 
-## Deleting an oracle contract
+## Withdrawing an oracle contract
 
-The owner deletes the contract by withdrawing its deposit. The withdrawal is a transaction from the contract, signed by the owner, and it must take the whole balance.
+The owner withdraws the deposit with transactions from the contract, signed by the owner. Each withdrawal:
 
-- Its `value` must equal the balance.
-- Its fee also comes from the balance, so the fee must be zero.
-- It carries no `sender_data`.
+- Has a fee of zero.
+- Carries no `sender_data`.
+- Deletes the written slots the remaining balance no longer pays for, at 1,000 NIM per slot, and at most 50 of them. A larger oracle is withdrawn in several transactions.
 
-Once the balance is zero, the contract is removed. A bridge contract that reads it [can no longer release any NIM](/bridge/security-and-trust#if-the-nimiq-oracle-is-deleted).
+The oracle is **open** while its balance pays for every slot. A withdrawal that leaves less closes it for good. It takes no more updates, and a bridge contract that reads it [can no longer release any NIM](/bridge/security-and-trust#if-the-nimiq-oracle-is-withdrawn). The withdrawal that takes the last of the balance removes the contract.
 
-`createDeleteOracleTransaction` and `sendDeleteOracleTransaction` build the withdrawal.
+`createDeleteOracleTransaction` and `sendDeleteOracleTransaction` build a withdrawal.
 
 ## Read methods
 
@@ -126,6 +127,7 @@ Anyone can read an oracle contract through these RPC methods. They are answered 
 | `getEarliestIndex` | `contractAddress` | The earliest index |
 | `getLatestData` | `contractAddress` | The entry at the latest index |
 | `getEntry` | `contractAddress`, `index` | The entry at `index` |
+| `getSlots` | `contractAddress`, `start`, `count` | The current values of `count` slots from slot `start` on |
 
 Before the first write, `getLatestIndex`, `getEarliestIndex` and `getLatestData` return an error saying the oracle contract has no data. `getEntry` returns an error for an index that has not been written yet.
 
@@ -139,4 +141,4 @@ Each log appears in RPC responses with the `type` and fields below.
 | `oracle-update` | Every update that writes at least one hash | `contractAddress`, `hashes` |
 | `oracle-change-owner` | Every owner change | `contractAddress`, `oldOwner`, `newOwner` |
 
-A deletion emits the usual `pay-fee` and `transfer` logs.
+A withdrawal emits the usual `pay-fee` and `transfer` logs.

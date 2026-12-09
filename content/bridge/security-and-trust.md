@@ -41,7 +41,7 @@ The bridge has a small number of trusted roles. Each one is listed here with wha
 
 | Role | Trusted for | Worst case if dishonest or compromised |
 | --- | --- | --- |
-| **Nimiq oracle owner** | Committing honest roots of the relayer's record tree | Releases NIM against burns that never happened, up to the NIM locked in the bridge contract. Or deletes the oracle, after which no NIM can ever be released from that bridge contract |
+| **Nimiq oracle owner** | Committing honest roots of the relayer's record tree | Releases NIM against burns that never happened, up to the NIM locked in the bridge contract. Or withdraws the oracle's deposit, after which no NIM can ever be released from that bridge contract |
 | **EVM oracle owner** | Submitting real Nimiq macro block headers, and the header format of each protocol version | Mints NIM on the EVM network that no lock backs, with no upper limit |
 | **EVM bridge contract owner** | Pointing the bridge contract at the right oracle, Nimiq bridge account and network, and setting how locks are read for each protocol version | Points the bridge contract at an oracle it controls, which gives it the same reach as the EVM oracle owner |
 | **Creator of the Nimiq bridge and oracle contracts** | Setting the creation parameters, which can never be changed afterward | A wrong parameter can leave the bridge unable to release, or reading burns incorrectly. Creation checks reject the known mistakes |
@@ -98,11 +98,11 @@ The EVM oracle accepts headers only in order, so none can be skipped. When the r
 
 A proof that has already been obtained [does not expire](/bridge/how-it-works/oracles#proofs-grow-and-nothing-is-discarded) while the bridge waits. A signed release does expire, after the Nimiq transaction validity window of about two hours, and is then signed again against a fresh proof.
 
-### If the Nimiq oracle is deleted
+### If the Nimiq oracle is withdrawn
 
-The Nimiq oracle owner can also delete the oracle, by withdrawing its deposit. A bridge contract on Nimiq cannot switch to another oracle, so once its oracle is deleted, the NIM locked in it stays there and can never be released.
+The Nimiq oracle owner can also withdraw the oracle's deposit. A withdrawal that leaves less than the oracle's slots need closes it for good, and the last one removes it. A bridge contract on Nimiq cannot switch to another oracle, so once its oracle is closed, the NIM locked in it stays there and can never be released.
 
-The bridge contract still accepts locks after its oracle is deleted, because a lock does not involve the oracle. NIM can still be minted on the EVM network against such a lock, but it can never be bridged back.
+The bridge contract still accepts locks after its oracle is closed, because a lock does not involve the oracle. NIM can still be minted on the EVM network against such a lock, but it can never be bridged back.
 
 ## What anyone can verify
 
@@ -115,7 +115,7 @@ Every attestation can be recomputed from public data. None of these checks needs
 
 ### Oracle verifier
 
-[`oracle-verifier`](/bridge/operating/oracle-verifier) is a program that runs these checks, once or repeatedly at a set interval. It recomputes every value the oracle owners attest, and it pairs every mint with the lock behind it, so it raises an alarm for a mint that no lock backs even when the bridge still holds enough NIM to cover it. It reads only public data, so anyone can run it, not only the bridge operator, and independent parties are encouraged to.
+[`oracle-verifier`](/bridge/operating/oracle-verifier) is a program that runs these checks, once or repeatedly at a set interval. It recomputes every value the oracle owners attest, and it pairs every mint with the lock behind it, so it raises an alarm for a mint that no lock backs even when the bridge still holds enough NIM to cover it. It also raises an alarm on every change to the EVM contracts' settings and owners, and to the Nimiq oracle's owner, until someone has reviewed it. It reads only public data, so anyone can run it, not only the bridge operator, and independent parties are encouraged to.
 
 ## What the user is responsible for
 
@@ -132,4 +132,4 @@ The bridge checks every transfer, but four things are up to the user.
 
 **A compromised oracle owner.** The loss is [bounded on Nimiq and unbounded on the EVM network](#if-an-owner-attests-falsely). Every attested value can be [recomputed by anyone](#what-anyone-can-verify), so a false attestation is visible to whoever checks.
 
-**A deleted oracle.** The Nimiq oracle owner can [delete the oracle](#if-the-nimiq-oracle-is-deleted). The NIM locked in its bridge contract then stays there and cannot be released, including NIM locked after the deletion.
+**A withdrawn oracle.** The Nimiq oracle owner can [withdraw the oracle's deposit](#if-the-nimiq-oracle-is-withdrawn), which closes the oracle. The NIM locked in its bridge contract then stays there and cannot be released, including NIM locked after the oracle closed.

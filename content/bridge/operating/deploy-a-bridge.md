@@ -194,7 +194,7 @@ Check that `source ~/nimiq-bridge/bridge.env && echo "$NIMIQ_OPERATOR"` prints y
 
 ### Fund the keys
 
-- **The Nimiq operator key** pays both creation deposits and the fees, 10.01 NIM with the amounts in this guide, plus 1 NIM for the test transfer in [run a relayer](/bridge/operating/run-a-relayer). Request testnet NIM for its `NQ` address from the [faucet](/web-client/faucet).
+- **The Nimiq operator key** pays both creation deposits and the fees, 10,010 NIM with the amounts in this guide, plus 1 NIM for the test transfer in [run a relayer](/bridge/operating/run-a-relayer). Request testnet NIM for its `NQ` address from the [faucet](/web-client/faucet), twice, since one request gives at most 10,000 NIM.
 - **Both EVM keys** pay gas in POL on Amoy. Request testnet POL for both addresses in the [Polygon support Discord](https://discord.gg/polygon-support-635865020172861441). About 1 POL each covers the deployment and a short test. The relayer key needs more the longer the relayer runs, because it submits every Nimiq macro block header to the EVM oracle, about one a minute. For longer testing, plan on about 10 POL in total.
 
 ### Import the operator key
@@ -313,16 +313,16 @@ The [Nimiq oracle](/bridge/reference/nimiq/oracle-contract) stores the roots of 
 
 ```bash
 source ~/nimiq-bridge/bridge.env
-./target/release/nimiq-rpc create-oracle "$NIMIQ_OPERATOR" "$NIMIQ_OPERATOR" 1000 blake2b 0.01
+./target/release/nimiq-rpc create-oracle "$NIMIQ_OPERATOR" "$NIMIQ_OPERATOR" 10 blake2b 10000
 ```
 
 | Argument | Value | Meaning |
 | --- | --- | --- |
 | Sender | `$NIMIQ_OPERATOR` | The unlocked key that signs the transaction and pays the deposit |
 | Owner | `$NIMIQ_OPERATOR` | The oracle's owner. It must be the key the relayer signs updates with |
-| Hash count | `1000` | The number of slots in the oracle's [ring buffer](/bridge/reference/nimiq/oracle-contract#indices-and-slots). It cannot be changed later |
+| Hash count | `10` | The number of slots in the oracle's [ring buffer](/bridge/reference/nimiq/oracle-contract#indices-and-slots), at most 500. It cannot be changed later |
 | Hash algorithm | `blake2b` | The hash of every value the oracle stores. It must match the bridge contract's chain configuration, which uses Blake2b |
-| Value | `0.01` | The deposit in NIM, which becomes the oracle's balance |
+| Value | `10000` | The deposit in NIM, 1,000 NIM per slot, which becomes the oracle's balance. The owner can [withdraw it](/bridge/operating/operator-actions#withdraw-the-nimiq-oracle), which closes the oracle |
 
 The command prints the transaction hash in `data`. The new oracle's address is the transaction's recipient. A few seconds later, once the transaction is in a block, read it, with your transaction hash in place of the example:
 
@@ -345,7 +345,7 @@ source ~/nimiq-bridge/bridge.env
 ./target/release/nimiq-rpc get "$NIMIQ_ORACLE"
 ```
 
-It shows an `Oracle` account with the operator's raw address as `owner`, `hash_count: 1000`, `hash_algorithm: Blake2b`, and the deposit, 1,000 luna, as `balance`.
+It shows an `Oracle` account with the operator's raw address as `owner`, `hash_count: 10`, `hash_algorithm: Blake2b`, and the deposit, 1000000000 luna, as `balance`.
 
 ## 5. Create the Nimiq bridge contract
 

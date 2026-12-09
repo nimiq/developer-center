@@ -52,7 +52,7 @@ The relayer reads one TOML file, passed with `--config`. The settings at the top
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `database_path` | `./bridge-monitor-db` | The folder of the relayer's [database](#state). Created if it does not exist |
-| `evm_rpc_url` | Required | The EVM network's RPC endpoint. It must support the `finalized` block tag and point at one node, not a load-balanced pool. The relayer reads the newest block, the finalized block and the logs in separate calls, and a pool's backends can lag one another, so a lagging one could return too few logs |
+| `evm_rpc_url` | Required | The EVM network's RPC endpoint. It must support the `finalized` block tag and point at one node, or at a pool that drops backends that fall behind. The relayer reads the newest block, the finalized block and the logs in separate calls, and a pool's backends can lag one another. It reads each of the newest 128 blocks on its own to catch a backend that lags, but not one more than 128 blocks behind |
 | `nimiq_rpc_url` | Required | The Nimiq node's RPC endpoint |
 | `evm_bridge_address` | None | `EvmBridge`. Read by the oracle verifier, not by the workers |
 | `nimiq_oracle_address` | Required by the burn direction | The Nimiq oracle, in its `NQ` form |
@@ -76,6 +76,8 @@ The burn direction.
 | `polling_interval` | `12` | Seconds between checks for new EVM blocks |
 | `oracle_transaction_retry_count` | `1` | How many times an update not yet in a block is sent again |
 | `oracle_transaction_wait_secs` | `600` | Seconds an update is given per allowed attempt to be made final by a macro block. At least 60, at most 86,400 |
+
+`oracle_transaction_retry_count` and `oracle_transaction_wait_secs` can also be set at the top level of the file. A value there takes precedence over the one in `[evm_to_nimiq]`.
 | `reconciled_deep_reorgs` | None | The `current_hash` of each deep reorganization alarm an operator has reconciled. Those alarms are cleared at startup and not raised again |
 
 No setting changes how long a burn waits. The worker publishes a burn's root once the EVM node tags its block as `finalized`, so the node must support the `finalized` block tag.

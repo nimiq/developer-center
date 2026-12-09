@@ -24,6 +24,8 @@ Each round runs every check below. A check that cannot complete, for example bec
 | EVM oracle slots | The slots the EVM oracle holds with its `Submitted` logs, folded again | They differ |
 | Bridge wiring | The oracle, Nimiq bridge, network id and decimals `EvmBridge` is set to | `EvmBridge` mints against another oracle, another Nimiq bridge or another network, or wNIM does not have 5 decimals |
 | Lock parsers | The protocol versions the EVM oracle accepts with the lock parsers `EvmBridge` has | A version the oracle accepts has no lock parser, so its locks cannot be minted |
+| Header formats | The header format the EVM oracle has for each protocol version with core-rs's layout of that version | A format is not core-rs's layout |
+| Configuration changes | Every change to `EvmBridge`'s settings and lock parsers, the EVM oracle's header formats, the owner of either EVM contract, and the Nimiq oracle's owner | A change nobody has [reviewed](#reviewed-findings) yet |
 | Supply | wNIM in circulation with the NIM the Nimiq bridge contract holds | More wNIM exists than the bridge contract holds |
 | Mints | Every `Minted` log with the lock its leaf names | A mint has no lock behind it, pays another value, destination or nonce than its lock, or a lock is minted twice |
 | Locks | Every lock with the mints | A lock is at or before the EVM oracle's anchor and can never be minted |
@@ -35,6 +37,8 @@ Some findings are reported as warnings, without an alarm:
 - A protocol version whose header format is set on the EVM oracle but not active yet, and that has no lock parser. It needs one before it activates, as in [keep the bridge working across a protocol upgrade](/bridge/operating/operator-actions#keep-the-bridge-working-across-a-protocol-upgrade).
 - A lock the verifier cannot judge, because the node cannot prove it and its destination has already minted that nonce.
 - A mint whose lock the verifier cannot identify, because the node cannot prove that lock.
+- A header format of a protocol version the verifier does not know. It is not checked.
+- An EVM contract whose owner has nominated a new owner, who can take the contract over at any time.
 
 ## Before you start
 
@@ -113,7 +117,7 @@ Every value must be filled in. Anyone else writes the same file with a text edit
 | `oracle_verifier.evm_oracle_address` | The EVM oracle |
 | `oracle_verifier.burns_from_block` | The EVM block the verifier starts reading logs at. It has to be at or before the deployment of both EVM contracts. A later block makes the verifier miss logs, and it then raises alarms on honest values |
 
-Two optional settings in `[oracle_verifier]` change how it runs: `watch_interval`, in [run it regularly](#_3-run-it-regularly), and `reviewed_nimiq_oracle_indices`, in [reviewed findings](#reviewed-findings).
+Optional settings in `[oracle_verifier]` change how it runs: `watch_interval`, in [run it regularly](#_3-run-it-regularly), and `reviewed_nimiq_oracle_indices`, `reviewed_evm_configuration_block` and `reviewed_nimiq_configuration_block`, in [reviewed findings](#reviewed-findings).
 
 ## 2. Run it
 
@@ -132,6 +136,8 @@ It logs each check as it goes and exits when the round ends. The exit code says 
 | `2` | A check could not complete, for example because a node did not answer, and none found anything. Also when the configuration file cannot be read or `evm_rpc_url` is not a valid URL, before any check runs |
 
 An alarm outranks a check that could not complete, so a round with both exits with `1`.
+
+The first round also raises an alarm for each configuration change the deployment itself made, until someone has [reviewed](#reviewed-findings) them.
 
 ## 3. Run it regularly
 
@@ -173,6 +179,8 @@ The verifier checks every value on every round, so a finding raises its alarm ag
 ```
 WARN oracle_verifier: Reviewed Nimiq oracle finding, not alarming verdict=Unexplained { index: 1 }
 ```
+
+Configuration changes are reviewed by block. Once someone has reviewed every change on the EVM network up to a block, set `reviewed_evm_configuration_block` to that block. Changes up to it no longer raise an alarm, and later ones do. `reviewed_nimiq_configuration_block` does the same for changes of the Nimiq oracle's owner, by Nimiq block. A block past the newest one the verifier has read every change up to raises an alarm of its own: on the EVM network, the block the node tags `finalized`, and on Nimiq, the last macro block.
 
 ### Headers not compared
 

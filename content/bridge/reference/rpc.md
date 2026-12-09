@@ -254,6 +254,35 @@ nimiq-rpc get-entry "NQ40 EB5T 7FXK TMAJ T5UN KUYG USF9 V3V7 NSND" 1
 { "jsonrpc": "2.0", "result": { "data": { "algorithm": "blake2b", "hash": "90ed8da52624aeeabdc7fd5b358f2c67b97002852e9e1040a698161455d52466" }, "metadata": null }, "id": 1 }
 ```
 
+### `getSlots`
+
+Returns the current values of a range of slots, in slot order. A slot that has never been written holds the zero hash. It has no `nimiq-rpc` command.
+
+**Parameters**
+
+- `contractAddress` (string). The oracle's address.
+- `start` (number). The first slot.
+- `count` (number). The number of slots, at most 1,000.
+
+**Returns** an array of objects, each in the same form as `getLatestData`.
+
+**Errors**
+
+- `count: at most 1000 slots per call`. `count` is above 1,000.
+- `slots … exceed the window size …`. The range goes past the oracle's last slot.
+- `Invalid address`. The address is not an oracle.
+
+**Example**
+
+```bash
+curl -s http://127.0.0.1:8648 -H 'Content-Type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"getSlots","params":["NQ40 EB5T 7FXK TMAJ T5UN KUYG USF9 V3V7 NSND",0,2]}'
+```
+
+```json
+{ "jsonrpc": "2.0", "result": { "data": [{ "algorithm": "blake2b", "hash": "90ed8da52624aeeabdc7fd5b358f2c67b97002852e9e1040a698161455d52466" }, { "algorithm": "blake2b", "hash": "0000000000000000000000000000000000000000000000000000000000000000" }], "metadata": null }, "id": 1 }
+```
+
 ## Read a bridge
 
 ### `getBridgeNonce`
@@ -535,9 +564,9 @@ Creates an oracle contract.
 
 - `wallet` (string). The unlocked wallet that sends the transaction and pays the deposit.
 - `owner` (string). The oracle's owner.
-- `hashCount` (number). The number of slots. It cannot be changed later.
+- `hashCount` (number). The number of slots, from 1 to 500. It cannot be changed later.
 - `hashAlgorithm` (string). `"blake2b"`, `"sha256"`, `"sha512"` or `"keccak256"`. A bridge's oracle uses the hash function of the relayer's record tree, `"blake2b"`.
-- `value` (number). The deposit in luna.
+- `value` (number). The deposit in luna, at least 1,000 NIM per slot.
 - `fee`, `validityStartHeight`. As for [every transaction method](#fee-and-validity-start-height).
 
 **Returns** a string, the transaction hash. The new oracle's address is the transaction's recipient.
@@ -548,11 +577,11 @@ Creates an oracle contract.
 
 ```bash [curl]
 curl -s http://127.0.0.1:8648 -H 'Content-Type: application/json' \
-  --data '{"jsonrpc":"2.0","id":1,"method":"sendNewOracleTransaction","params":["NQ48 72JA AYV3 FGC9 TLBQ 1KVJ J59L 6D70 2E95","NQ48 72JA AYV3 FGC9 TLBQ 1KVJ J59L 6D70 2E95",100,"blake2b",1000,0,"+0"]}'
+  --data '{"jsonrpc":"2.0","id":1,"method":"sendNewOracleTransaction","params":["NQ48 72JA AYV3 FGC9 TLBQ 1KVJ J59L 6D70 2E95","NQ48 72JA AYV3 FGC9 TLBQ 1KVJ J59L 6D70 2E95",100,"blake2b",1000000000,0,"+0"]}'
 ```
 
 ```bash [nimiq-rpc]
-nimiq-rpc create-oracle "NQ48 72JA AYV3 FGC9 TLBQ 1KVJ J59L 6D70 2E95" "NQ48 72JA AYV3 FGC9 TLBQ 1KVJ J59L 6D70 2E95" 100 blake2b 0.01
+nimiq-rpc create-oracle "NQ48 72JA AYV3 FGC9 TLBQ 1KVJ J59L 6D70 2E95" "NQ48 72JA AYV3 FGC9 TLBQ 1KVJ J59L 6D70 2E95" 10 blake2b 10000
 ```
 
 ::
@@ -631,14 +660,14 @@ nimiq-rpc change-oracle-owner "NQ48 72JA AYV3 FGC9 TLBQ 1KVJ J59L 6D70 2E95" "NQ
 
 ### `sendDeleteOracleTransaction`
 
-Withdraws an oracle's whole balance, which deletes the oracle. [Operator actions](/bridge/operating/operator-actions#delete-the-nimiq-oracle) explains the consequences.
+Withdraws part or all of an oracle's deposit. A withdrawal that leaves less than 1,000 NIM per slot closes the oracle for good, and the one that takes the rest removes it. Each withdrawal deletes at most 50 written slots. [Operator actions](/bridge/operating/operator-actions#withdraw-the-nimiq-oracle) explains the consequences.
 
 **Parameters**
 
 - `ownerWallet` (string). The owner, which signs the withdrawal. It must be unlocked.
 - `oracleAddress` (string). The oracle.
 - `recipient` (string). The address that receives the balance.
-- `value` (number). The whole balance, in luna.
+- `value` (number). The amount to withdraw, in luna.
 - `fee` (number). Must be 0.
 - `validityStartHeight`. As for [every transaction method](#fee-and-validity-start-height).
 
@@ -646,7 +675,7 @@ Withdraws an oracle's whole balance, which deletes the oracle. [Operator actions
 
 **Errors**
 
-- `Value: must equal the oracle balance`. `value` is not the whole balance.
+- `Value: one withdrawal deletes at most 50 slots, so it takes at most …`. `value` is more than one withdrawal can take.
 - `Fee: withdrawing an oracle deposit requires a zero fee`. `fee` is not 0.
 
 **Example**
@@ -655,12 +684,12 @@ Withdraws an oracle's whole balance, which deletes the oracle. [Operator actions
 
 ```bash [curl]
 curl -s http://127.0.0.1:8648 -H 'Content-Type: application/json' \
-  --data '{"jsonrpc":"2.0","id":1,"method":"sendDeleteOracleTransaction","params":["NQ79 RTPX E226 2DT0 XSTG DFK5 G7CM S7A8 KCUG","NQ40 EB5T 7FXK TMAJ T5UN KUYG USF9 V3V7 NSND","NQ79 RTPX E226 2DT0 XSTG DFK5 G7CM S7A8 KCUG",1000,0,"+0"]}'
+  --data '{"jsonrpc":"2.0","id":1,"method":"sendDeleteOracleTransaction","params":["NQ79 RTPX E226 2DT0 XSTG DFK5 G7CM S7A8 KCUG","NQ40 EB5T 7FXK TMAJ T5UN KUYG USF9 V3V7 NSND","NQ79 RTPX E226 2DT0 XSTG DFK5 G7CM S7A8 KCUG",1000000000,0,"+0"]}'
 ```
 
 ```bash [nimiq-rpc]
 nimiq-rpc delete-oracle "NQ79 RTPX E226 2DT0 XSTG DFK5 G7CM S7A8 KCUG" "NQ40 EB5T 7FXK TMAJ T5UN KUYG USF9 V3V7 NSND" \
-  "NQ79 RTPX E226 2DT0 XSTG DFK5 G7CM S7A8 KCUG" 0.01
+  "NQ79 RTPX E226 2DT0 XSTG DFK5 G7CM S7A8 KCUG" 10000
 ```
 
 ::

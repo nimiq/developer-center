@@ -12,7 +12,7 @@ navigation:
 Once the bridge is running, the relayer keeps it moving without help. Four actions are left to the operator:
 
 - [Changing who owns the Nimiq oracle](#change-the-nimiq-oracle-owner)
-- [Deleting the Nimiq oracle](#delete-the-nimiq-oracle)
+- [Withdrawing the Nimiq oracle](#withdraw-the-nimiq-oracle)
 - [Getting a relayer going again after a long stop](#recover-a-relayer-that-stopped-for-too-long)
 - [Keeping the bridge working across a Nimiq protocol upgrade](#keep-the-bridge-working-across-a-protocol-upgrade)
 
@@ -32,7 +32,7 @@ A bridge has three keys, each the owner of one contract:
 
 | Key | Owns | Where it is |
 | --- | --- | --- |
-| Nimiq operator key | The Nimiq oracle. It writes the roots, can transfer the oracle and can delete it | `bridge.env`, `relayer.toml` and the node's wallet |
+| Nimiq operator key | The Nimiq oracle. It writes the roots, can transfer the oracle and can withdraw it | `bridge.env`, `relayer.toml` and the node's wallet |
 | EVM relayer key | The EVM oracle. It submits the headers, sets the header format of a new protocol version and can transfer the oracle | `bridge.env` and `relayer.toml` |
 | EVM deployer key | `EvmBridge`. It changes the oracle, the Nimiq bridge address, the network id and the lock parsers | `bridge.env` |
 
@@ -100,13 +100,13 @@ source ~/nimiq-bridge/bridge.env
 
 The commands on the rest of this page use `$NIMIQ_OPERATOR` as the owner. After a change of owner, use `$NIMIQ_NEW_OWNER` in its place.
 
-## Delete the Nimiq oracle
+## Withdraw the Nimiq oracle
 
 ::callout{icon="i-tabler-alert-triangle" color="warning"}
-Deleting the oracle cannot be undone. A Nimiq bridge contract cannot switch to another oracle, so the NIM locked in it can never be released again, including NIM locked after the deletion. [Security and trust](/bridge/security-and-trust#if-the-nimiq-oracle-is-deleted) explains what this means for users.
+Withdrawing the oracle cannot be undone. The first withdrawal closes it, and a Nimiq bridge contract cannot switch to another oracle, so the NIM locked in it can never be released again, including NIM locked after the oracle closed. [Security and trust](/bridge/security-and-trust#if-the-nimiq-oracle-is-withdrawn) explains what this means for users.
 ::
 
-The owner deletes the oracle by withdrawing its deposit. The withdrawal must take the whole balance and pay no fee.
+The owner withdraws the oracle's deposit, 1,000 NIM per slot, and pays no fee. One withdrawal deletes at most 50 of the slots that have been written, so an oracle with more than 50 written slots takes several. The oracle from the deployment has 10 slots and is withdrawn in one.
 
 Stop the relayer first, with `Ctrl+C` in the relayer terminal. Then check the oracle's balance:
 
@@ -115,11 +115,11 @@ source ~/nimiq-bridge/bridge.env
 ./target/release/nimiq-rpc get "$NIMIQ_ORACLE"
 ```
 
-`balance` is in luna, 100,000 luna per NIM. With the deposit from the deployment it is 1,000 luna, which is 0.01 NIM. Withdraw it, with your balance in NIM in place of `0.01`:
+`balance` is in luna, 100,000 luna per NIM. With the deposit from the deployment it is 1000000000 luna, which is 10,000 NIM. Withdraw it, with your balance in NIM in place of `10000`:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
-./target/release/nimiq-rpc delete-oracle "$NIMIQ_OPERATOR" "$NIMIQ_ORACLE" "$NIMIQ_OPERATOR" 0.01
+./target/release/nimiq-rpc delete-oracle "$NIMIQ_OPERATOR" "$NIMIQ_ORACLE" "$NIMIQ_OPERATOR" 10000
 ```
 
 | Argument | Value | Meaning |
@@ -127,9 +127,11 @@ source ~/nimiq-bridge/bridge.env
 | Owner | `$NIMIQ_OPERATOR` | The owner, which signs the withdrawal. It must be unlocked |
 | Oracle | `$NIMIQ_ORACLE` | The Nimiq oracle |
 | Recipient | `$NIMIQ_OPERATOR` | The account that receives the deposit |
-| Value | `0.01` | The whole balance, in NIM |
+| Value | `10000` | The NIM to withdraw |
 
-A few seconds later, check the oracle again with the same `get` command. It now shows a `Basic` account with a `balance` of 0, because the contract was removed. Do not start the relayer again for this bridge.
+For an oracle with more slots, a value above what one withdrawal can take fails with `Value: one withdrawal deletes at most 50 slots, so it takes at most …`, naming the most it can take. Withdraw that, check the balance again, and repeat until it is 0.
+
+A few seconds after the last withdrawal, check the oracle again with the same `get` command. It now shows a `Basic` account with a `balance` of 0, because the contract was removed. Do not start the relayer again for this bridge.
 
 ## Recover a relayer that stopped for too long
 

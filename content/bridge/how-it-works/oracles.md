@@ -65,26 +65,24 @@ So the window describes how much can be read back directly, not how long a proof
 pub struct OracleContract {
     /// The owner of the contract, the only address that can interact with it.
     pub owner: Address,
-    /// When the contract is created, a deposit is required.
+    /// The creation deposit, at least `hash_count` times `Policy::ORACLE_SLOT_DEPOSIT`.
     pub balance: Coin,
-    /// The number of hashes that can be stored.
+    /// The number of slots, fixed at creation.
     pub hash_count: u16,
     /// The hash algorithm of every stored value, fixed at creation.
     pub hash_algorithm: HashType,
-    /// Ring buffer storage for hashes.
-    pub hashes: Vec<AnyHash>,
     /// The latest written global index. It never wraps.
     pub latest_index: Option<u64>,
 }
 ```
 
-The balance never changes. The oracle accepts no transfers, and its updates carry no value. It goes to zero only when the owner withdraws the whole deposit, which deletes the oracle.
+The balance is the deposit, at least 1,000 NIM per slot. The oracle accepts no transfers, and its updates carry no value. The balance changes only when the owner withdraws from it. A withdrawal that leaves less than 1,000 NIM per slot closes the oracle for good, and the one that takes the rest removes it.
 
-The number of slots is `hash_count`, fixed when the contract is created, never changed afterward, and not permitted to be zero.
+The number of slots is `hash_count`, from 1 to 500, fixed when the contract is created and never changed afterward. Each slot is stored on its own, apart from the account.
 
 `hash_algorithm` is fixed at creation as well, and for the same kind of reason the capacity is. A contract that depends on this oracle, such as a bridge, can check which hash function it uses before a single value has been written to it. Every value an update carries has to match it.
 
-Before the first write the contract holds no hashes and `latest_index` is `None`. The first write resizes the buffer to `hash_count` zero hashes and starts the index at 0.
+A slot that has never been written holds the zero hash. Before the first write, `latest_index` is `None`.
 
 An index counts writes. The first value written has index 0, the next 1, and so on. `latest_index` is **the index of the last value written**, so it can itself be read.
 
@@ -173,6 +171,10 @@ The EVM oracle carries one function that has nothing to do with storing headers.
 This is how the EVM network sends data toward Nimiq. The relayer reads these events and carries them to the Nimiq oracle. The forwarder is **permissionless**. Any contract can call it, the owner is not involved, and the length is capped, which is the only restriction.
 
 Neither the oracle nor the relayer inspects the data. The relayer commits every record the forwarder emits, so the filtering happens on Nimiq. The bridge contract on Nimiq accepts a record only if the source address tagged onto it is the one contract that bridge was configured to accept. [Burn and release](/bridge/how-it-works/burn-and-release) covers how a burn travels this path.
+
+### Beyond the bridge
+
+The EVM oracle is not tied to the bridge. Each Nimiq macro header it holds commits to the history of Nimiq transactions, so any contract on the EVM network can prove that a given Nimiq transaction happened, the same way the bridge proves a lock. One use is a swap between NIM and a token on the EVM network, where the EVM contract pays out once the NIM payment is proven.
 
 ## Who can write
 
