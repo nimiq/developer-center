@@ -57,7 +57,9 @@ Every node, a history node included, also drops the blocks of epochs older than 
 
 ### An EVM RPC endpoint
 
-The same kind of endpoint the relayer uses. The verifier reads the logs of the EVM oracle and `EvmBridge` from their deployment on, in ranges of 1,000 blocks, and the contracts' state 64 blocks behind the newest block. It does not need an archive node.
+The same kind of endpoint the relayer uses. The verifier reads the logs of the EVM oracle and `EvmBridge` from their deployment on, in ranges of 1,000 blocks. It reads the contracts' state 64 blocks behind the newest block, or at the newest finalized block when that is more recent. It does not need an archive node.
+
+On Amoy, the finalized block is only a block or two behind the newest, so the verifier can check a bridge right after its deployment. On Sepolia, it reads 64 blocks back, about 13 minutes, so it finds the contracts once the deployment is about that old. Before then, its checks of the EVM contracts cannot complete.
 
 ### The bridge's addresses
 
@@ -149,10 +151,13 @@ Either set `watch_interval` in `[oracle_verifier]` to the seconds between rounds
 
 ### A clean round
 
-A round with nothing to report logs one line per check and ends with `All checks passed`. On a bridge with one lock and one burn, it reads:
+A round with nothing to report logs one line per check and ends with `All checks passed`. On a bridge with one lock and one burn, whose setup changes have been [reviewed](#reviewed-findings), it reads:
 
 ```
-INFO oracle_verifier: Re-deriving Nimiq oracle roots from Polygon logs observed_records=1 oracle_writes=1
+INFO oracle_verifier: Read who controls the deployment control=Control { bridge: Owners { owner: Some(0x2c7536e3605d9c16a7a3d7b1898e529396a65c23), nominee: None }, oracle: Owners { owner: Some(0x8ba1f109551bd432803012645ac136ddd64dba72), nominee: None }, lock_parsers: [(3, Some(0x1f9840a85d5af5bf1d1762f925bdaddc4201f984))] }
+INFO oracle_verifier: Compared the configuration changes of the bridge and the EVM oracle with those reviewed changes=7 unreviewed=0 reviewed_through=Some(31234567)
+INFO oracle_verifier: Compared the Nimiq oracle's owner changes with those reviewed changes=0 unreviewed=0 reviewed_through=None reaches_creation=true
+INFO oracle_verifier: Re-deriving Nimiq oracle roots from EVM logs observed_records=1 oracle_writes=1
 INFO oracle_verifier: Nimiq oracle updates replay to its slots
 INFO oracle_verifier: Nimiq oracle root reproduced index=0 records_covered=1
 INFO oracle_verifier: Wrapped supply is fully backed (I1 holds) supply_luna=50000 bridge_balance=1050000 headroom_luna=1000000

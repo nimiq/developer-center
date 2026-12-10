@@ -1,6 +1,6 @@
 ---
 title: Test a bridge locally
-description: Deploy a bridge, run its relayer and send a round trip on a local Nimiq network and a local EVM chain.
+description: Deploy a bridge, run its relayer and send a round trip on a local Nimiq network, with a local EVM chain or Ethereum Sepolia.
 icon: i-tabler-flask
 navigation:
   title: Test a bridge locally
@@ -9,7 +9,16 @@ navigation:
 
 # Test a bridge locally
 
-This guide runs the steps of [deploy a bridge](/bridge/operating/deploy-a-bridge) and [run a relayer](/bridge/operating/run-a-relayer) on your own machine, against a local Nimiq network and a local EVM chain in Docker. It needs no testnet access and no faucets, and it ends with a test transfer in both directions. The commands are the same as on testnet. Only the network values and the funding differ.
+This guide runs the steps of [deploy a bridge](/bridge/operating/deploy-a-bridge) and [run a relayer](/bridge/operating/run-a-relayer) on your own machine, against a local Nimiq network in Docker. It needs no Nimiq testnet access, and it ends with a test transfer in both directions. The commands are the same as on testnet. Only the network values and the funding differ.
+
+## Choose your EVM network
+
+The Nimiq side is always local. For the EVM side, choose one of two:
+
+- **anvil**, a local EVM chain in Docker. It needs no keys and no faucet, and every step finishes in seconds. Choose it for a first try.
+- **Ethereum Sepolia**, the public test network. It needs three EVM keys of your own with Sepolia ETH, about 0.05 ETH in total, and a burn takes about 15 to 20 minutes to be final. Choose it to see how the bridge behaves on a real network.
+
+The guide covers both. Only step 1 and the `bridge.env` file in step 2 have a version for each, in tabs. Every command after that is the same.
 
 ## How it differs from testnet
 
@@ -17,15 +26,15 @@ This guide runs the steps of [deploy a bridge](/bridge/operating/deploy-a-bridge
 | --- | --- | --- |
 | Nimiq network | `test-albatross`, network id 5. 60 blocks per batch and 720 batches per epoch, about 12 hours | `unit-albatross`, network id 7. 32 blocks per batch and 4 batches per epoch, about two minutes |
 | Nimiq node | Built and configured by you | Runs in Docker, with the testnet guide's node settings except `max_epochs_stored` |
-| EVM network | Polygon Amoy | anvil, a local EVM chain with Amoy's chain id 80002 |
+| EVM network | Polygon Amoy or Ethereum Sepolia | anvil, a local EVM chain with Amoy's chain id 80002, or Ethereum Sepolia |
 | NIM | The testnet faucet | An account the local network starts with |
-| EVM keys and gas | Your own keys, with POL from a faucet | anvil's built-in accounts, already funded |
+| EVM keys and gas | Your own keys, with gas from a faucet | anvil's built-in accounts, already funded, or your own Sepolia keys, as on testnet |
 | Relayer `network` setting | `test-albatross` | `unit-albatross` |
 
 The local Nimiq network starts at protocol version 3, which bridge and oracle transactions require.
 
 ::callout{icon="i-tabler-alert-triangle" color="warning"}
-The private keys on this page belong to public test accounts that anyone can use. Never use them on a real network.
+The anvil and Nimiq private keys on this page belong to public test accounts that anyone can use. Never use them on a real network.
 ::
 
 ## Before you start
@@ -128,15 +137,25 @@ services:
 EOF
 ```
 
-In the node terminal, start the local networks and follow the node's log. Leave it running:
+In the node terminal, start the local networks and follow the node's log. Leave it running. Run the block for your EVM network only:
 
-```bash
+::code-group
+
+```bash [anvil]
 cd ~/nimiq-bridge/interoperability
 docker compose -f tests/e2e/docker/compose.yaml -f ~/nimiq-bridge/local/full-override.yaml up -d nimiq-validator nimiq anvil
 docker compose -f tests/e2e/docker/compose.yaml logs -f nimiq
 ```
 
-This starts a Nimiq validator, a Nimiq node with its JSON-RPC server at `127.0.0.1:8648`, and anvil at `http://localhost:8545`.
+```bash [Ethereum Sepolia]
+cd ~/nimiq-bridge/interoperability
+docker compose -f tests/e2e/docker/compose.yaml -f ~/nimiq-bridge/local/full-override.yaml up -d nimiq-validator nimiq
+docker compose -f tests/e2e/docker/compose.yaml logs -f nimiq
+```
+
+::
+
+This starts a Nimiq validator and a Nimiq node with its JSON-RPC server at `127.0.0.1:8648`. With anvil, it also starts anvil at `http://localhost:8545`. With Sepolia, nothing EVM runs locally.
 
 ## 2. Keep your values in bridge.env
 
@@ -146,16 +165,50 @@ Each step produces values that later steps use. As in the testnet guides, they a
 cd ~/nimiq-bridge/core-rs-albatross
 cat > ~/nimiq-bridge/local/bridge.env <<'EOF'
 export INTEROP=$HOME/nimiq-bridge/interoperability
-export EVM_RPC_URL=http://localhost:8545
-export EVM_RELAYER_KEY=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
-export EVM_DEPLOYER_KEY=0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d
 export NIMIQ_NETWORK_ID=7
 export BLOCKS_PER_BATCH=32
 export BATCHES_PER_EPOCH=4
 EOF
 ```
 
-The two EVM keys are anvil's accounts #0 and #1, used as the relayer key and the deployer key.
+Then add the values of your EVM network. Run the block for your network only:
+
+::code-group
+
+```bash [anvil]
+cat >> ~/nimiq-bridge/local/bridge.env <<'EOF'
+export EVM_RPC_URL=http://localhost:8545
+export EVM_CHAIN_ID=80002
+export CHAIN_CONFIG_PREFIX=82f10401000000000000000000000000000000000000000000000000000000000000000001010200170000041c0f736f757263655f636f6e74726163740048051c06616d6f756e740014041c0e7461726765745f616464726573730028051c0c7461726765745f6e6f6e636500280500ffffffff0f141c116275726e5f626c6f636b5f6865696768740068051c0f7461726765745f636861696e5f6964008801041c0e6272696467655f616464726573732014
+export EVM_RELAYER_KEY=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+export EVM_DEPLOYER_KEY=0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d
+export EVM_DESTINATION=0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC
+export EVM_DESTINATION_KEY=0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a
+EOF
+```
+
+```bash [Ethereum Sepolia]
+cat >> ~/nimiq-bridge/local/bridge.env <<'EOF'
+export EVM_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
+export EVM_CHAIN_ID=11155111
+export CHAIN_CONFIG_PREFIX=a7eda80501000000000000000000000000000000000000000000000000000000000000000001010c00170000041c0f736f757263655f636f6e74726163740048051c06616d6f756e740014041c0e7461726765745f616464726573730028051c0c7461726765745f6e6f6e636500280500ffffffff0f141c116275726e5f626c6f636b5f6865696768740068051c0f7461726765745f636861696e5f6964008801041c0e6272696467655f616464726573732014
+EOF
+```
+
+::
+
+With anvil, the three EVM keys are anvil's accounts #0, #1 and #2, already funded: the relayer key, the deployer key, and the destination of the test transfer.
+
+With Sepolia, create the three keys yourself by running `cast wallet new` three times, and fund their addresses from the [Google Cloud Sepolia faucet](https://cloud.google.com/application/web3/faucet/ethereum/sepolia): about 0.03 ETH for the relayer key, and about 0.01 ETH each for the deployer key and the destination. Then add them to `bridge.env`, with your values from `cast wallet new`:
+
+```bash
+export EVM_RELAYER_KEY=0x...
+export EVM_DEPLOYER_KEY=0x...
+export EVM_DESTINATION=0x...
+export EVM_DESTINATION_KEY=0x...
+```
+
+`EVM_DESTINATION` is the address of the third key, and `EVM_DESTINATION_KEY` its private key. Check that `source ~/nimiq-bridge/local/bridge.env && echo "$EVM_CHAIN_ID"` prints the chain id of your network.
 
 Whenever a step says to add a line to `bridge.env`, add it at the end of the file in a text editor and save. Every command block that uses a value from the file starts with `source ~/nimiq-bridge/local/bridge.env`, so it always sees your latest values. The commands terminal stays in `~/nimiq-bridge/core-rs-albatross` from here on, because the commands run `nimiq-rpc` from its `target/release` folder.
 
@@ -167,7 +220,7 @@ In the commands terminal, check that the node has consensus:
 ./target/release/nimiq-rpc is-consensus-established
 ```
 
-Run it until it prints `data: true`, which takes a few seconds after the start. If it keeps printing `false`, check in the node terminal that all three containers run. Press Ctrl+C to stop following the log, then run `docker compose -f tests/e2e/docker/compose.yaml ps`. It must list `nimiq-validator`, `nimiq` and `anvil`. If one is missing, run the commands of step 1 in the node terminal again.
+Run it until it prints `data: true`, which takes a few seconds after the start. If it keeps printing `false`, check in the node terminal that the containers run. Press Ctrl+C to stop following the log, then run `docker compose -f tests/e2e/docker/compose.yaml ps`. It must list `nimiq-validator` and `nimiq`, and with anvil also `anvil`. If one is missing, run the commands of step 1 in the node terminal again.
 
 ## 4. Create and fund the operator key
 
@@ -254,7 +307,7 @@ cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_RELAYER_KEY" --json \
   | jq -r .contractAddress
 ```
 
-Add it to `bridge.env`, for example `export EVM_ORACLE=0x5fbdb2315678afecb367f032d93f642f64180aa3`. On a fresh local chain, the three EVM contracts usually get the same addresses as the examples on this page, because the same keys deploy them in the same order.
+Add it to `bridge.env`, for example `export EVM_ORACLE=0x5fbdb2315678afecb367f032d93f642f64180aa3`. On a fresh anvil chain, the three EVM contracts usually get the same addresses as the examples on this page, because the same keys deploy them in the same order. On Sepolia they get other addresses. If a `cast send` on Sepolia prints `status 0 (failed)` or fails with `nonce too low`, the public endpoint is lagging. Send the same command again.
 
 ### Deploy the EVM bridge contract and the lock parser
 
@@ -297,14 +350,13 @@ It prints an `NQ` address. If it prints anything else, the transaction is not in
 
 ### Create the Nimiq bridge contract
 
-Build the chain configuration, and create the bridge contract with a 10 NIM deposit. The `echo` line prints `398`:
+Build the chain configuration, and create the bridge contract with a 10 NIM deposit. The `echo` line prints `398` with anvil, or `400` with Sepolia, whose longer chain id takes one more byte:
 
 ```bash
 source ~/nimiq-bridge/local/bridge.env
-AMOY_CHAIN_CONFIG_PREFIX=82f10401000000000000000000000000000000000000000000000000000000000000000001010200170000041c0f736f757263655f636f6e74726163740048051c06616d6f756e740014041c0e7461726765745f616464726573730028051c0c7461726765745f6e6f6e636500280500ffffffff0f141c116275726e5f626c6f636b5f6865696768740068051c0f7461726765745f636861696e5f6964008801041c0e6272696467655f616464726573732014
-export CHAIN_CONFIG="${AMOY_CHAIN_CONFIG_PREFIX}$(echo "${EVM_BRIDGE#0x}" | tr 'A-F' 'a-f')"
+export CHAIN_CONFIG="${CHAIN_CONFIG_PREFIX}$(echo "${EVM_BRIDGE#0x}" | tr 'A-F' 'a-f')"
 echo "${#CHAIN_CONFIG}"
-./target/release/nimiq-rpc create-bridge "$NIMIQ_OPERATOR" "$NIMIQ_OPERATOR" "$NIMIQ_ORACLE" 80002 "$CHAIN_CONFIG" 10
+./target/release/nimiq-rpc create-bridge "$NIMIQ_OPERATOR" "$NIMIQ_OPERATOR" "$NIMIQ_ORACLE" "$EVM_CHAIN_ID" "$CHAIN_CONFIG" 10
 ```
 
 Read the contract's address with the same `curl` command and this transaction's hash, and add it to `bridge.env` with quotes, for example `export NIMIQ_BRIDGE="NQ08 P0C8 XH3B 1PGR 0FQY H5MH LJJQ SBUX PPL4"`. Then check it:
@@ -314,7 +366,7 @@ source ~/nimiq-bridge/local/bridge.env
 ./target/release/nimiq-rpc get "$NIMIQ_BRIDGE"
 ```
 
-It shows a `Bridge` account with `source_chain_id: 80002` and a `balance` of `1000000`. At the top, `address: Address("...")` shows the contract's raw address. Add it to `bridge.env`, for example `export NIMIQ_BRIDGE_RAW=b8188f446b0de1903f1f896b1a4a58d2f9ebde84`.
+It shows a `Bridge` account with `source_chain_id` set to your network's chain id, `80002` with anvil or `11155111` with Sepolia, and a `balance` of `1000000`. At the top, `address: Address("...")` shows the contract's raw address. Add it to `bridge.env`, for example `export NIMIQ_BRIDGE_RAW=b8188f446b0de1903f1f896b1a4a58d2f9ebde84`.
 
 ### Link the two sides
 
@@ -357,7 +409,7 @@ The lines print, in order. Addresses may differ in upper and lower case only:
 3. `7`
 4. Your `LOCK_PARSER`
 5. `5`
-6. `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266`, the relayer key's address
+6. The relayer key's address: `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` with anvil, or your own with Sepolia
 7. Your `ANCHOR_BLOCK`
 
 ## 6. Start the relayer
@@ -408,19 +460,14 @@ curl -s http://127.0.0.1:8080/relay-status
 
 ## 7. Lock and mint
 
-The test transfer locks 1 NIM on Nimiq and mints it on the EVM side, then burns 0.5 wNIM and releases 0.5 NIM on Nimiq. The EVM side uses anvil's account #2, which is already funded. All its commands run in the commands terminal. Add it to `bridge.env`:
-
-```bash
-export EVM_DESTINATION=0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC
-export EVM_DESTINATION_KEY=0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a
-```
+The test transfer locks 1 NIM on Nimiq and mints it on the EVM side, then burns 0.5 wNIM and releases 0.5 NIM on Nimiq. The EVM side uses the destination key from step 2. All its commands run in the commands terminal.
 
 Build the lock data and lock 1 NIM. The `echo` line prints `112`, and the last command prints the transaction hash:
 
 ```bash
 source ~/nimiq-bridge/local/bridge.env
 LOCK_NONCE=$(( $(cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "mintNonces(address)(uint64)" "$EVM_DESTINATION") + 1 ))
-LOCK_DATA=$(printf '%016x' "$LOCK_NONCE")$(echo "${EVM_DESTINATION#0x}" | tr 'A-F' 'a-f')$(printf '%016x' 80002)$(echo "${EVM_BRIDGE#0x}" | tr 'A-F' 'a-f')
+LOCK_DATA=$(printf '%016x' "$LOCK_NONCE")$(echo "${EVM_DESTINATION#0x}" | tr 'A-F' 'a-f')$(printf '%016x' "$EVM_CHAIN_ID")$(echo "${EVM_BRIDGE#0x}" | tr 'A-F' 'a-f')
 echo "${#LOCK_DATA}"
 ./target/release/nimiq-rpc bridge-deposit "$NIMIQ_OPERATOR" "$NIMIQ_BRIDGE" "$LOCK_DATA" 1
 ```
@@ -478,7 +525,7 @@ cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DESTINATION_KEY" --json "
 
 Add it to `bridge.env`, for example `export BURN_TX=0xd442f2c7a173557c4c4e512a9231172b126345222bcf70b660b1e96609027c19`.
 
-Wait for the relayer's proof of the burn. The command prints nothing, saves the proof in a file, and returns to the prompt once the proof exists, after about half a minute:
+Wait for the relayer's proof of the burn. The command prints nothing, saves the proof in a file, and returns to the prompt once the proof exists: after about half a minute with anvil, or about 15 to 20 minutes with Sepolia, sometimes longer when Sepolia pauses finalizing blocks. [Run a relayer](/bridge/operating/run-a-relayer#release) shows how to follow a long wait:
 
 ```bash
 source ~/nimiq-bridge/local/bridge.env
@@ -527,4 +574,4 @@ A few seconds after the release, run these in the commands terminal, after `sour
 docker compose -f tests/e2e/docker/compose.yaml down -v
 ```
 
-A new run starts again at step 1.
+A new run starts again at step 1. With Sepolia, the contracts of the last run stay on Sepolia, and a new run deploys new ones.

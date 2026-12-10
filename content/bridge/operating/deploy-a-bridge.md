@@ -1,6 +1,6 @@
 ---
 title: Deploy a bridge
-description: Create the contracts of a bridge between the Nimiq testnet and Polygon Amoy, and link them to each other.
+description: Create the contracts of a bridge between the Nimiq testnet and Polygon Amoy or Ethereum Sepolia, and link them to each other.
 icon: i-tabler-rocket
 navigation:
   title: Deploy a bridge
@@ -11,7 +11,20 @@ navigation:
 
 A bridge is five contracts and one relayer. Three contracts live on the EVM network (an oracle, the bridge contract that is also the token, and a lock parser), and two on Nimiq (an oracle and a bridge contract). To see how they work together before creating them, read [the round trip](/bridge/how-it-works/the-round-trip).
 
-This guide creates all five on the Nimiq testnet and Polygon Amoy, and links them to each other. Some contracts need another contract's address, which sets the order of the steps. [Run a relayer](/bridge/operating/run-a-relayer) then starts the relayer and sends a test transfer. To try all of it on your own machine first, without testnet access, follow [test a bridge locally](/bridge/operating/test-locally).
+This guide creates all five on the Nimiq testnet and one EVM test network, **Polygon Amoy or Ethereum Sepolia**, and links them to each other. The steps are the same for both networks. You choose one below, and from then on every command in this guide and in [run a relayer](/bridge/operating/run-a-relayer) uses your choice. Some contracts need another contract's address, which sets the order of the steps. Run a relayer then starts the relayer and sends a test transfer. To try all of it on your own machine first, without testnet access, follow [test a bridge locally](/bridge/operating/test-locally).
+
+## Choose your EVM network
+
+Nimiq supports bridges to Polygon and to Ethereum. This guide uses their test networks. For you as an operator, these are the differences:
+
+| | Polygon Amoy | Ethereum Sepolia |
+| --- | --- | --- |
+| Gas is paid in | POL | ETH |
+| Test gas from | The [Polygon support Discord](https://discord.gg/polygon-support-635865020172861441) | The [Google Cloud Sepolia faucet](https://cloud.google.com/application/web3/faucet/ethereum/sepolia) |
+| Funding for a short test | About 3 POL in total | About 0.05 ETH in total |
+| A burn can be released after | About half a minute | About 15 to 20 minutes, sometimes longer |
+
+The last row is how long each network takes to make a block final, which a release waits for. You enter your choice once, when you create `bridge.env` under "Before you start". Every command after that is the same for both networks.
 
 ## Before you start
 
@@ -33,9 +46,11 @@ The deployment uses two terminals, and the relayer adds a third. Each step names
 | Commands | Every other command in this guide | `~/nimiq-bridge/core-rs-albatross` |
 | Relayer | The relayer, from [run a relayer](/bridge/operating/run-a-relayer) | `~/nimiq-bridge/interoperability/evm-bridge-monitor` |
 
-### Access to Amoy
+### Access to the EVM network
 
-Polygon Amoy is a public test network that Polygon runs. Nothing has to be installed or run for it. Every EVM command in this guide reaches Amoy through an RPC URL, from a public Amoy endpoint or an RPC provider. Amoy's chain id is 80002, and gas is paid in POL. The relayer also needs the endpoint to support the `finalized` block tag, which public Amoy endpoints do.
+Polygon Amoy and Ethereum Sepolia are public test networks. Nothing has to be installed or run for them. Every EVM command in this guide reaches your network through an RPC URL. `bridge.env` sets a public endpoint for each network. The relayer also needs the endpoint to support the `finalized` block tag, which both public endpoints do.
+
+A public endpoint spreads requests over several servers, and one of them can briefly lag behind the others. A `cast send` that prints `status 0 (failed)`, or fails with `nonce too low`, right after another command is most often this lag. Send the same command again. For anything beyond a test, give the relayer an endpoint from an RPC provider, which answers from one node.
 
 ### Build the Nimiq tools
 
@@ -144,6 +159,36 @@ EOF
 
 `NIMIQ_NETWORK_ID`, `BLOCKS_PER_BATCH` and `BATCHES_PER_EPOCH` are fixed for the Nimiq testnet. `./target/release/nimiq-rpc policy-constants` shows the node's batch and epoch lengths as `blocks_per_batch` and `batches_per_epoch`.
 
+Now add the values of the EVM network you chose. Run the block for your network only:
+
+::code-group
+
+```bash [Polygon Amoy]
+cat >> ~/nimiq-bridge/bridge.env <<'EOF'
+export EVM_RPC_URL=https://polygon-amoy-bor-rpc.publicnode.com
+export EVM_CHAIN_ID=80002
+export CHAIN_CONFIG_PREFIX=82f10401000000000000000000000000000000000000000000000000000000000000000001010200170000041c0f736f757263655f636f6e74726163740048051c06616d6f756e740014041c0e7461726765745f616464726573730028051c0c7461726765745f6e6f6e636500280500ffffffff0f141c116275726e5f626c6f636b5f6865696768740068051c0f7461726765745f636861696e5f6964008801041c0e6272696467655f616464726573732014
+EOF
+```
+
+```bash [Ethereum Sepolia]
+cat >> ~/nimiq-bridge/bridge.env <<'EOF'
+export EVM_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
+export EVM_CHAIN_ID=11155111
+export CHAIN_CONFIG_PREFIX=a7eda80501000000000000000000000000000000000000000000000000000000000000000001010c00170000041c0f736f757263655f636f6e74726163740048051c06616d6f756e740014041c0e7461726765745f616464726573730028051c0c7461726765745f6e6f6e636500280500ffffffff0f141c116275726e5f626c6f636b5f6865696768740068051c0f7461726765745f636861696e5f6964008801041c0e6272696467655f616464726573732014
+EOF
+```
+
+::
+
+| Value | Meaning |
+| --- | --- |
+| `EVM_RPC_URL` | The network's public endpoint. Another endpoint for the same network works too |
+| `EVM_CHAIN_ID` | The network's chain id: 80002 for Amoy, 11155111 for Sepolia |
+| `CHAIN_CONFIG_PREFIX` | The fixed part of the [chain configuration](/bridge/reference/nimiq/chain-config) that describes the network to Nimiq. Step 5 completes it |
+
+Check that `source ~/nimiq-bridge/bridge.env && echo "$EVM_CHAIN_ID"` prints the chain id of your network.
+
 Whenever a step says to add a line to `bridge.env`, add it at the end of the file in a text editor and save. Every command block that uses a value from the file starts with `source ~/nimiq-bridge/bridge.env`, which loads the file again, so the block always sees your latest values, in any terminal.
 
 ### Create the keys
@@ -179,7 +224,7 @@ Private key: 0x656773939cd24b0583d8a45b67380efdc13eb45d65895b4f0adf24094fe0b36d
 
 The private key of the first run goes in `EVM_RELAYER_KEY`, and the private key of the second in `EVM_DEPLOYER_KEY`.
 
-Add your keys and your Amoy RPC URL to `bridge.env`. The `NQ` address needs quotes, because it contains spaces:
+Add your keys to `bridge.env`. The `NQ` address needs quotes, because it contains spaces:
 
 ```bash
 export NIMIQ_OPERATOR="NQ36 T9LS RYQD FNS0 UPGQ BJAY PXDT 6P52 RHNK"   # Address
@@ -187,7 +232,6 @@ export NIMIQ_OPERATOR_RAW=da69acff0d7db40e5e185c95fbf9bb35ca2cc6d3     # Address
 export NIMIQ_OPERATOR_KEY=f6c299cf0327...                              # Private Key
 export EVM_RELAYER_KEY=0x...                                           # first cast wallet new
 export EVM_DEPLOYER_KEY=0x...                                          # second cast wallet new
-export EVM_RPC_URL=https://...
 ```
 
 Check that `source ~/nimiq-bridge/bridge.env && echo "$NIMIQ_OPERATOR"` prints your `NQ` address. How the keys are held is the operator's decision, whether as one key each or behind a multisig. On testnet, `bridge.env` is enough. Keep it private, since it holds private keys.
@@ -195,7 +239,23 @@ Check that `source ~/nimiq-bridge/bridge.env && echo "$NIMIQ_OPERATOR"` prints y
 ### Fund the keys
 
 - **The Nimiq operator key** pays both creation deposits and the fees, 10,010 NIM with the amounts in this guide, plus 1 NIM for the test transfer in [run a relayer](/bridge/operating/run-a-relayer). Request testnet NIM for its `NQ` address from the [faucet](/web-client/faucet), twice, since one request gives at most 10,000 NIM.
-- **Both EVM keys** pay gas in POL on Amoy. Request testnet POL for both addresses in the [Polygon support Discord](https://discord.gg/polygon-support-635865020172861441). About 1 POL each covers the deployment and a short test. The relayer key needs more the longer the relayer runs, because it submits every Nimiq macro block header to the EVM oracle, about one a minute. For longer testing, plan on about 10 POL in total.
+- **Both EVM keys** pay gas on your EVM network, in POL on Amoy or ETH on Sepolia. Request test gas for both addresses from your network's faucet, in [choose your EVM network](#choose-your-evm-network). For the deployment and a short test:
+
+  | Key | Polygon Amoy | Ethereum Sepolia |
+  | --- | --- | --- |
+  | EVM relayer key | About 1 POL | About 0.03 ETH |
+  | EVM deployer key | About 1 POL | About 0.01 ETH |
+
+  [Run a relayer](/bridge/operating/run-a-relayer) adds a third EVM key for the test transfer, with its own small amount.
+
+The relayer key is the only key whose spending grows with time. It pays for a header submission to the EVM oracle at every Nimiq macro block, about one a minute, for as long as the relayer runs. On Amoy, plan on about 10 POL in total for longer testing. On either network, check the relayer key's balance from time to time, and top it up from the faucet when it runs low:
+
+```bash
+source ~/nimiq-bridge/bridge.env
+cast balance --ether --rpc-url "$EVM_RPC_URL" "$(cast wallet address "$EVM_RELAYER_KEY")"
+```
+
+A relayer key that runs out does no damage. The relayer keeps running but submits no headers, and it catches up once the key is topped up.
 
 ### Import the operator key
 
@@ -208,7 +268,7 @@ source ~/nimiq-bridge/bridge.env
 ./target/release/nimiq-rpc get "$NIMIQ_OPERATOR"
 ```
 
-`balance` is in luna, 100,000 luna per NIM, and must be at least 1,001,000. The node keeps the key unlocked until it restarts. After a restart, run `unlock` again.
+`balance` is in luna, 100,000 luna per NIM, and must be at least 1,001,000,000, the 10,010 NIM of both creation deposits. The node keeps the key unlocked until it restarts. After a restart, run `unlock` again.
 
 ## 1. Deploy the EVM oracle
 
@@ -245,7 +305,7 @@ source ~/nimiq-bridge/bridge.env
 
 The output has no `0x` in front, so add it. Add `export ANCHOR_HEADER=0x` followed by the command's whole output to `bridge.env`. On testnet, `ANCHOR_HEADER` then starts with `0x05`, the network id.
 
-Read the current Amoy block. No contract of this bridge has events before it, so the relayer starts reading Amoy there:
+Read the current block of your EVM network. No contract of this bridge has events before it, so the relayer starts reading the network there:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
@@ -351,12 +411,11 @@ It shows an `Oracle` account with the operator's raw address as `owner`, `hash_c
 
 The Nimiq bridge contract holds the locked NIM and releases them against burns proven through the Nimiq oracle. Its creation data is permanent. No transaction changes its oracle, source chain id or chain configuration afterward. All of it is described on the [Nimiq bridge contract reference](/bridge/reference/nimiq/bridge-contract#creating-a-bridge-contract).
 
-The [chain configuration](/bridge/reference/nimiq/chain-config) describes Amoy to Nimiq, including the contract whose burns the bridge accepts. For Amoy it is a fixed hex string that ends with that contract's address, the `EvmBridge` address from step 2. The following commands build it for you. They append the address, in lowercase and without `0x`, to the fixed part, and the last one prints `398`, the length of a correct configuration:
+The [chain configuration](/bridge/reference/nimiq/chain-config) describes your EVM network to Nimiq, including the contract whose burns the bridge accepts. It is the fixed part from `bridge.env`, `CHAIN_CONFIG_PREFIX`, followed by that contract's address, the `EvmBridge` address from step 2. The following commands build it for you. They append the address, in lowercase and without `0x`, to the fixed part, and the last one prints the length of the result: `398` on Amoy or `400` on Sepolia, whose longer chain id takes one more byte:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
-AMOY_CHAIN_CONFIG_PREFIX=82f10401000000000000000000000000000000000000000000000000000000000000000001010200170000041c0f736f757263655f636f6e74726163740048051c06616d6f756e740014041c0e7461726765745f616464726573730028051c0c7461726765745f6e6f6e636500280500ffffffff0f141c116275726e5f626c6f636b5f6865696768740068051c0f7461726765745f636861696e5f6964008801041c0e6272696467655f616464726573732014
-export CHAIN_CONFIG="${AMOY_CHAIN_CONFIG_PREFIX}$(echo "${EVM_BRIDGE#0x}" | tr 'A-F' 'a-f')"
+export CHAIN_CONFIG="${CHAIN_CONFIG_PREFIX}$(echo "${EVM_BRIDGE#0x}" | tr 'A-F' 'a-f')"
 echo "${#CHAIN_CONFIG}"
 ```
 
@@ -364,7 +423,7 @@ The configuration is only needed for the next command, so it does not go into `b
 
 ```bash
 source ~/nimiq-bridge/bridge.env
-./target/release/nimiq-rpc create-bridge "$NIMIQ_OPERATOR" "$NIMIQ_OPERATOR" "$NIMIQ_ORACLE" 80002 "$CHAIN_CONFIG" 10
+./target/release/nimiq-rpc create-bridge "$NIMIQ_OPERATOR" "$NIMIQ_OPERATOR" "$NIMIQ_ORACLE" "$EVM_CHAIN_ID" "$CHAIN_CONFIG" 10
 ```
 
 | Argument | Value | Meaning |
@@ -372,7 +431,7 @@ source ~/nimiq-bridge/bridge.env
 | Sender | `$NIMIQ_OPERATOR` | The unlocked key that signs the transaction and pays the deposit |
 | Owner | `$NIMIQ_OPERATOR` | Recorded in the contract. The owner has no authority over the contract once it exists |
 | Oracle | `$NIMIQ_ORACLE` | The oracle from step 4 |
-| Source chain id | `80002` | Amoy's chain id. It must equal the chain id in the chain configuration |
+| Source chain id | `$EVM_CHAIN_ID` | Your EVM network's chain id. It must equal the chain id in the chain configuration |
 | Chain configuration | `$CHAIN_CONFIG` | The configuration built above |
 | Value | `10` | The creation deposit in NIM. It cannot be withdrawn |
 
@@ -408,7 +467,7 @@ RPCData {
 ...
 ```
 
-It shows a `Bridge` account with `oracle_address` set to the oracle and `source_chain_id: 80002`. Step 6 needs the contract's raw address, the hex inside `Address( )` at the top. Add it to `bridge.env`, for example `export NIMIQ_BRIDGE_RAW=d787fbfacf81a765b82171652b50480f0b665479`.
+It shows a `Bridge` account with `oracle_address` set to the oracle and `source_chain_id` set to your network's chain id, `80002` or `11155111`. Step 6 needs the contract's raw address, the hex inside `Address( )` at the top. Add it to `bridge.env`, for example `export NIMIQ_BRIDGE_RAW=d787fbfacf81a765b82171652b50480f0b665479`.
 
 ## 6. Link the EVM bridge contract to Nimiq
 
@@ -421,7 +480,7 @@ echo $((16#${ANCHOR_HEADER:4:4}))
 
 Add `export HEADER_VERSION=` followed by that number to `bridge.env`.
 
-Send the three settings with the deployer key. `setNimiqBridgeAddress` takes the Nimiq address as 20 raw bytes, written like an EVM address, so the raw hex gets `0x` in front. Each command prints `status 1 (success)`:
+Send the three settings with the deployer key. `setNimiqBridgeAddress` takes the Nimiq address as 20 raw bytes, written like an EVM address, so the raw hex gets `0x` in front. Each command prints `status 1 (success)`. If one prints `status 0 (failed)` or `nonce too low`, send that command again, as in [access to the EVM network](#access-to-the-evm-network):
 
 ```bash
 source ~/nimiq-bridge/bridge.env

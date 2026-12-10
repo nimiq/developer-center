@@ -11,14 +11,14 @@ navigation:
 
 The relayer carries what each network needs to know about the other. In one direction it submits every Nimiq macro block header to the EVM oracle, which is what minting wNIM is proven against. In the other it reads the burn records forwarded through the EVM oracle and writes their root to the Nimiq oracle, which is what releasing NIM is proven against. Without it, the contracts exist but nothing crosses. To understand what the relayer can and cannot do, read about [oracles](/bridge/how-it-works/oracles).
 
-This guide starts from a bridge deployed with [deploy a bridge](/bridge/operating/deploy-a-bridge). It ends with a test transfer in both directions and the checks of a working bridge.
+This guide starts from a bridge deployed with [deploy a bridge](/bridge/operating/deploy-a-bridge). It works with Polygon Amoy and Ethereum Sepolia, whichever you chose there. The commands read your network's values from `bridge.env`, and where the two networks behave differently, the guide gives both. It ends with a test transfer in both directions and the checks of a working bridge.
 
 ## Before you start
 
 - **The contracts are deployed.** All seven steps of [deploy a bridge](/bridge/operating/deploy-a-bridge) are done, and `~/nimiq-bridge/bridge.env` holds their values.
 - **The node is running** in the node terminal. The relayer uses the same node as the deployment.
 - **The relayer starts soon after the EVM oracle.** The relayer submits every macro block header from the oracle's anchor on, and the node keeps them only for `max_epochs_stored` epochs, about two days with the node configuration of the deploy guide.
-- **The EVM relayer key has POL** for as long as the relayer runs. It pays for a header submission at every Nimiq macro block, and the testnet produces one about every minute. About 1 POL per EVM key covers the deployment and this guide's test transfer. For longer testing, plan on about 10 POL in total, because the relayer key spends more the longer the relayer runs.
+- **The EVM relayer key has gas**, POL on Amoy or ETH on Sepolia, for as long as the relayer runs. It pays for a header submission at every Nimiq macro block, and the testnet produces one about every minute. [Fund the keys](/bridge/operating/deploy-a-bridge#fund-the-keys) gives the amounts and how to check the key's balance.
 
 ## 1. Build the relayer
 
@@ -67,15 +67,15 @@ The last command shows the file. Every value must be filled in. An empty `""` me
 | Setting | Meaning |
 | --- | --- |
 | `database_path` | The folder of the relayer's database. It holds the burn records and roots the relayer has published, and its progress on both networks |
-| `evm_rpc_url`, `nimiq_rpc_url` | The Amoy RPC URL, and the Nimiq node's WebSocket endpoint |
+| `evm_rpc_url`, `nimiq_rpc_url` | Your EVM network's RPC URL, and the Nimiq node's WebSocket endpoint |
 | `evm_bridge_address` | `EvmBridge`, from step 2 of the deployment |
 | `nimiq_oracle_address` | The Nimiq oracle, from step 4, in the `NQ` form the relayer requires |
 | `api_bind_address`, `api_port` | Where the relayer serves its [API](/bridge/reference/relayer#api) |
-| `[evm_to_nimiq]` | The burn direction. `nimiq_oracle_private_key` signs every update to the Nimiq oracle and must be the oracle's owner. `start_block` is the Polygon block the relayer starts reading at on its first run |
+| `[evm_to_nimiq]` | The burn direction. `nimiq_oracle_private_key` signs every update to the Nimiq oracle and must be the oracle's owner. `start_block` is the EVM block the relayer starts reading at on its first run |
 | `[nimiq_to_evm]` | The header direction. `evm_private_key` signs every header submission and must be the EVM oracle's owner |
 | `[oracle_verifier]` | `nimiq_bridge_address` is read by the oracle verifier, a separate auditing tool. The relayer itself does not use it |
 
-The burn direction publishes a burn's root once the Polygon node marks the burn's block as finalized. The RPC endpoint in `evm_rpc_url` must support the `finalized` block tag, and it should point at one node rather than a load-balanced pool, as the [relayer reference](/bridge/reference/relayer#configuration) explains.
+The burn direction publishes a burn's root once the EVM node marks the burn's block as finalized. The RPC endpoint in `evm_rpc_url` must support the `finalized` block tag, which the public endpoints in `bridge.env` do. A public endpoint is fine for a test. For a relayer that keeps running, use an endpoint that answers from one node, as the [relayer reference](/bridge/reference/relayer#configuration) explains.
 
 ## 3. Start the relayer
 
@@ -114,17 +114,17 @@ curl -s http://127.0.0.1:8080/relay-status
 
 `submitted_height` is the last macro block header the EVM oracle holds, `nimiq_macro_height` is the node's newest macro block, and `backlog` is the number of headers still to submit. Right after startup the relayer catches up from the anchor. Once `backlog` stays at 0, the relay is current.
 
-The other fields describe the burn direction. `evm_scanned_block` is the last Polygon block the relayer has read for burns, and it follows `evm_final_block`, the newest block the Polygon node marks as finalized. If `evm_finality_stalled` is `true`, the Polygon network has stopped finalizing blocks, and burns wait until it starts again. `deep_reorg_alarms` must stay empty. An entry means a finalized Polygon block was replaced after the relayer had read it.
+The other fields describe the burn direction. `evm_scanned_block` is the last EVM block the relayer has read for burns, and it follows `evm_final_block`, the newest block the EVM node marks as finalized. `evm_finality_lag` is how far that trails the newest block: a few blocks on Amoy, and usually 64 to 96 on Sepolia, because Ethereum finalizes blocks in groups of 32. If `evm_finality_stalled` is `true`, the EVM network has stopped finalizing blocks, and burns wait until it starts again. `deep_reorg_alarms` must stay empty. An entry means a finalized EVM block was replaced after the relayer had read it.
 
 ## 5. Send a test transfer
 
-The test transfer crosses both ways. It locks 1 NIM on Nimiq and mints it as wNIM on Polygon, then burns 0.5 wNIM and releases 0.5 NIM on Nimiq. The burn takes back only half to show that any amount can cross back, so 0.5 NIM stay on Polygon at the end. No fee is taken along the way, because `nimiq-rpc` sends every transaction with a fee of 0 unless `--fee` is set.
+The test transfer crosses both ways. It locks 1 NIM on Nimiq and mints it as wNIM on your EVM network, then burns 0.5 wNIM and releases 0.5 NIM on Nimiq. The burn takes back only half to show that any amount can cross back, so 0.5 NIM stay on the EVM network at the end. No fee is taken along the way, because `nimiq-rpc` sends every transaction with a fee of 0 unless `--fee` is set.
 
-It uses the operator key on Nimiq, which already holds NIM, and a new EVM key on Polygon. All its commands run in the commands terminal, in `~/nimiq-bridge/core-rs-albatross`.
+It uses the operator key on Nimiq, which already holds NIM, and a new EVM key on your EVM network. All its commands run in the commands terminal, in `~/nimiq-bridge/core-rs-albatross`.
 
 ### Create the destination key
 
-The EVM key receives the minted wNIM and calls `mint` and `burn` itself, so it needs POL for gas:
+The EVM key receives the minted wNIM and calls `mint` and `burn` itself, so it needs gas:
 
 ```bash
 cast wallet new
@@ -145,7 +145,7 @@ export EVM_DESTINATION=0xef6ccc224892eb444164811d29965d4861bacfcf
 export EVM_DESTINATION_KEY=0x9c11d896ebf1270366e0a6528c3ada29d74b0d06b4f12f0b6f603fd9310c1201
 ```
 
-Request POL for the address as in the deployment. 0.1 POL is more than enough for the test's mint and burn.
+Request test gas for the address from your network's faucet, as in the deployment: about 1 POL on Amoy, or about 0.01 ETH on Sepolia. That is more than enough for the test's mint and burn.
 
 ### Lock
 
@@ -155,7 +155,7 @@ A lock names its destination, a nonce, the EVM chain and `EvmBridge` in 56 bytes
 cd ~/nimiq-bridge/core-rs-albatross
 source ~/nimiq-bridge/bridge.env
 LOCK_NONCE=$(( $(cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "mintNonces(address)(uint64)" "$EVM_DESTINATION") + 1 ))
-LOCK_DATA=$(printf '%016x' "$LOCK_NONCE")$(echo "${EVM_DESTINATION#0x}" | tr 'A-F' 'a-f')$(printf '%016x' 80002)$(echo "${EVM_BRIDGE#0x}" | tr 'A-F' 'a-f')
+LOCK_DATA=$(printf '%016x' "$LOCK_NONCE")$(echo "${EVM_DESTINATION#0x}" | tr 'A-F' 'a-f')$(printf '%016x' "$EVM_CHAIN_ID")$(echo "${EVM_BRIDGE#0x}" | tr 'A-F' 'a-f')
 echo "${#LOCK_DATA}"
 ```
 
@@ -223,7 +223,7 @@ echo "$ORACLE_INDEX"
 
 The last argument of `mint` is a [ring segment](/bridge/reference/evm/oracle-contract#rebuilding-a-ring-segment), the path from the header's hash to the value its oracle slot holds now. The oracle has 1,024 slots and reuses them in order. While it has stored fewer than 1,024 headers, no slot has been written twice, and the ring segment is a single zero hash. On testnet that lasts about 17 hours after the oracle's deployment. After that, the ring segment has to be built from the oracle's `Submitted` events, as the linked section describes.
 
-The mint is sent by the destination key, so its address needs POL at this point. Check how many headers the oracle has stored, then mint:
+The mint is sent by the destination key, so its address needs gas at this point. Check how many headers the oracle has stored, then mint:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
@@ -257,11 +257,19 @@ Releases to one address go in nonce order, so a burn with a later nonce waits un
 
 ### Release
 
-The relayer waits until the Polygon node marks the burn's block as finalized, then writes a root covering it to the Nimiq oracle. Wait until it serves a proof for the burn. The following command prints nothing, saves the proof in a file, and returns to the prompt once the proof exists:
+The relayer waits until the EVM node marks the burn's block as finalized, then writes a root covering it to the Nimiq oracle. Wait until it serves a proof for the burn. The following command prints nothing, saves the proof in a file, and returns to the prompt once the proof exists. That takes about half a minute on Amoy, and about 15 to 20 minutes on Sepolia:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
 until curl -sf "http://127.0.0.1:8080/proof/$BURN_TX" > ~/nimiq-bridge/burn-proof.json; do sleep 10; done
+```
+
+On Sepolia it can take longer, when the network pauses finalizing blocks for a while. Nothing is wrong then, and the proof follows once finalizing resumes. To see how far it has come, compare the burn's block with `evm_final_block` in `/relay-status`, in another terminal:
+
+```bash
+source ~/nimiq-bridge/bridge.env
+cast receipt --rpc-url "$EVM_RPC_URL" "$BURN_TX" blockNumber
+curl -s http://127.0.0.1:8080/relay-status | jq .evm_final_block
 ```
 
 Wait for the prompt to come back before you continue. Then check the proof file. This must print a number, the Nimiq oracle index the release is proven against. If it prints `null` or an error, the proof is not there yet:
@@ -307,11 +315,11 @@ Each item lists the command that checks it. A few seconds after the release, run
 | Check | Command | Expected |
 | --- | --- | --- |
 | The relayer is running and current | `curl -s http://127.0.0.1:8080/relay-status` | `backlog` is 0 and `submitted_height` keeps rising |
-| The bridge contract holds what is still on Polygon | `./target/release/nimiq-rpc get "$NIMIQ_BRIDGE"` | `balance` is the creation deposit plus 50,000 luna: 1 NIM locked, 0.5 NIM released |
-| 0.5 wNIM remain on Polygon | `cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "balanceOf(address)(uint256)" "$EVM_DESTINATION"` | `50000`, which is 0.5 wNIM at 5 decimals |
+| The bridge contract holds what is still on the EVM network | `./target/release/nimiq-rpc get "$NIMIQ_BRIDGE"` | `balance` is the creation deposit plus 50,000 luna: 1 NIM locked, 0.5 NIM released |
+| 0.5 wNIM remain on the EVM network | `cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "balanceOf(address)(uint256)" "$EVM_DESTINATION"` | `50000`, which is 0.5 wNIM at 5 decimals |
 | The mint nonce moved on | `cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "mintNonces(address)(uint64)" "$EVM_DESTINATION"` | `1` |
 | The release nonce moved on | `rpc getBridgeNonce "[\"$NIMIQ_BRIDGE\", \"$NIMIQ_OPERATOR\"]"` | `data` is `1` |
-| The operator received the release | `./target/release/nimiq-rpc get "$NIMIQ_OPERATOR"` | `balance` is 1,051,000 luna lower than when you imported the operator key in the deployment: the oracle deposit (1,000), the bridge deposit (1,000,000) and the lock (100,000) went out, and the release (50,000) came back |
+| The operator received the release | `./target/release/nimiq-rpc get "$NIMIQ_OPERATOR"` | `balance` is 1,001,050,000 luna lower than when you imported the operator key in the deployment: the oracle deposit (1,000,000,000), the bridge deposit (1,000,000) and the lock (100,000) went out, and the release (50,000) came back |
 
 ## Restarts
 

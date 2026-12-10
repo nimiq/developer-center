@@ -20,7 +20,7 @@ Each one uses an owner key, and [security and trust](/bridge/security-and-trust#
 
 ## Before you start
 
-This guide starts from a bridge on the Nimiq testnet and Polygon Amoy, deployed with [deploy a bridge](/bridge/operating/deploy-a-bridge) and running as in [run a relayer](/bridge/operating/run-a-relayer). It uses the same terminals and the same values. Make sure:
+This guide starts from a bridge on the Nimiq testnet and Polygon Amoy or Ethereum Sepolia, deployed with [deploy a bridge](/bridge/operating/deploy-a-bridge) and running as in [run a relayer](/bridge/operating/run-a-relayer). It uses the same terminals and the same values. Make sure:
 
 - **The bridge is deployed and the relayer runs.** `~/nimiq-bridge/bridge.env` holds the values of the deployment.
 - **The node is running** in the node terminal, with the operator key unlocked. After a node restart, unlock it again with `./target/release/nimiq-rpc unlock "$NIMIQ_OPERATOR"`.
@@ -139,7 +139,7 @@ While the relayer is stopped, nothing is lost, but nothing moves. Locks wait for
 
 The node keeps the macro blocks between election blocks for `max_epochs_stored` epochs, set in `~/.nimiq/client.toml`. An epoch is about 12 hours. To ride out a longer outage, raise `max_epochs_stored` before it happens, to cover the longest stop you want to survive. Running the relayer under a supervisor that restarts it, and that reports when it stops, keeps any outage well within that window, so the recovery below is a last resort.
 
-Keep POL on the EVM relayer key. It pays for a header submission at every macro block. Once it runs out, the relayer keeps running but submits no header, and logs `Failed to submit Nimiq macro headers to the EVM oracle` at every attempt. After the key is topped up, it continues where it stopped.
+Keep gas on the EVM relayer key, POL on Amoy or ETH on Sepolia. It pays for a header submission at every macro block. Once it runs out, the relayer keeps running but submits no header, and logs `Failed to submit Nimiq macro headers to the EVM oracle` at every attempt. After the key is topped up, it continues where it stopped.
 
 If the relayer was stopped for longer, it exits with an error that names a block the node no longer has:
 
