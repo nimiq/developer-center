@@ -48,14 +48,16 @@ Honest validators vote for one proposal per round; therefore, receiving more tha
 ```rust
 pub struct DoubleProposalProof {
     validator_address: Address,
-    header1: MacroHeader,
-    header2: MacroHeader,
+    proposal1: TendermintProposal<MacroHeader>,
+    proposal2: TendermintProposal<MacroHeader>,
     justification1: SchnorrSignature,
     justification2: SchnorrSignature,
 }
 ```
 
-The offending validator address, two macro headers from the same round and the respective signatures are enough to prove the malicious behavior.
+`TendermintProposal<T>` has the fields `proposal: T`, `round: u32` and `valid_round: Option<u32>`.
+
+The offending validator address, two proposals (each a macro header with its round and valid round) from the same block height and round, and the respective signatures are enough to prove the malicious behavior.
 
 ### Double Vote Proofs
 

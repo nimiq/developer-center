@@ -27,17 +27,17 @@ An HTLC is a conditional payment implemented by a script in the blockchain. It i
 | `balance`        | The amount of NIM at any given time. It can differ from the `total_amount` since it's possible to withdraw partial amounts at a time                                                           |
 | `sender`         | The sender's address                                                                                                                                                                           |
 | `recipient`      | The recipient's address                                                                                                                                                                        |
-| `hash_root`      | The hash of the `pre_image` - secret key                                                                                                                                                       |
+| `hash_root`      | The `pre_image` hashed `hash_count` times with Blake2b, SHA-256 or SHA-512. The `pre_image` is a secret of 32 or 64 bytes                                                                      |
 | `hash_count`     | The number of times the `pre_image` is hashed so the recipient can withdraw the funds entirely. If the `hash_count` is 2, the recipient can withdraw the funds in 2 portions                   |
 | `timeout`        | The time, in Unix time with millisecond precision, when the contract elapses. The `timeout` is determined once the contract is created. If the time elapses, the sender can withdraw the funds |
 | `total_amount`   | The initial amount decided in the contract creation                                                                                                                                            |
 
-Anyone can create an HTLC whose structural values are static (determined by the contract owner) except for the balance, which changes every time NIM is withdrawn. Also, once the HTLC is created, no NIM can be added to the contract.
+Anyone can create an HTLC whose structural values are static (set in the creation transaction) except for the balance, which changes every time NIM is withdrawn. Also, once the HTLC is created, no NIM can be added to the contract.
 
 There are three different transactions to unlock the funds, and each one results in a new balance on the HTLC:
 
 1. **Timeout resolve**: After the timeout elapses, the sender can redeem the funds.
-2. **Regular transfer**: The recipient can withdraw the funds entirely or partially before the `timeout` elapses. If the `hash_count` is three, the contract owner can present a hash that was rehashed two times resulting in the `hash_root` and then withdraw two-thirds of the funds. The owner can also present the `pre_image` and withdraw the `total_amount` immediately.
+2. **Regular transfer**: The recipient can withdraw the funds entirely or partially before the `timeout` elapses. If the `hash_count` is three, the recipient can present a hash that was rehashed two times resulting in the `hash_root` and then withdraw two-thirds of the funds. The recipient can also present the `pre_image` and withdraw the `total_amount` immediately.
 3. **Early resolve**: When both sender and recipient sign the transaction, the funds can be withdrawn at any time.
 
 ## Vesting Contract

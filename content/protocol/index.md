@@ -1,4 +1,6 @@
 ---
+title: Nimiq Proof-of-Stake
+description: How Albatross, Nimiq's Proof-of-Stake consensus protocol, produces and finalizes blocks
 icon: i-tabler:home
 navigation:
   title: Home
@@ -7,7 +9,7 @@ navigation:
 
 # Nimiq Proof-of-Stake
 
-Welcome to the Nimiq Proof-of-Stake documentation! This section introduces our consensus protocol, Albatross, and provides a comprehensive overview of our protocol's unique features.
+Nimiq's Proof-of-Stake blockchain reaches agreement through Albatross, its consensus protocol. Start with its main parts:
 
 :::u-page-grid
   ::::u-page-card
@@ -87,7 +89,7 @@ Albatross is Nimiq's Proof-of-Stake consensus algorithm. It combines single-prod
   ::::u-page-card
   ---
   title: Secure
-  description: Robust Byzantine fault tolerance with proven 3f+1 assumption for maximum security
+  description: Byzantine fault tolerance under the 3f+1 assumption
   icon: i-nimiq:verified
   variant: outline
   ---
@@ -105,11 +107,11 @@ Albatross is Nimiq's Proof-of-Stake consensus algorithm. It combines single-prod
 
 ## Validators and Stakers
 
-[Validators](/protocol/validators/validators) play a crucial role in the Proof-of-Stake consensus mechanism as block producers. In our algorithm, we assume that out of 3*f*+1 validators, at most *f* are malicious. This assumption ensures valid and accurate performance of the blockchain, even if up to *f* validators fail to respond or act maliciously. Validators signal their participation by allocating stake, which increases their chances of being elected. The stake amount influences the number of slots assigned to a validator. [Slots](/protocol/validators/slots) determine block producers, with random selection ensuring fairness.
+[Validators](/protocol/validators/validators) produce the blocks in the Proof-of-Stake consensus mechanism. Albatross assumes that out of 3*f*+1 validators, at most *f* are malicious. This assumption ensures valid and accurate performance of the blockchain, even if up to *f* validators fail to respond or act maliciously. Validators signal their participation by allocating stake, which increases their chances of being elected. The stake amount influences the number of slots assigned to a validator. [Slots](/protocol/validators/slots) determine block producers, with random selection ensuring fairness.
 
-Any node in Nimiq's network can propose to become a validator by staking coins as a deposit. The higher the stake a node has, the higher the chances of being selected to produce blocks and joining the validator list. Validators are selected according to the validator selection rules. We have 512 slots per batch ready to produce blocks.
+Any node in Nimiq's network can propose to become a validator by staking coins as a deposit. The higher the stake a node has, the higher the chances of being selected to produce blocks and joining the validator list. Validators are selected according to the validator selection rules. Each epoch has 512 slots to produce blocks.
 
-Participants lacking the resources or expertise to become validators can delegate funds as [stakers](/protocol/validators/stakers). Validators produce and validate blocks on behalf of stakers, who receive rewards even when offline. Validator rewards for stakers are processed off-chain. Stakers face the same punishment as their validator in case of misbehavior.
+Participants lacking the resources or expertise to become validators can delegate funds as [stakers](/protocol/validators/stakers). Validators produce and validate blocks on behalf of stakers. Validator rewards for stakers are processed off-chain. Stakers do not lose stake when their validator misbehaves. While the validator is deactivated, the delegated stake wins no slots, and while it is jailed, inactive stake cannot be released.
 
 ## Blockchain Structure
 
@@ -144,7 +146,7 @@ When a validator fails to produce a micro block on time, any validator can produ
 
 ## Dealing with Malicious Behavior
 
-Validators earn rewards for contributions and face [punishments](/protocol/consensus/punishments) for consensus violations, with severity varying by offense type. Minor offenses lead to burned rewards for the late slot and deactivation of the validator. Severe offenses result in a [jail](/protocol/consensus/punishments#jail) state, where the validator, including all slots, is locked for an extended period, with burned rewards and an inability to be re-elected. The jailing period also affects stakers, as their stake is locked for the duration of the jailing period.
+Validators earn rewards for contributions and face [punishments](/protocol/consensus/punishments) for consensus violations, with severity varying by offense type. Minor offenses lead to burned rewards for the late slot and deactivation of the validator. Severe offenses result in a [jail](/protocol/consensus/punishments#jail) state, where the validator, including all slots, is locked for an extended period, with burned rewards and an inability to be re-elected. The jailing period also affects stakers, as they cannot release their inactive stake for the duration of the jailing period.
 
 ### Punishment Types
 
@@ -186,7 +188,7 @@ Validators earn rewards for contributions and face [punishments](/protocol/conse
 
 ## Getting Started
 
-Ready to dive deeper into the Nimiq protocol? Explore these key areas:
+Read more about these parts of the protocol:
 
 - **[Block Format](/protocol/consensus/block-format)**: Understand how blocks are structured
 - **[Validators](/protocol/validators/validators)**: Learn about becoming a validator

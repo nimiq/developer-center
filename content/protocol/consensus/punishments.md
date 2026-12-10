@@ -22,9 +22,11 @@ Burned rewards are sent to the burned address: `NQ07 0000 0000 0000 0000 0000 00
 
 A delay in block production is categorized as a minor offense. Such delays can occur due to intentional or unintentional circumstances, such as unexpected internet connectivity issues. Determining the intent behind the delay can be challenging.
 
-Validators hold multiple slots and produce micro blocks with one slot at a time. As a consequence of delaying the block production, rewards for the corresponding slot are burned for the batch. The slot is added to the `punished_slots` set, which remains for the current batch and the next one, to account for reward distribution at the next batch. A punished slot cannot produce blocks in the next batch.
+Validators hold multiple slots and produce micro blocks with one slot at a time. As a consequence of delaying the block production, rewards for the corresponding slot are burned for the batch. The slot is added to the `punished_slots` set. At the end of each batch, the set is also stored as the previous batch's set, which decides the reward distribution. The slot stays punished, and cannot produce blocks, until its validator is active again at a macro block or the epoch ends.
 
 The penalty also deactivates the validator, starting at the next election block. To keep participating, the validator must send a [reactivate](/protocol/validators/validators#reactivate) transaction, or have `automatic_reactivate` enabled. While delaying block production is not considered a severe misbehavior due to replacing the missing block with a skip block, the rewards for the late slot are burned regardless as a penalty.
+
+A validator is also deactivated, without any offense, when an election block raises the protocol version and the validator did not signal support for the new version. To keep participating, it must send a [reactivate](/protocol/validators/validators#reactivate) transaction.
 
 ## Jail
 
@@ -42,13 +44,13 @@ As these are more severe offenses that interfere with the blockchain, the conseq
 - It gets locked for 8 epochs. However, it is required to continue block production until the end of the current batch and vote for Tendermint blocks until the end of the epoch; from thereafter, it is not considered for block production until the locking period ends. The withdrawal lock takes effect immediately upon getting jailed.
 - It loses its rewards for the jail period.
 
-The `active_validators` and `punished_slots` sets are updated at every block in the [staking contract](/protocol/validators/staking-contract). However, if a validator shifts from active to inactive or jailed, it is required to produce blocks until the current batch concludes, as it remains included in the validator slot list for that batch. However, it is no longer considered to produce blocks for further batches starting at the next checkpoint block.
+The `active_validators` and `punished_slots` sets are updated at every block in the [staking contract](/protocol/validators/staking-contract). However, if a validator is jailed, it is required to produce blocks until the current batch concludes, as it remains included in the validator slot list for that batch. Its slots are no longer considered to produce blocks starting at the next macro block. A validator that deactivates itself with a transaction keeps its slots until the epoch ends, and a validator deactivated by a skip block loses only the penalized slot.
 
 In the context of Tendermint votes, a validator that shifts to inactive or jailed mid-epoch must vote until the end of the epoch. This is because there are no mid-epoch elections to replace the slots of the inactive or jailed validator. Thus, it must participate in the entire epoch's voting process to maintain the necessary validator count for consensus.
 
 Once the validator is out of jail, it moves to the inactive state. Validators with the `automatic_reactivate` feature set to `true` within their configuration will reactivate upon release. Furthermore, even if the validator activates itself right after being released, it will only be considered again to participate in the consensus at the next epoch upon election.
 
-If a validator wants to withdraw its deposit after being released, it can do so immediately if it does not reactivate. If the validator becomes active again, it must be inactive for a predetermined time to account for possible new misbehaviors.
+If a validator wants to withdraw its deposit after being released, it must first retire (a separate transaction that cannot be undone) and then delete the validator. The delete is accepted once the validator is not jailed and one epoch has passed since it became inactive. If the validator becomes active again, it must be inactive for a predetermined time to account for possible new misbehaviors.
 
 ### Reporting window
 
