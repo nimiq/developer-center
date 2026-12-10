@@ -87,7 +87,6 @@ const bridgeNavigationOrder = [
   '',
   'how-it-works',
   'security-and-trust',
-  'integration',
   'reference',
   'operating',
 ] as const
@@ -100,7 +99,6 @@ const bridgeNavigationRank = new Map<string, number>(
 // Nested folders are keyed by their path below /bridge, e.g. 'reference/nimiq'.
 const bridgeChildOrder: Record<string, readonly string[]> = {
   'how-it-works': ['the-round-trip', 'oracles', 'lock-and-mint', 'burn-and-release'],
-  'integration': ['before-you-start', 'lock-and-mint', 'burn-and-release', 'errors-and-recovery'],
   'reference': ['nimiq', 'evm', 'relayer', 'rpc'],
   'reference/nimiq': ['bridge-contract', 'oracle-contract', 'chain-config'],
   'reference/evm': ['bridge-contract', 'oracle-contract'],

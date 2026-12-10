@@ -63,7 +63,7 @@ Two consequences follow.
 
 The forwarder is permissionless. Any contract can call `forward`, and the relayer commits every record it emits without inspecting it. What keeps an unrelated record from being released as a burn is the bridge contract on Nimiq, which accepts a record only if the source address in it is the one contract that bridge was configured to accept. The source is part of the record, so it is part of what the proof commits to.
 
-And because the committed root is constructed rather than published, the proof needed to spend it is not something a Nimiq node can produce. It comes either from the relayer, which exposes the proofs it builds, or from reconstructing the same tree independently by observing the `DataForwarded` events. The [integration guide](/bridge/integration/burn-and-release) covers both.
+And because the committed root is constructed rather than published, the proof needed to spend it is not something a Nimiq node can produce. It comes either from the relayer, which [exposes the proofs it builds](/bridge/reference/relayer#api), or from reconstructing the same tree independently by observing the `DataForwarded` events.
 
 Writing to the oracle is restricted to its owner, exactly as in the other direction. This is the point of trust in this direction. The oracle cannot check that a root reflects real burns, so the bridge relies on the owner to commit honest ones. Everything after that is enforced by consensus rules, and anyone can rebuild the tree from the `DataForwarded` events and compare its root with the one committed. See [security and trust model](/bridge/security-and-trust).
 
