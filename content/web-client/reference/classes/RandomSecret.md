@@ -2,7 +2,7 @@
 
 # Class: RandomSecret
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2022
+Defined in: @nimiq/core/types/wasm/web.d.ts:2029
 
 A random secret that proves a [Commitment](Commitment.md) for signing multisignature transactions.
 It is supposed to be kept secret (similar to a private key).
@@ -13,7 +13,7 @@ It is supposed to be kept secret (similar to a private key).
 
 > **new RandomSecret**(`bytes`): `RandomSecret`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2053
+Defined in: @nimiq/core/types/wasm/web.d.ts:2060
 
 Creates a new random secret from a byte array.
 
@@ -35,7 +35,7 @@ Throws when the byte array is not exactly 32 bytes long.
 
 > `readonly` **serializedSize**: `number`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2062
+Defined in: @nimiq/core/types/wasm/web.d.ts:2069
 
 ***
 
@@ -43,7 +43,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2062
 
 > `readonly` `static` **SIZE**: `number`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2063
+Defined in: @nimiq/core/types/wasm/web.d.ts:2070
 
 ## Methods
 
@@ -51,7 +51,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2063
 
 > **\_\_getClassname**(): `string`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2025
+Defined in: @nimiq/core/types/wasm/web.d.ts:2032
 
 #### Returns
 
@@ -63,7 +63,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2025
 
 > **\[dispose\]**(): `void`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2024
+Defined in: @nimiq/core/types/wasm/web.d.ts:2031
 
 #### Returns
 
@@ -75,7 +75,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2024
 
 > **equals**(`other`): `boolean`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2035
+Defined in: @nimiq/core/types/wasm/web.d.ts:2042
 
 Returns if this random secret is equal to the other random secret.
 
@@ -95,7 +95,7 @@ Returns if this random secret is equal to the other random secret.
 
 > **free**(): `void`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2023
+Defined in: @nimiq/core/types/wasm/web.d.ts:2030
 
 #### Returns
 
@@ -105,15 +105,15 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2023
 
 ### serialize()
 
-> **serialize**(): `Uint8Array`
+> **serialize**(): `Uint8Array`\<`ArrayBuffer`\>
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2057
+Defined in: @nimiq/core/types/wasm/web.d.ts:2064
 
 Serializes the random secret to a byte array.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 
@@ -121,7 +121,7 @@ Serializes the random secret to a byte array.
 
 > **toHex**(): `string`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2061
+Defined in: @nimiq/core/types/wasm/web.d.ts:2068
 
 Formats the random secret into a hex string.
 
@@ -135,7 +135,7 @@ Formats the random secret into a hex string.
 
 > `static` **deserialize**(`bytes`): `RandomSecret`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2031
+Defined in: @nimiq/core/types/wasm/web.d.ts:2038
 
 Deserializes a random secret from a byte array.
 
@@ -157,7 +157,7 @@ Throws when the byte array contains less than 32 bytes.
 
 > `static` **fromAny**(`secret`): `RandomSecret`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2041
+Defined in: @nimiq/core/types/wasm/web.d.ts:2048
 
 Parses a random secret from a RandomSecret instance, a hex string representation, or a byte array.
 
@@ -179,7 +179,7 @@ Throws when a RandomSecret cannot be parsed from the argument.
 
 > `static` **fromHex**(`hex`): `RandomSecret`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2047
+Defined in: @nimiq/core/types/wasm/web.d.ts:2054
 
 Parses a random secret from its hex representation.
 

@@ -2,7 +2,7 @@
 
 # Class: Entropy
 
-Defined in: @nimiq/core/lib/index.d.ts:206
+Defined in: @nimiq/core/lib/index.d.ts:229
 
 ## Extends
 
@@ -14,7 +14,7 @@ Defined in: @nimiq/core/lib/index.d.ts:206
 
 > **new Entropy**(`arg`): `Entropy`
 
-Defined in: @nimiq/core/lib/index.d.ts:213
+Defined in: @nimiq/core/lib/index.d.ts:236
 
 Creates a new Entropy from a byte array.
 
@@ -38,7 +38,7 @@ Creates a new Entropy from a byte array.
 
 > `static` **ENCRYPTION\_CHECKSUM\_SIZE**: `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:181
+Defined in: @nimiq/core/lib/index.d.ts:204
 
 #### Inherited from
 
@@ -50,7 +50,7 @@ Defined in: @nimiq/core/lib/index.d.ts:181
 
 > `static` **ENCRYPTION\_CHECKSUM\_SIZE\_V3**: `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:182
+Defined in: @nimiq/core/lib/index.d.ts:205
 
 #### Inherited from
 
@@ -62,7 +62,7 @@ Defined in: @nimiq/core/lib/index.d.ts:182
 
 > `static` **ENCRYPTION\_KDF\_ROUNDS**: `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:180
+Defined in: @nimiq/core/lib/index.d.ts:203
 
 #### Inherited from
 
@@ -74,7 +74,7 @@ Defined in: @nimiq/core/lib/index.d.ts:180
 
 > `static` **ENCRYPTION\_SALT\_SIZE**: `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:179
+Defined in: @nimiq/core/lib/index.d.ts:202
 
 #### Inherited from
 
@@ -86,7 +86,7 @@ Defined in: @nimiq/core/lib/index.d.ts:179
 
 > `static` **PURPOSE\_ID**: `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:208
+Defined in: @nimiq/core/lib/index.d.ts:231
 
 ***
 
@@ -94,7 +94,7 @@ Defined in: @nimiq/core/lib/index.d.ts:208
 
 > `static` **SIZE**: `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:207
+Defined in: @nimiq/core/lib/index.d.ts:230
 
 #### Overrides
 
@@ -108,7 +108,7 @@ Defined in: @nimiq/core/lib/index.d.ts:207
 
 > **get** **encryptedSize**(): `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:196
+Defined in: @nimiq/core/lib/index.d.ts:219
 
 Returns the serialized size of this object when encrypted.
 
@@ -128,7 +128,7 @@ Returns the serialized size of this object when encrypted.
 
 > **get** **serializedSize**(): `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:241
+Defined in: @nimiq/core/lib/index.d.ts:264
 
 Returns the serialized size of this Entropy.
 
@@ -142,7 +142,7 @@ Returns the serialized size of this Entropy.
 
 > **compare**(`o`): `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:97
+Defined in: @nimiq/core/lib/index.d.ts:120
 
 Compares this object to another object.
 
@@ -168,7 +168,7 @@ Returns a negative number if `this` is smaller than o, a positive number if `thi
 
 > **equals**(`o`): `boolean`
 
-Defined in: @nimiq/core/lib/index.d.ts:249
+Defined in: @nimiq/core/lib/index.d.ts:272
 
 Checks for equality with another Entropy.
 
@@ -192,7 +192,7 @@ Checks for equality with another Entropy.
 
 > **exportEncrypted**(`key`): `Promise`\<[`SerialBuffer`](SerialBuffer.md)\>
 
-Defined in: @nimiq/core/lib/index.d.ts:192
+Defined in: @nimiq/core/lib/index.d.ts:215
 
 Encrypts the Secret with a password.
 
@@ -216,7 +216,7 @@ Encrypts the Secret with a password.
 
 > **overwrite**(`entropy`): `void`
 
-Defined in: @nimiq/core/lib/index.d.ts:245
+Defined in: @nimiq/core/lib/index.d.ts:268
 
 Overwrites this Entropy's bytes with a replacement in-memory
 
@@ -236,7 +236,7 @@ Overwrites this Entropy's bytes with a replacement in-memory
 
 > **serialize**(`buf?`): [`SerialBuffer`](SerialBuffer.md)
 
-Defined in: @nimiq/core/lib/index.d.ts:237
+Defined in: @nimiq/core/lib/index.d.ts:260
 
 Serializes the Entropy to a byte array.
 
@@ -260,7 +260,7 @@ Serializes the Entropy to a byte array.
 
 > **toBase64**(): `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:106
+Defined in: @nimiq/core/lib/index.d.ts:129
 
 Formats the object into a base64 string.
 
@@ -278,7 +278,7 @@ Formats the object into a base64 string.
 
 > **toExtendedPrivateKey**(`password?`, `wordlist?`): [`ExtendedPrivateKey`](ExtendedPrivateKey.md)
 
-Defined in: @nimiq/core/lib/index.d.ts:221
+Defined in: @nimiq/core/lib/index.d.ts:244
 
 Derives an ExtendedPrivateKey from the Entropy.
 
@@ -302,7 +302,7 @@ Derives an ExtendedPrivateKey from the Entropy.
 
 > **toHex**(): `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:110
+Defined in: @nimiq/core/lib/index.d.ts:133
 
 Formats the object into a hex string.
 
@@ -320,7 +320,7 @@ Formats the object into a hex string.
 
 > **toMnemonic**(`wordlist?`): `string`[]
 
-Defined in: @nimiq/core/lib/index.d.ts:225
+Defined in: @nimiq/core/lib/index.d.ts:248
 
 Converts the Entropy into a mnemonic.
 
@@ -340,7 +340,7 @@ Converts the Entropy into a mnemonic.
 
 > **toString**(): `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:102
+Defined in: @nimiq/core/lib/index.d.ts:125
 
 Formats the object into a hex string.
 
@@ -358,7 +358,7 @@ Formats the object into a hex string.
 
 > `static` **deserialize**(`buf`): `Entropy`
 
-Defined in: @nimiq/core/lib/index.d.ts:229
+Defined in: @nimiq/core/lib/index.d.ts:252
 
 Deserializes an Entropy object from a byte array.
 
@@ -378,7 +378,7 @@ Deserializes an Entropy object from a byte array.
 
 > `static` **exportEncrypted**(`secret`, `key`): `Promise`\<[`SerialBuffer`](SerialBuffer.md)\>
 
-Defined in: @nimiq/core/lib/index.d.ts:188
+Defined in: @nimiq/core/lib/index.d.ts:211
 
 #### Parameters
 
@@ -404,7 +404,7 @@ Defined in: @nimiq/core/lib/index.d.ts:188
 
 > `static` **fromEncrypted**(`buf`, `key`): `Promise`\<`Entropy` \| `PrivateKey`\>
 
-Defined in: @nimiq/core/lib/index.d.ts:187
+Defined in: @nimiq/core/lib/index.d.ts:210
 
 Decrypts a Secret from an encrypted byte array and its password.
 
@@ -432,7 +432,7 @@ Decrypts a Secret from an encrypted byte array and its password.
 
 > `static` **fromHex**(`hex`): `Entropy`
 
-Defined in: @nimiq/core/lib/index.d.ts:233
+Defined in: @nimiq/core/lib/index.d.ts:256
 
 Deserializes an Entropy object from a hex string.
 
@@ -452,7 +452,7 @@ Deserializes an Entropy object from a hex string.
 
 > `static` **generate**(): `Entropy`
 
-Defined in: @nimiq/core/lib/index.d.ts:217
+Defined in: @nimiq/core/lib/index.d.ts:240
 
 Generates a new Entropy object from secure randomness.
 

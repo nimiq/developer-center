@@ -14,7 +14,7 @@ The slot/producer info for a micro block.
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:575
 
-The validator\'s BLS public key, in HEX format.
+The validator's BLS public key, in HEX format.
 
 ***
 

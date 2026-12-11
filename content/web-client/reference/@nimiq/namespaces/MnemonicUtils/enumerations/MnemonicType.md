@@ -2,7 +2,7 @@
 
 # Enumeration: MnemonicType
 
-Defined in: @nimiq/core/lib/index.d.ts:308
+Defined in: @nimiq/core/lib/index.d.ts:331
 
 ## Enumeration Members
 
@@ -10,7 +10,7 @@ Defined in: @nimiq/core/lib/index.d.ts:308
 
 > **BIP39**: `1`
 
-Defined in: @nimiq/core/lib/index.d.ts:311
+Defined in: @nimiq/core/lib/index.d.ts:334
 
 ***
 
@@ -18,7 +18,7 @@ Defined in: @nimiq/core/lib/index.d.ts:311
 
 > **LEGACY**: `0`
 
-Defined in: @nimiq/core/lib/index.d.ts:310
+Defined in: @nimiq/core/lib/index.d.ts:333
 
 ***
 
@@ -26,4 +26,4 @@ Defined in: @nimiq/core/lib/index.d.ts:310
 
 > **UNKNOWN**: `-1`
 
-Defined in: @nimiq/core/lib/index.d.ts:309
+Defined in: @nimiq/core/lib/index.d.ts:332

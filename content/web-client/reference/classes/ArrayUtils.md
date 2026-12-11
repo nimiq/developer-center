@@ -2,7 +2,7 @@
 
 # Class: ArrayUtils
 
-Defined in: @nimiq/core/lib/index.d.ts:3
+Defined in: @nimiq/core/lib/index.d.ts:16
 
 ## Constructors
 
@@ -18,24 +18,58 @@ Defined in: @nimiq/core/lib/index.d.ts:3
 
 ### subarray()
 
+#### Call Signature
+
 > `static` **subarray**(`uintarr`, `begin?`, `end?`): `Uint8Array`
 
-Defined in: @nimiq/core/lib/index.d.ts:4
+Defined in: @nimiq/core/lib/index.d.ts:22
 
-#### Parameters
+Returns a view of `uintarr` from `begin` (inclusive) to `end` (exclusive), sharing the same underlying
+buffer. Behaves like `Uint8Array.prototype.subarray` (including negative indices counting from the end),
+except that it always returns a plain `Uint8Array`, also for subclasses of `Uint8Array`.
 
-##### uintarr
+##### Parameters
+
+###### uintarr
 
 `Uint8Array`
 
-##### begin?
+###### begin?
 
 `number`
 
-##### end?
+###### end?
 
 `number`
 
-#### Returns
+##### Returns
+
+`Uint8Array`
+
+#### Call Signature
+
+> `static` **subarray**(`uintarr`, `begin?`, `end?`): `Uint8Array`
+
+Defined in: @nimiq/core/lib/index.d.ts:23
+
+Returns a view of `uintarr` from `begin` (inclusive) to `end` (exclusive), sharing the same underlying
+buffer. Behaves like `Uint8Array.prototype.subarray` (including negative indices counting from the end),
+except that it always returns a plain `Uint8Array`, also for subclasses of `Uint8Array`.
+
+##### Parameters
+
+###### uintarr
+
+`Uint8Array`
+
+###### begin?
+
+`number`
+
+###### end?
+
+`number`
+
+##### Returns
 
 `Uint8Array`

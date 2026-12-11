@@ -2,7 +2,7 @@
 
 # Class: NumberUtils
 
-Defined in: @nimiq/core/lib/index.d.ts:315
+Defined in: @nimiq/core/lib/index.d.ts:338
 
 ## Constructors
 
@@ -20,7 +20,7 @@ Defined in: @nimiq/core/lib/index.d.ts:315
 
 > `static` **UINT16\_MAX**: `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:317
+Defined in: @nimiq/core/lib/index.d.ts:340
 
 ***
 
@@ -28,7 +28,7 @@ Defined in: @nimiq/core/lib/index.d.ts:317
 
 > `static` **UINT32\_MAX**: `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:318
+Defined in: @nimiq/core/lib/index.d.ts:341
 
 ***
 
@@ -36,7 +36,7 @@ Defined in: @nimiq/core/lib/index.d.ts:318
 
 > `static` **UINT64\_MAX**: `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:319
+Defined in: @nimiq/core/lib/index.d.ts:342
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: @nimiq/core/lib/index.d.ts:319
 
 > `static` **UINT8\_MAX**: `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:316
+Defined in: @nimiq/core/lib/index.d.ts:339
 
 ## Methods
 
@@ -52,7 +52,7 @@ Defined in: @nimiq/core/lib/index.d.ts:316
 
 > `static` **isInteger**(`val`): `val is number`
 
-Defined in: @nimiq/core/lib/index.d.ts:320
+Defined in: @nimiq/core/lib/index.d.ts:343
 
 #### Parameters
 
@@ -70,7 +70,7 @@ Defined in: @nimiq/core/lib/index.d.ts:320
 
 > `static` **isUint16**(`val`): `boolean`
 
-Defined in: @nimiq/core/lib/index.d.ts:322
+Defined in: @nimiq/core/lib/index.d.ts:345
 
 #### Parameters
 
@@ -88,7 +88,7 @@ Defined in: @nimiq/core/lib/index.d.ts:322
 
 > `static` **isUint32**(`val`): `boolean`
 
-Defined in: @nimiq/core/lib/index.d.ts:323
+Defined in: @nimiq/core/lib/index.d.ts:346
 
 #### Parameters
 
@@ -106,7 +106,7 @@ Defined in: @nimiq/core/lib/index.d.ts:323
 
 > `static` **isUint64**(`val`): `boolean`
 
-Defined in: @nimiq/core/lib/index.d.ts:324
+Defined in: @nimiq/core/lib/index.d.ts:347
 
 #### Parameters
 
@@ -124,7 +124,7 @@ Defined in: @nimiq/core/lib/index.d.ts:324
 
 > `static` **isUint8**(`val`): `boolean`
 
-Defined in: @nimiq/core/lib/index.d.ts:321
+Defined in: @nimiq/core/lib/index.d.ts:344
 
 #### Parameters
 

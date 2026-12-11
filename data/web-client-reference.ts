@@ -354,6 +354,10 @@ export default {
         icon: 'i-tabler:tags',
         items: [
           {
+            text: 'ArrayBufferUint8Array',
+            link: '/web-client/reference/type-aliases/arraybufferuint8array',
+          },
+          {
             text: 'ConsensusState',
             link: '/web-client/reference/type-aliases/consensusstate',
           },
@@ -753,6 +757,10 @@ export default {
       text: 'Type Aliases',
       icon: 'i-tabler:tags',
       items: [
+        {
+          text: 'ArrayBufferUint8Array',
+          link: '/web-client/reference/type-aliases/arraybufferuint8array',
+        },
         {
           text: 'ConsensusState',
           link: '/web-client/reference/type-aliases/consensusstate',

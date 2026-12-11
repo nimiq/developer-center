@@ -2,7 +2,7 @@
 
 # Abstract Class: Secret
 
-Defined in: @nimiq/core/lib/index.d.ts:175
+Defined in: @nimiq/core/lib/index.d.ts:198
 
 ## Extends
 
@@ -18,7 +18,7 @@ Defined in: @nimiq/core/lib/index.d.ts:175
 
 > **new Secret**(`type`, `purposeId`): `Secret`
 
-Defined in: @nimiq/core/lib/index.d.ts:183
+Defined in: @nimiq/core/lib/index.d.ts:206
 
 #### Parameters
 
@@ -44,7 +44,7 @@ Defined in: @nimiq/core/lib/index.d.ts:183
 
 > `static` **ENCRYPTION\_CHECKSUM\_SIZE**: `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:181
+Defined in: @nimiq/core/lib/index.d.ts:204
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: @nimiq/core/lib/index.d.ts:181
 
 > `static` **ENCRYPTION\_CHECKSUM\_SIZE\_V3**: `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:182
+Defined in: @nimiq/core/lib/index.d.ts:205
 
 ***
 
@@ -60,7 +60,7 @@ Defined in: @nimiq/core/lib/index.d.ts:182
 
 > `static` **ENCRYPTION\_KDF\_ROUNDS**: `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:180
+Defined in: @nimiq/core/lib/index.d.ts:203
 
 ***
 
@@ -68,7 +68,7 @@ Defined in: @nimiq/core/lib/index.d.ts:180
 
 > `static` **ENCRYPTION\_SALT\_SIZE**: `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:179
+Defined in: @nimiq/core/lib/index.d.ts:202
 
 ***
 
@@ -76,7 +76,7 @@ Defined in: @nimiq/core/lib/index.d.ts:179
 
 > `static` **SIZE**: `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:178
+Defined in: @nimiq/core/lib/index.d.ts:201
 
 ## Accessors
 
@@ -86,7 +86,7 @@ Defined in: @nimiq/core/lib/index.d.ts:178
 
 > **get** **encryptedSize**(): `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:196
+Defined in: @nimiq/core/lib/index.d.ts:219
 
 Returns the serialized size of this object when encrypted.
 
@@ -100,7 +100,7 @@ Returns the serialized size of this object when encrypted.
 
 > **compare**(`o`): `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:97
+Defined in: @nimiq/core/lib/index.d.ts:120
 
 Compares this object to another object.
 
@@ -126,7 +126,7 @@ Returns a negative number if `this` is smaller than o, a positive number if `thi
 
 > **equals**(`o`): `boolean`
 
-Defined in: @nimiq/core/lib/index.d.ts:91
+Defined in: @nimiq/core/lib/index.d.ts:114
 
 Checks for equality with another Serializable.
 
@@ -150,7 +150,7 @@ Checks for equality with another Serializable.
 
 > **exportEncrypted**(`key`): `Promise`\<[`SerialBuffer`](SerialBuffer.md)\>
 
-Defined in: @nimiq/core/lib/index.d.ts:192
+Defined in: @nimiq/core/lib/index.d.ts:215
 
 Encrypts the Secret with a password.
 
@@ -170,7 +170,7 @@ Encrypts the Secret with a password.
 
 > `abstract` **serialize**(`buf?`): [`SerialBuffer`](SerialBuffer.md)
 
-Defined in: @nimiq/core/lib/index.d.ts:98
+Defined in: @nimiq/core/lib/index.d.ts:121
 
 #### Parameters
 
@@ -192,7 +192,7 @@ Defined in: @nimiq/core/lib/index.d.ts:98
 
 > **toBase64**(): `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:106
+Defined in: @nimiq/core/lib/index.d.ts:129
 
 Formats the object into a base64 string.
 
@@ -210,7 +210,7 @@ Formats the object into a base64 string.
 
 > **toHex**(): `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:110
+Defined in: @nimiq/core/lib/index.d.ts:133
 
 Formats the object into a hex string.
 
@@ -228,7 +228,7 @@ Formats the object into a hex string.
 
 > **toString**(): `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:102
+Defined in: @nimiq/core/lib/index.d.ts:125
 
 Formats the object into a hex string.
 
@@ -246,7 +246,7 @@ Formats the object into a hex string.
 
 > `static` **exportEncrypted**(`secret`, `key`): `Promise`\<[`SerialBuffer`](SerialBuffer.md)\>
 
-Defined in: @nimiq/core/lib/index.d.ts:188
+Defined in: @nimiq/core/lib/index.d.ts:211
 
 #### Parameters
 
@@ -268,7 +268,7 @@ Defined in: @nimiq/core/lib/index.d.ts:188
 
 > `static` **fromEncrypted**(`buf`, `key`): `Promise`\<[`Entropy`](Entropy.md) \| `PrivateKey`\>
 
-Defined in: @nimiq/core/lib/index.d.ts:187
+Defined in: @nimiq/core/lib/index.d.ts:210
 
 Decrypts a Secret from an encrypted byte array and its password.
 

@@ -47,7 +47,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:1358
 
 ### serialize()
 
-> **serialize**(): `Uint8Array`
+> **serialize**(): `Uint8Array`\<`ArrayBuffer`\>
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:1380
 
@@ -55,7 +55,7 @@ Serializes the signature to a byte array.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 
