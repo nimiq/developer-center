@@ -11,15 +11,13 @@ Public Nimiq RPC servers available for testing, development, and prototyping.
 
 ## Available Open Servers
 
-> For current information about rate limits, uptime, supported methods, and service status, visit each server's status page.
-
 ::rpc-open-servers
 ::
 
 ::callout{icon="i-lucide-users" color="info"}
 **Share Your Node with the Community**
 
-Set up your own Nimiq node and consider making it available as an open RPC server to help other developers in the ecosystem. [Setup Guide](/nodes/validators/becoming-a-validator)
+Set up your own Nimiq node and consider making it available as an open RPC server to help other developers in the ecosystem. [Setup Guide](/rpc/rpc-node-setup)
 ::
 
 ## General considerations for open servers
