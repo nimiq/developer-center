@@ -7,7 +7,7 @@ navigation:
 
 # Migration Guide for Web Developers
 
-With our shift from Proof-of-Work (PoW) to Proof-of-Stake (PoS), the [Nimiq Web Client](/web-client) has undergone significant updates. This comparison page is meticulously crafted to guide you through the enhancements implemented in the new version. We'll highlight critical changes in configuration, client instantiation, wallet creation, transaction handling, and more.
+With our shift from Proof-of-Work (PoW) to Proof-of-Stake (PoS), the [Nimiq Web Client](/web-client) has undergone significant updates. This comparison page guides you through the enhancements implemented in the new version. We will highlight critical changes in configuration, client instantiation, wallet creation, transaction handling, and more.
 
 ## Nimiq.Wallet
 
@@ -65,8 +65,10 @@ const wallet = await Wallet.loadEncrypted(encryptedHex, password);
 #### Now (PoS)
 
 ```JavaScript
-// No equivalent yet
+const secret = await Nimiq.Secret.fromEncrypted(buf, key); // buf: SerialBuffer, key: Uint8Array
 ```
+
+It returns the decrypted `PrivateKey` or `Entropy`.
 
 ### Export the key pair or private key as a plain `Uint8Array`
 To export the key pair or private key as a plain `Uint8Array`, you need to serialize the key pair or private key.
@@ -81,7 +83,7 @@ const privatekeyBytes = wallet.keyPair.privateKey.serialize();
 #### Now (PoS)
 
 ```JavaScript
-const keypairBytes = keyPair.serialize(); // [publickey, privatekey] - to be reversed in 0.22.0
+const keypairBytes = keyPair.serialize(); // [privatekey, publickey, lock-state byte]
 const privatekeyBytes = keyPair.privateKey.serialize();
 ```
 
@@ -97,8 +99,10 @@ const encryptedKey = await wallet.exportEncrypted(password);
 #### Now (PoS)
 
 ```JavaScript
-// No equivalent yet
+const encrypted = await Nimiq.Secret.exportEncrypted(privateKey, key); // key: Uint8Array
 ```
+
+It returns a `SerialBuffer`.
 
 ### Create and send transactions
 In order to send a transaction, you need to create a transaction builder and sign it with the key pair.
@@ -180,6 +184,12 @@ Then for all package exports, this is how you start a client:
 // When using the /web package export
 const config = new Nimiq.ClientConfiguration();
 config.network('TestAlbatross'); // Select testnet
+config.seedNodes([
+  '/dns4/seed1.pos.nimiq-testnet.com/tcp/8443/wss',
+  '/dns4/seed2.pos.nimiq-testnet.com/tcp/8443/wss',
+  '/dns4/seed3.pos.nimiq-testnet.com/tcp/8443/wss',
+  '/dns4/seed4.pos.nimiq-testnet.com/tcp/8443/wss',
+]); // Testnet seed nodes
 const client = await Nimiq.Client.create(config.build());
 ```
 
@@ -190,7 +200,7 @@ const client = await Nimiq.Client.create(config.build());
 - ```public submitBlock(block: Block)```
 - ```public getTransactionReceipt(hash: Hash | string)```
 - ```public getTransactionReceiptsByHashes(hashes: Array<Hash | string>)```
-- ```public addBlockListener(listener: BlockListener)```
+- ```public addBlockListener(listener: BlockListener)```: use `addHeadChangedListener` instead, see [listen for events](/web-client/guides/listen-for-events).
 
 ## Nimiq.Account
 
@@ -220,7 +230,7 @@ Nimiq.Policy.lunasToCoins(account.balance);
 ```
 
 #### Now (PoS)
-You now have to manually divide any amount in luna by 10.000 to get NIM:
+You now have to manually divide any amount in luna by 100'000 to get NIM:
 
 ```JavaScript
 function lunasToCoins(lunas: number): number {
@@ -246,10 +256,10 @@ const txDate = new Date(transaction.timestamp);
 ## Other
 
 ### Send transactions
-**New capability:** Can now handle `UintArray`
+**New capability:** Can now handle `Uint8Array`
 
 ### Transaction state
-`MINED` is replace by `INCLUDED`
+`MINED` is replaced by `INCLUDED`
 
 <style>
   h4 {

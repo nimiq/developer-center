@@ -22,9 +22,9 @@ We have the following node types:
 
 | PoS Node Type | Memory | CPU | Storage | Network | Syncing Time |
 | --- | --- | --- | --- | --- | --- |
-| History (recommend) | Minimum 16GB RAM (higher recommended) | Minimum 4 vCPUs, 8 recommended | Starts from a few gigabytes, grows linearly with blockchain size | High-speed, reliable internet connection; Good I/O performance (SSDs required) | Sync time increases over the life of the blockchain |
-| Full | Minimum 8GB RAM | Minimum 4 vCPUs, 8 recommended | Minimum 80GB of storage, 160GB recommended | High-speed, reliable internet connection; Good I/O performance (SSDs recommended) | Sync time grows linearly but slowly |
-| Light | 1GB RAM recommended | 64-bit recommended | Works with minimal storage | Moderate-speed internet connection (e.g., 1 Mbps or higher) | Syncs in a few seconds |
+| History (recommend) | Minimum 16GB RAM (higher recommended) | Minimum 4 vCPUs, 8 recommended | Minimum 1TB of storage (2TB when enabling indexing); starts from a few gigabytes, grows linearly with blockchain size | High-speed, reliable internet connection; Good I/O performance (SSDs required) | Sync time increases over the life of the blockchain |
+| Full | Minimum 16GB RAM | 4 vCPUs recommended | Minimum 60GB of storage | High-speed, reliable internet connection; Good I/O performance (SSDs recommended) | Sync time grows linearly but slowly |
+| Light | Minimum 4GB RAM | 64-bit recommended | Works with minimal storage | Moderate-speed internet connection (e.g., 1 Mbps or higher) | Syncs in a few seconds |
 
 ### JSON-RPC Interface
 
@@ -34,8 +34,8 @@ The JSON-RPC interface provides methods for generating addresses, creating/sendi
 
 The following methods are particularly useful when interacting with the network:
 
-1. [`getTransactionByHash`](/rpc/methods/get-transaction-by-hash): Retrieve transaction details using a transaction hash.
-2. [`getTransactionHashesByAddress`](/rpc/methods/get-transaction-hashes-by-address): Fetch transaction hashes associated with a given address.
+1. [`getTransactionByHash`](/rpc/methods/get-transaction-by-hash): Retrieve transaction details using a transaction hash. Requires the history index (see `consensus.index_history` below).
+2. [`getTransactionHashesByAddress`](/rpc/methods/get-transaction-hashes-by-address): Fetch transaction hashes associated with a given address. Requires the history index, like `getTransactionByHash`.
 3. [`getBlockNumber`](/rpc/methods/get-block-number): Returns the current head block of the node.
 4. [`getBlockByNumber`](/rpc/methods/get-block-by-number): Returns the block at the specified height
 5. [`getRawTransactionInfo`](/rpc/methods/get-raw-transaction-info): Get raw transaction details by decoding a serialized transaction.
@@ -66,9 +66,10 @@ When setting up a node, ensure the following settings are properly configured in
 
 - **network.seed_nodes:** Depending on whether you are connecting to the PoS Testnet or Mainnet, the relevant seed nodes need to be provided. A list per network is provided [later](#mainnet-and-testnet-seed-nodes) in this document.
 - **network.tls:** TLS is **optional**; the client uses the [libp2p](https://libp2p.io) network stack under the hood which enforces encrypted connections between peers out-of-the-box.
-- **consensus.network**: Set to `main-albatross` in order to connect to the PoS Mainnet (default is Testnet).
+- **consensus.network**: `main-albatross` for the PoS Mainnet (default) or `test-albatross` for the PoS Testnet.
 - **consensus.sync_mode**: **Must** be `history` or `full` as outlined in [General Considerations](#general-considerations-for-different-node-options).
-- **consensus.max_epochs_stored:** Only applies if `consensus.sync_mode` is set to `full`; configures how long blocks and transactions are kept around before they get pruned (1 epoch translates roughly to 12 hours).
+- **consensus.index_history:** Enables the history index that `getTransactionByHash` and `getTransactionHashesByAddress` need. It defaults to `true` for history nodes and `false` for full nodes, so set it to `true` on a full node if you use these methods.
+- **consensus.max_epochs_stored:** Applies to history and full nodes; configures how many finished epochs of blocks are kept before they get pruned (1 epoch translates roughly to 12 hours). Full nodes also prune transactions; history nodes keep all of them.
 - **rpc-server**: Uncomment the JSON-RPC server section (which it is by default) and configure the bind address and port for remote communication if desired. However, it is not recommended to allow communication outside of localhost unless TLS is used.
 
 ### Mainnet and Testnet Seed Nodes
@@ -151,7 +152,7 @@ For a visual representation of the activity on the PoS blockchain, the following
 
 ## Useful Utility Binaries
 
-Besides the `nimiq-client` we provide a set of other binaries to facilitate interactions with the network and simplify key tasks. To run these binaries, you need to [compile them from source](#running-the-nimiq-client-—-from-source-code-ubuntu).
+Besides the `nimiq-client` we provide a set of other binaries to facilitate interactions with the network and simplify key tasks. To run these binaries, you need to [compile them from source](#running-the-nimiq-client-from-source-code-ubuntu).
 
 - `nimiq-address`: Generates a Nimiq address and corresponding key pair. Outputs the user-friendly address, raw address, public key and private key.
 
@@ -160,7 +161,7 @@ Besides the `nimiq-client` we provide a set of other binaries to facilitate inte
     cargo run --release --bin nimiq-address
     ```
 
-- `nimiq-signtx`: Signs a transaction using key parameters such as sender address, recipient address, value and fee. Outputs the signed transaction in hexadecimal format.
+- `nimiq-signtx`: Signs a basic transaction built from the sender address, recipient address, value, fee, validity start height and network, and prints the signature in hexadecimal format. It does not print a complete transaction that can be sent with `sendRawTransaction`. To build and sign complete transactions, use `nimiq-mktx`.
 
     ```bash
     cargo run --release --bin nimiq-signtx -- --help
@@ -195,13 +196,15 @@ The blockchain has a  **~2 hours** validity window, meaning that a transaction i
 
 ### **Transaction Failure**
 
-Transactions can fail for multiple reasons, such as missing information or invalid parameters. Before a transaction is added to the blockchain, it must meet all the conditions. If any of the following errors occur, the transaction will be rejected by the network and not be included in a block:
+Transactions can fail for multiple reasons, such as missing information or invalid parameters. The transaction builder returns one of the following errors when a required field is not set, and no transaction is created:
 
 - **NoSender**: The sender address is missing from the transaction.
 - **NoRecipient**: The recipient address is missing. A valid recipient must be provided.
 - **NoValue**: The transaction value (amount to be transferred) is missing.
 - **NoValidityStartHeight**: The transaction’s validity start height, which defines from when the transaction becomes valid, is not set.
 - **NoNetworkId**: The transaction’s network ID is missing. The ID identifies which network the transaction is intended, whether Testnet or Mainnet.
+
+A node rejects a received transaction that fails validation, for example with `ForeignNetwork`, `InvalidProof` or `InvalidForRecipient`. A transaction can also fail when it is executed. It is then still included in a block, but only its fee is deducted, and the RPC returns it with `executionResult` set to `false`. Check this field, not only inclusion, before crediting a deposit.
 
 ### Transaction Finality
 
