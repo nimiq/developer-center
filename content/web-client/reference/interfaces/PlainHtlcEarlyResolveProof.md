@@ -14,7 +14,7 @@ JSON-compatible and human-readable format of HTLC early resolve proofs.
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:83
 
-The creator (also called the \"sender\") of the HTLC
+The creator (also called the "sender") of the HTLC
 
 ***
 
@@ -80,4 +80,4 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:77
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:76
 
-The signer (also called the \"recipient\") of the HTLC
+The signer (also called the "recipient") of the HTLC

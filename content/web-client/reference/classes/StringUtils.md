@@ -2,7 +2,7 @@
 
 # Class: StringUtils
 
-Defined in: @nimiq/core/lib/index.d.ts:327
+Defined in: @nimiq/core/lib/index.d.ts:350
 
 ## Constructors
 
@@ -20,7 +20,7 @@ Defined in: @nimiq/core/lib/index.d.ts:327
 
 > `static` **isHex**(`str`): `boolean`
 
-Defined in: @nimiq/core/lib/index.d.ts:329
+Defined in: @nimiq/core/lib/index.d.ts:352
 
 #### Parameters
 
@@ -38,7 +38,7 @@ Defined in: @nimiq/core/lib/index.d.ts:329
 
 > `static` **isHexBytes**(`str`, `length?`): `boolean`
 
-Defined in: @nimiq/core/lib/index.d.ts:330
+Defined in: @nimiq/core/lib/index.d.ts:353
 
 #### Parameters
 
@@ -60,7 +60,7 @@ Defined in: @nimiq/core/lib/index.d.ts:330
 
 > `static` **isWellFormed**(`str`): `boolean`
 
-Defined in: @nimiq/core/lib/index.d.ts:328
+Defined in: @nimiq/core/lib/index.d.ts:351
 
 #### Parameters
 

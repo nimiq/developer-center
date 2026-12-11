@@ -10,7 +10,7 @@ A Merkle path consisting of a sequence of hashes that can be used to verify the 
 
 ### hashes
 
-> `readonly` **hashes**: `Uint8Array`\<`ArrayBufferLike`\>[]
+> `readonly` **hashes**: `Uint8Array`\<`ArrayBuffer`\>[]
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:1538
 
@@ -42,7 +42,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:1522
 
 ### computeRoot()
 
-> **computeRoot**(`leaf`): `Uint8Array`
+> **computeRoot**(`leaf`): `Uint8Array`\<`ArrayBuffer`\>
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:1526
 
@@ -56,7 +56,7 @@ Computes the Merkle root of the path given a leaf hash.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 
@@ -74,7 +74,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:1521
 
 ### serialize()
 
-> **serialize**(): `Uint8Array`
+> **serialize**(): `Uint8Array`\<`ArrayBuffer`\>
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:1534
 
@@ -82,7 +82,7 @@ Serializes the Merkle path into a byte array.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 

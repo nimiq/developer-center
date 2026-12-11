@@ -163,11 +163,24 @@ The minimum rewards percentage that we allow
 
 ***
 
+### MINIMUM\_STAKE
+
+> `readonly` `static` **MINIMUM\_STAKE**: `bigint`
+
+Defined in: @nimiq/core/types/wasm/web.d.ts:1860
+
+The stake necessary to create a staker in Lunas (1 NIM = 100,000 Lunas).
+This minimum is applied to the amount of:
+    - non-retired stake
+    - total stake balance
+
+***
+
 ### SLOTS
 
 > `readonly` `static` **SLOTS**: `number`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:1857
+Defined in: @nimiq/core/types/wasm/web.d.ts:1864
 
 Number of available validator slots. Note that a single validator may own several validator slots.
 
@@ -177,7 +190,7 @@ Number of available validator slots. Note that a single validator may own severa
 
 > `readonly` `static` **STAKING\_CONTRACT\_ADDRESS**: `string`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:1861
+Defined in: @nimiq/core/types/wasm/web.d.ts:1868
 
 This is the address for the staking contract.
 
@@ -197,7 +210,7 @@ Maximum size of accounts trie chunks.
 
 > `readonly` `static` **TIMESTAMP\_MAX\_DRIFT**: `bigint`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:1866
+Defined in: @nimiq/core/types/wasm/web.d.ts:1873
 
 The maximum drift, in milliseconds, that is allowed between any block's timestamp and the node's
 system time. We only care about drifting to the future.
@@ -208,7 +221,7 @@ system time. We only care about drifting to the future.
 
 > `readonly` `static` **TOTAL\_SUPPLY**: `bigint`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:1870
+Defined in: @nimiq/core/types/wasm/web.d.ts:1877
 
 Total supply in units.
 
@@ -238,7 +251,7 @@ Number of blocks a transaction is valid with Albatross consensus.
 
 > `readonly` `static` **TWO\_F\_PLUS\_ONE**: `number`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:1882
+Defined in: @nimiq/core/types/wasm/web.d.ts:1889
 
 Calculates 2f+1 slots which is the minimum number of slots necessary to produce a macro block,
 a skip block and other actions.
@@ -256,7 +269,7 @@ ceiling division.
 
 > `readonly` `static` **VALIDATOR\_DEPOSIT**: `bigint`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:1888
+Defined in: @nimiq/core/types/wasm/web.d.ts:1895
 
 The deposit necessary to create a validator in Lunas (1 NIM = 100,000 Lunas).
 A validator is someone who actually participates in block production. They are akin to miners

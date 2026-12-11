@@ -2,7 +2,7 @@
 
 # Enumeration: TransactionFlag
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2583
+Defined in: @nimiq/core/types/wasm/web.d.ts:2598
 
 A transaction flag signals a special purpose of the transaction. `ContractCreation` must be set
 to create new vesting contracts or HTLCs. `Signaling` must be set to interact with the staking
@@ -14,7 +14,7 @@ contract for non-value transactions. All other transactions' flag is set to `Non
 
 > **ContractCreation**: `1`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2585
+Defined in: @nimiq/core/types/wasm/web.d.ts:2600
 
 ***
 
@@ -22,7 +22,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2585
 
 > **None**: `0`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2584
+Defined in: @nimiq/core/types/wasm/web.d.ts:2599
 
 ***
 
@@ -30,4 +30,4 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2584
 
 > **Signaling**: `2`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2586
+Defined in: @nimiq/core/types/wasm/web.d.ts:2601

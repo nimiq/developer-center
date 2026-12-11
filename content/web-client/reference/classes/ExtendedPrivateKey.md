@@ -2,7 +2,7 @@
 
 # Class: ExtendedPrivateKey
 
-Defined in: @nimiq/core/lib/index.d.ts:113
+Defined in: @nimiq/core/lib/index.d.ts:136
 
 ## Extends
 
@@ -14,7 +14,7 @@ Defined in: @nimiq/core/lib/index.d.ts:113
 
 > **new ExtendedPrivateKey**(`key`, `chainCode`): `ExtendedPrivateKey`
 
-Defined in: @nimiq/core/lib/index.d.ts:120
+Defined in: @nimiq/core/lib/index.d.ts:143
 
 Creates an ExtendedPrivateKey from a private key and chain code.
 
@@ -42,7 +42,7 @@ Creates an ExtendedPrivateKey from a private key and chain code.
 
 > `static` **CHAIN\_CODE\_SIZE**: `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:114
+Defined in: @nimiq/core/lib/index.d.ts:137
 
 ## Accessors
 
@@ -52,7 +52,7 @@ Defined in: @nimiq/core/lib/index.d.ts:114
 
 > **get** **chainCode**(): `Uint8Array`
 
-Defined in: @nimiq/core/lib/index.d.ts:168
+Defined in: @nimiq/core/lib/index.d.ts:191
 
 Returns the chain code of this ExtendedPrivateKey.
 
@@ -68,7 +68,7 @@ Returns the chain code of this ExtendedPrivateKey.
 
 > **get** **privateKey**(): `PrivateKey`
 
-Defined in: @nimiq/core/lib/index.d.ts:164
+Defined in: @nimiq/core/lib/index.d.ts:187
 
 Returns the private key of this ExtendedPrivateKey.
 
@@ -84,7 +84,7 @@ Returns the private key of this ExtendedPrivateKey.
 
 > **get** **serializedSize**(): `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:156
+Defined in: @nimiq/core/lib/index.d.ts:179
 
 Returns the serialized size of this ExtendedPrivateKey.
 
@@ -98,7 +98,7 @@ Returns the serialized size of this ExtendedPrivateKey.
 
 > **compare**(`o`): `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:97
+Defined in: @nimiq/core/lib/index.d.ts:120
 
 Compares this object to another object.
 
@@ -124,7 +124,7 @@ Returns a negative number if `this` is smaller than o, a positive number if `thi
 
 > **derive**(`index`): `ExtendedPrivateKey`
 
-Defined in: @nimiq/core/lib/index.d.ts:128
+Defined in: @nimiq/core/lib/index.d.ts:151
 
 Derives a child ExtendedPrivateKey from the current key at the provided index.
 
@@ -144,7 +144,7 @@ Derives a child ExtendedPrivateKey from the current key at the provided index.
 
 > **derivePath**(`path`): `ExtendedPrivateKey`
 
-Defined in: @nimiq/core/lib/index.d.ts:136
+Defined in: @nimiq/core/lib/index.d.ts:159
 
 Derives a child ExtendedPrivateKey from the current key at the provided path.
 
@@ -164,7 +164,7 @@ Derives a child ExtendedPrivateKey from the current key at the provided path.
 
 > **equals**(`o`): `boolean`
 
-Defined in: @nimiq/core/lib/index.d.ts:160
+Defined in: @nimiq/core/lib/index.d.ts:183
 
 Checks for equality with another ExtendedPrivateKey.
 
@@ -188,7 +188,7 @@ Checks for equality with another ExtendedPrivateKey.
 
 > **serialize**(`buf?`): [`SerialBuffer`](SerialBuffer.md)
 
-Defined in: @nimiq/core/lib/index.d.ts:152
+Defined in: @nimiq/core/lib/index.d.ts:175
 
 Serializes the ExtendedPrivateKey to a byte array.
 
@@ -212,7 +212,7 @@ Serializes the ExtendedPrivateKey to a byte array.
 
 > **toAddress**(): `Address`
 
-Defined in: @nimiq/core/lib/index.d.ts:172
+Defined in: @nimiq/core/lib/index.d.ts:195
 
 Returns the address related to this ExtendedPrivateKey.
 
@@ -226,7 +226,7 @@ Returns the address related to this ExtendedPrivateKey.
 
 > **toBase64**(): `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:106
+Defined in: @nimiq/core/lib/index.d.ts:129
 
 Formats the object into a base64 string.
 
@@ -244,7 +244,7 @@ Formats the object into a base64 string.
 
 > **toHex**(): `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:110
+Defined in: @nimiq/core/lib/index.d.ts:133
 
 Formats the object into a hex string.
 
@@ -262,7 +262,7 @@ Formats the object into a hex string.
 
 > **toString**(): `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:102
+Defined in: @nimiq/core/lib/index.d.ts:125
 
 Formats the object into a hex string.
 
@@ -280,7 +280,7 @@ Formats the object into a hex string.
 
 > `static` **derivePathFromSeed**(`path`, `seed`): `ExtendedPrivateKey`
 
-Defined in: @nimiq/core/lib/index.d.ts:140
+Defined in: @nimiq/core/lib/index.d.ts:163
 
 Derives an ExtendedPrivateKey from a seed and a derivation path.
 
@@ -304,7 +304,7 @@ Derives an ExtendedPrivateKey from a seed and a derivation path.
 
 > `static` **deserialize**(`buf`): `ExtendedPrivateKey`
 
-Defined in: @nimiq/core/lib/index.d.ts:144
+Defined in: @nimiq/core/lib/index.d.ts:167
 
 Deserializes an ExtendedPrivateKey from a byte array.
 
@@ -324,7 +324,7 @@ Deserializes an ExtendedPrivateKey from a byte array.
 
 > `static` **fromHex**(`hex`): `ExtendedPrivateKey`
 
-Defined in: @nimiq/core/lib/index.d.ts:148
+Defined in: @nimiq/core/lib/index.d.ts:171
 
 Deserializes an ExtendedPrivateKey from a hex string.
 
@@ -344,7 +344,7 @@ Deserializes an ExtendedPrivateKey from a hex string.
 
 > `static` **generateMasterKey**(`seed`): `ExtendedPrivateKey`
 
-Defined in: @nimiq/core/lib/index.d.ts:124
+Defined in: @nimiq/core/lib/index.d.ts:147
 
 Generates the master ExtendedPrivateKey from a seed.
 
@@ -364,7 +364,7 @@ Generates the master ExtendedPrivateKey from a seed.
 
 > `static` **isValidPath**(`path`): `boolean`
 
-Defined in: @nimiq/core/lib/index.d.ts:132
+Defined in: @nimiq/core/lib/index.d.ts:155
 
 Tests if a HD derivation path is valid.
 

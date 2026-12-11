@@ -78,7 +78,7 @@ No planned use otherwise.
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:265
 
-The block\'s unique hash, used as its identifier, in HEX format.
+The block's unique hash, used as its identifier, in HEX format.
 
 #### Inherited from
 
@@ -92,7 +92,7 @@ The block\'s unique hash, used as its identifier, in HEX format.
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:273
 
-The block\'s block height, also called block number.
+The block's block height, also called block number.
 
 #### Inherited from
 
@@ -193,7 +193,7 @@ block (either micro or macro) using the validator key of the block producer.
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:269
 
-The block\'s on-chain size, in bytes.
+The block's on-chain size, in bytes.
 
 #### Inherited from
 

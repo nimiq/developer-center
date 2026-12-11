@@ -2,7 +2,7 @@
 
 # Class: Signature
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2070
+Defined in: @nimiq/core/types/wasm/web.d.ts:2077
 
 An Ed25519 Signature represents a cryptographic proof that a private key signed some data.
 It can be verified with the private key's public key.
@@ -13,7 +13,7 @@ It can be verified with the private key's public key.
 
 > **\_\_getClassname**(): `string`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2074
+Defined in: @nimiq/core/types/wasm/web.d.ts:2081
 
 #### Returns
 
@@ -25,7 +25,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2074
 
 > **\[dispose\]**(): `void`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2073
+Defined in: @nimiq/core/types/wasm/web.d.ts:2080
 
 #### Returns
 
@@ -37,7 +37,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2073
 
 > **free**(): `void`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2072
+Defined in: @nimiq/core/types/wasm/web.d.ts:2079
 
 #### Returns
 
@@ -47,15 +47,15 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2072
 
 ### serialize()
 
-> **serialize**(): `Uint8Array`
+> **serialize**(): `Uint8Array`\<`ArrayBuffer`\>
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2098
+Defined in: @nimiq/core/types/wasm/web.d.ts:2105
 
 Serializes the signature to a byte array.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 
@@ -63,7 +63,7 @@ Serializes the signature to a byte array.
 
 > **toHex**(): `string`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2102
+Defined in: @nimiq/core/types/wasm/web.d.ts:2109
 
 Formats the signature into a hex string.
 
@@ -77,7 +77,7 @@ Formats the signature into a hex string.
 
 > `static` **create**(`private_key`, `public_key`, `data`): `Signature`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2078
+Defined in: @nimiq/core/types/wasm/web.d.ts:2085
 
 Create a signature from a private key and its public key over byte data.
 
@@ -105,7 +105,7 @@ Create a signature from a private key and its public key over byte data.
 
 > `static` **deserialize**(`bytes`): `Signature`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2084
+Defined in: @nimiq/core/types/wasm/web.d.ts:2091
 
 Deserializes an Ed25519 signature from a byte array.
 
@@ -127,7 +127,7 @@ Throws when the byte array contains less than 64 bytes.
 
 > `static` **fromAsn1**(`bytes`): `Signature`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2088
+Defined in: @nimiq/core/types/wasm/web.d.ts:2095
 
 Parses an Ed25519 signature from its ASN.1 representation.
 
@@ -147,7 +147,7 @@ Parses an Ed25519 signature from its ASN.1 representation.
 
 > `static` **fromHex**(`hex`): `Signature`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2094
+Defined in: @nimiq/core/types/wasm/web.d.ts:2101
 
 Parses an Ed25519 signature from its hex representation.
 

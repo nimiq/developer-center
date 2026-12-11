@@ -14,7 +14,7 @@ JSON-compatible and human-readable format of HTLC timeout proofs.
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:97
 
-The creator (also called the \"sender\") of the HTLC
+The creator (also called the "sender") of the HTLC
 
 ***
 
