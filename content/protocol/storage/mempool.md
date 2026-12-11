@@ -19,10 +19,10 @@ Users are encouraged to offer higher fees to accelerate the addition of their tr
 
 The blockchain mempool is divided into two groups that hold different types of transactions:
 
-- Transactions from the [staking contract](/protocol/validators/staking-contract) are added to a **control mempool**
-- Transactions from basic, HTLC, and vesting [accounts](/protocol/accounts) are added to a **regular mempool**
+- Transactions sent from or to the [staking contract](/protocol/validators/staking-contract) are added to a **control mempool**
+- All other transactions are added to a **regular mempool**
 
-Control transactions have priority over regular transactions, so they are first added to the block, followed by regular transactions.
+Control transactions are selected first, but only up to half of the space available in the block body. Regular transactions then fill the remaining space, and control transactions can use any space the regular ones leave unused.
 
 ## How is a transaction added to the mempool?
 
@@ -33,15 +33,15 @@ A verification process filters transactions before they are added to the mempool
 - **Known Transaction:**
     - In the event of a validator being offline for a period, there's a possibility that upon return, they may attempt to add a transaction to a block that has already been added. To address this, when the validator comes back online, they must download the history sync to receive all transactions from the moment they went offline to the present. Only then can they verify if the transaction they want to include in the block hasn’t already been added.
     - Another scenario involves a transaction *x* being made, received by all validators, and one validator includes it in a block. The transaction *x* is now considered a known transaction, requiring the other validators to remove it from their individual mempools.
-- **Balance:** After verifying all necessary steps, the validator checks the user’s balance and all pending transactions for that user in the mempool. The mempool must ensure that the sender has adequate funds to cover at least the transaction fees.
+- **Balance:** After verifying all necessary steps, the validator checks the user’s balance and all pending transactions for that user in the mempool. The mempool must ensure that the sender can cover the value and the fee of the transaction, on top of what the sender's other pending transactions in the mempool already reserve.
 
 Note that if the first step returns an invalid signature, the transaction is immediately discarded, and verifying the following steps is unnecessary as the first was already invalid. This means that if, for example, the signature is not valid, the rest of the steps do not need to be verified, and the transaction is immediately discarded.
 
 After the two mempools are fed with transactions respecting the verification process, they are kept on hold and will be added to a block by the elected block producer in the following way:
 
 - Control transactions have priority over regular transactions.
-- Transactions with higher fees have priority over transactions with lower fees (note that this is not the rule. While high fees encourage validators to add the transaction to the block, nothing in the protocol prevents the validator from adding a transaction with low fees)
-- New transactions have priority over older ones.
+- Transactions with a higher fee per byte have priority over transactions with a lower fee per byte (note that this is not the rule. While high fees encourage validators to add the transaction to the block, nothing in the protocol prevents the validator from adding a transaction with low fees)
+- Among transactions with the same fee per byte, older transactions have priority over newer ones.
 
 ![mempool](/assets/images/protocol/mempool.png)
 
