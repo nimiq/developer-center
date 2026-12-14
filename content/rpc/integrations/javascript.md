@@ -67,4 +67,4 @@ ws.onmessage = (event) => {
 
 The first message is the response with the subscription ID. Each later message holds the logs of one block, with `type` set to `applied-block` or `reverted-block`, so the client also learns about reverted blocks.
 
-The WebSocket API cannot set an `Authorization` header, so this example assumes a node without `username` and `password`. From a browser page, also add the page's origin to `cors_domains` in `client.toml`.
+The WebSocket API cannot set an `Authorization` header, so this example assumes a node without `username` and `password`. From a browser page, also add the page's origin to `cors_domains` in `client.toml`. The node rejects WebSocket connections from origins not on that list.
