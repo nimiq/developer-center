@@ -118,7 +118,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:668
 
 ### serialize()
 
-> **serialize**(): `Uint8Array`
+> **serialize**(): `Uint8Array`\<`ArrayBuffer`\>
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:712
 
@@ -126,7 +126,7 @@ Returns the byte representation of the address.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 

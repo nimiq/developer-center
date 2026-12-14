@@ -4,12 +4,12 @@ icon: i-tabler:book
 navigation:
   title: API Reference
   order: 0
-description: API reference for the Nimiq Web Client (@nimiq/core) — classes, interfaces, enumerations, and type aliases grouped by domain.
+description: 'API reference for the Nimiq Web Client (@nimiq/core): classes, interfaces, enumerations, and type aliases grouped by domain.'
 ---
 
 # API Reference
 
-Full reference for the `@nimiq/core` package. The entries below are auto-generated from the TypeScript definitions.
+Full reference for the `@nimiq/core` package. The linked pages are generated from the TypeScript definitions.
 
 <!-- TODO: Improve individual auto-generated reference pages with better descriptions, examples, and cross-links. -->
 
@@ -19,9 +19,9 @@ The main entry points for connecting to the network and configuring the client.
 
 | Class | Description |
 | :--- | :--- |
-| [Client](./classes/Client) | Core class — connect to the network, query state, send transactions, subscribe to events. |
+| [Client](./classes/Client) | Connects to the network, queries state, sends transactions, and subscribes to events. |
 | [ClientConfiguration](./classes/ClientConfiguration) | Builder for configuring network, sync mode, peers, and logging before creating a client. |
-| [Policy](./classes/Policy) | Protocol constants — epoch length, batch size, staking parameters, supply calculations. |
+| [Policy](./classes/Policy) | Protocol constants, such as epoch length and batch size, plus staking parameters and supply calculations. |
 
 ## Accounts and Addresses
 
@@ -43,10 +43,10 @@ Building, signing, and inspecting transactions.
 
 | Class / Type | Description |
 | :--- | :--- |
-| [TransactionBuilder](./classes/TransactionBuilder) | Static methods for creating all transaction types — basic transfers, staking, vesting, HTLCs. |
-| [Transaction](./classes/Transaction) | Transaction object — sign, serialize, verify, and inspect. |
+| [TransactionBuilder](./classes/TransactionBuilder) | Static methods for creating basic transfers, staking transactions, and validator transactions. Vesting contracts and HTLCs have no builder methods. |
+| [Transaction](./classes/Transaction) | Transaction object to sign, serialize, verify, and inspect. |
 | [PlainTransaction](./interfaces/PlainTransaction) | Shape of a serialized transaction. |
-| [PlainTransactionDetails](./interfaces/PlainTransactionDetails) | Transaction with inclusion state, block hash, and confirmations. |
+| [PlainTransactionDetails](./interfaces/PlainTransactionDetails) | Transaction with its state, execution result, block height, confirmations, and timestamp. |
 | [PlainTransactionReceipt](./interfaces/PlainTransactionReceipt) | Lightweight receipt (transaction hash + block height). |
 | [TransactionFlag](./type-aliases/TransactionFlag) | Transaction flags (contract creation, signaling). |
 | [TransactionFormat](./type-aliases/TransactionFormat) | Transaction format (basic, extended). |
@@ -68,6 +68,8 @@ Typed data and proof structures attached to transactions.
 | [PlainSetActiveStakeData](./interfaces/PlainSetActiveStakeData) | Data for set-active-stake transactions. |
 | [PlainVestingData](./interfaces/PlainVestingData) | Data for vesting contract creation. |
 | [PlainHtlcData](./interfaces/PlainHtlcData) | Data for HTLC creation. |
+| [PlainSetSignalDataData](./interfaces/PlainSetSignalDataData) | Data for set-signal-data transactions. |
+| [PlainSignalDataUpdateMode](./type-aliases/PlainSignalDataUpdateMode) | Whether a set-signal-data transaction replaces all signal data or only the protocol version. |
 | [PlainRawProof](./interfaces/PlainRawProof) | Raw transaction proof. |
 | [PlainStandardProof](./interfaces/PlainStandardProof) | Standard signature proof. |
 | [PlainHtlcRegularTransferProof](./interfaces/PlainHtlcRegularTransferProof) | HTLC regular transfer proof (with pre-image). |
@@ -87,6 +89,7 @@ Block structures returned by the client.
 | [PlainMacroBlock](./interfaces/PlainMacroBlock) | Shape of a macro block (election and checkpoint blocks). |
 | [PlainBlockCommonFields](./interfaces/PlainBlockCommonFields) | Fields shared by both block types. |
 | [PlainBlock](./type-aliases/PlainBlock) | Union type of micro and macro blocks. |
+| [PlainSlot](./interfaces/PlainSlot) | Slot and producer of a micro block. |
 
 ## Keys and Cryptography
 
@@ -99,14 +102,15 @@ Key generation, signing, and cryptographic primitives.
 | [PublicKey](./classes/PublicKey) | Public key derivation, verification, and serialization. |
 | [Signature](./classes/Signature) | Ed25519 signature. |
 | [SignatureProof](./classes/SignatureProof) | Signature proof construction for transactions. |
-| [ES256PublicKey](./classes/ES256PublicKey) | ES256 (P-256) public key — used for WebAuthn integration. |
+| [ES256PublicKey](./classes/ES256PublicKey) | ES256 (P-256) public key, used for WebAuthn integration. |
 | [ES256Signature](./classes/ES256Signature) | ES256 (P-256) signature. |
-| [BLSKeyPair](./classes/BLSKeyPair) | BLS keypair — used for validator voting keys. |
+| [BLSKeyPair](./classes/BLSKeyPair) | BLS keypair, used for validator voting keys. |
 | [BLSPublicKey](./classes/BLSPublicKey) | BLS public key. |
 | [BLSSecretKey](./classes/BLSSecretKey) | BLS secret key. |
-| [Hash](./classes/Hash) | Hashing utilities (Blake2b, SHA-256). |
+| [Hash](./classes/Hash) | Hashing utilities (Blake2b, SHA-256, SHA-512, Argon2). |
 | [CryptoUtils](./classes/CryptoUtils) | Shared cryptographic helpers. |
-| [MerkleTree](./classes/MerkleTree) | Merkle tree construction and proof verification. |
+| [MerkleTree](./classes/MerkleTree) | Computes a Merkle root from a list of values. |
+| [MerklePath](./classes/MerklePath) | A Merkle path; verifies that a leaf is in a Merkle tree. |
 | [Commitment](./classes/Commitment) | Schnorr commitment for multi-signature schemes. |
 | [CommitmentPair](./classes/CommitmentPair) | Commitment pair (secret + commitment). |
 | [PartialSignature](./classes/PartialSignature) | Partial signature for multi-signature aggregation. |
@@ -120,7 +124,7 @@ Mnemonic phrases, entropy, and hierarchical deterministic key derivation.
 | Class | Description |
 | :--- | :--- |
 | [MnemonicUtils](./classes/MnemonicUtils) | Generate mnemonics, convert to keys/seeds, detect mnemonic type (BIP39 vs legacy). |
-| [ExtendedPrivateKey](./classes/ExtendedPrivateKey) | HD key derivation — master key generation, child derivation, path-based derivation. |
+| [ExtendedPrivateKey](./classes/ExtendedPrivateKey) | HD key derivation: master key generation, child derivation, and path-based derivation. |
 | [Entropy](./classes/Entropy) | Entropy generation and conversion for mnemonic phrases. |
 
 ## Staking
@@ -130,9 +134,11 @@ Validator and staker data structures.
 | Type | Description |
 | :--- | :--- |
 | [PlainValidator](./interfaces/PlainValidator) | Shape of a validator returned by `getValidator()`. |
-| [PlainValidatorData](./interfaces/PlainValidatorData) | Validator configuration fields. |
+| [PlainValidatorData](./interfaces/PlainValidatorData) | Data of a deactivate-validator or reactivate-validator transaction. |
 | [PlainStaker](./interfaces/PlainStaker) | Shape of a staker returned by `getStaker()`. |
 | [StakingContract](./classes/StakingContract) | Staking contract parsing utilities. |
+| [StakingDataBuilder](./classes/StakingDataBuilder) | Helper methods that create the data of staking transactions. |
+| [PlainElectedValidator](./interfaces/PlainElectedValidator) | Shape of a validator elected for the current epoch, with its number of slots. |
 
 ## Contracts
 
@@ -151,9 +157,10 @@ Serialization, formatting, and buffer helpers.
 | :--- | :--- |
 | [SerialBuffer](./classes/SerialBuffer) | Binary serialization buffer for reading and writing typed data. |
 | [BufferUtils](./classes/BufferUtils) | Convert between hex, base64, and byte arrays. |
-| [NumberUtils](./classes/NumberUtils) | Number formatting and parsing. |
+| [NumberUtils](./classes/NumberUtils) | Integer range checks (`isUint8` to `isUint64`) and maximum value constants. |
 | [StringUtils](./classes/StringUtils) | String utilities. |
-| [ArrayUtils](./classes/ArrayUtils) | Array comparison and manipulation. |
+| [ArrayUtils](./classes/ArrayUtils) | A `subarray` helper for byte arrays. |
+| [ArrayBufferUint8Array](./type-aliases/ArrayBufferUint8Array) | A `Uint8Array` backed by a plain `ArrayBuffer`, the type of returned byte arrays. |
 
 ## Network and Peers
 
@@ -167,7 +174,7 @@ Serialization, formatting, and buffer helpers.
 
 | Type | Description |
 | :--- | :--- |
-| [default](./functions/default) | The `init()` function for web target — loads the WASM module. |
+| [default](./functions/default) | The `init()` function for the web target, which loads the WASM module. |
 | [initSync](./functions/initSync) | Synchronous WASM initialization (when async is not available). |
 | [InitInput](./type-aliases/InitInput) | Accepted input types for async `init()`. |
 | [SyncInitInput](./type-aliases/SyncInitInput) | Accepted input types for `initSync()`. |

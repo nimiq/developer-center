@@ -36,10 +36,10 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:405
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:479
 
-The `data` field of a transaction serves different purposes based on the transaction\'s recipient type.
-For transactions to \"basic\" address types, this field can contain up to 64 bytes of unstructured data.
+The `data` field of a transaction serves different purposes based on the transaction's recipient type.
+For transactions to "basic" address types, this field can contain up to 64 bytes of unstructured data.
 For transactions that create contracts or interact with the staking contract, the format of this field
-must follow a fixed structure and defines the new contracts\' properties or how the staking contract is
+must follow a fixed structure and defines the new contracts' properties or how the staking contract is
 changed.
 
 #### Inherited from
@@ -62,7 +62,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:403
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:449
 
-The transaction\'s fee in luna (NIM\'s smallest unit).
+The transaction's fee in luna (NIM's smallest unit).
 
 #### Inherited from
 
@@ -76,7 +76,7 @@ The transaction\'s fee in luna (NIM\'s smallest unit).
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:453
 
-The transaction\'s fee-per-byte in luna (NIM\'s smallest unit).
+The transaction's fee-per-byte in luna (NIM's smallest unit).
 
 #### Inherited from
 
@@ -90,8 +90,8 @@ The transaction\'s fee-per-byte in luna (NIM\'s smallest unit).
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:466
 
-Any flags that this transaction carries. `0b1 = 1` means it\'s a contract-creation transaction, `0b10 = 2`
-means it\'s a signalling transaction with 0 value.
+Any flags that this transaction carries. `0b1 = 1` means it's a contract-creation transaction, `0b10 = 2`
+means it's a signalling transaction with 0 value.
 
 #### Inherited from
 
@@ -105,7 +105,7 @@ means it\'s a signalling transaction with 0 value.
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:426
 
-The transaction\'s format. Nimiq transactions can have one of two formats: \"basic\" and \"extended\".
+The transaction's format. Nimiq transactions can have one of two formats: "basic" and "extended".
 Basic transactions are simple value transfers between two regular address types and cannot contain
 any extra data. Basic transactions can be serialized to less bytes, so take up less place on the
 blockchain. Extended transactions on the other hand are all other transactions: contract creations
@@ -137,8 +137,8 @@ The network name on which this transaction is valid.
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:485
 
-The `proof` field contains the signature of the eligible signer. The proof field\'s structure depends on
-the transaction\'s sender type. For transactions from contracts it can also contain additional structured
+The `proof` field contains the signature of the eligible signer. The proof field's structure depends on
+the transaction's sender type. For transactions from contracts it can also contain additional structured
 data before the signature.
 
 #### Inherited from
@@ -153,7 +153,7 @@ data before the signature.
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:439
 
-The transaction\'s recipient address in human-readable IBAN format.
+The transaction's recipient address in human-readable IBAN format.
 
 #### Inherited from
 
@@ -167,8 +167,8 @@ The transaction\'s recipient address in human-readable IBAN format.
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:444
 
-The account type of the transaction\'s recipient. \"basic\" are regular private-key controlled accounts,
-\"vesting\" and \"htlc\" are contracts, and \"staking\" is the staking contract.
+The account type of the transaction's recipient. "basic" are regular private-key controlled accounts,
+"vesting" and "htlc" are contracts, and "staking" is the staking contract.
 
 #### Inherited from
 
@@ -182,7 +182,7 @@ The account type of the transaction\'s recipient. \"basic\" are regular private-
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:430
 
-The transaction\'s sender address in human-readable IBAN format.
+The transaction's sender address in human-readable IBAN format.
 
 #### Inherited from
 
@@ -196,7 +196,7 @@ The transaction\'s sender address in human-readable IBAN format.
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:471
 
-The `sender_data` field serves a purpose based on the transaction\'s sender type.
+The `sender_data` field serves a purpose based on the transaction's sender type.
 It is currently only used for extra information in transactions from the staking contract.
 
 #### Inherited from
@@ -211,8 +211,8 @@ It is currently only used for extra information in transactions from the staking
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:435
 
-The account type of the transaction\'s sender. \"basic\" are regular private-key controlled accounts,
-\"vesting\" and \"htlc\" are contracts, and \"staking\" is the staking contract.
+The account type of the transaction's sender. "basic" are regular private-key controlled accounts,
+"vesting" and "htlc" are contracts, and "staking" is the staking contract.
 
 #### Inherited from
 
@@ -226,7 +226,7 @@ The account type of the transaction\'s sender. \"basic\" are regular private-key
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:490
 
-The transaction\'s serialized size in bytes. It is used to determine the fee-per-byte that this
+The transaction's serialized size in bytes. It is used to determine the fee-per-byte that this
 transaction pays.
 
 #### Inherited from
@@ -257,7 +257,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:406
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:418
 
-The transaction\'s unique hash, used as its identifier. Sometimes also called `txId`.
+The transaction's unique hash, used as its identifier. Sometimes also called `txId`.
 
 #### Inherited from
 

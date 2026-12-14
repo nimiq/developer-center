@@ -129,7 +129,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:1276
 
 ### serialize()
 
-> **serialize**(): `Uint8Array`
+> **serialize**(): `Uint8Array`\<`ArrayBuffer`\>
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:1337
 
@@ -137,7 +137,7 @@ Serializes the public key to a byte array.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 

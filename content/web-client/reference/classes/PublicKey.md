@@ -2,7 +2,7 @@
 
 # Class: PublicKey
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:1939
+Defined in: @nimiq/core/types/wasm/web.d.ts:1946
 
 The non-secret (public) part of an asymmetric key pair that is typically used to digitally verify or encrypt data.
 
@@ -12,7 +12,7 @@ The non-secret (public) part of an asymmetric key pair that is typically used to
 
 > **new PublicKey**(`bytes`): `PublicKey`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:1993
+Defined in: @nimiq/core/types/wasm/web.d.ts:2000
 
 Creates a new public key from a byte array.
 
@@ -34,7 +34,7 @@ Throws when the byte array is not exactly 32 bytes long.
 
 > `readonly` **serializedSize**: `number`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2014
+Defined in: @nimiq/core/types/wasm/web.d.ts:2021
 
 ***
 
@@ -42,7 +42,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2014
 
 > `readonly` `static` **SIZE**: `number`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2015
+Defined in: @nimiq/core/types/wasm/web.d.ts:2022
 
 ## Methods
 
@@ -50,7 +50,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2015
 
 > **\_\_getClassname**(): `string`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:1942
+Defined in: @nimiq/core/types/wasm/web.d.ts:1949
 
 #### Returns
 
@@ -62,7 +62,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:1942
 
 > **\[dispose\]**(): `void`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:1941
+Defined in: @nimiq/core/types/wasm/web.d.ts:1948
 
 #### Returns
 
@@ -74,7 +74,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:1941
 
 > **compare**(`other`): `number`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:1953
+Defined in: @nimiq/core/types/wasm/web.d.ts:1960
 
 Compares this public key to the other public key.
 
@@ -97,7 +97,7 @@ and 1 if this public key is larger than the other public key.
 
 > **equals**(`other`): `boolean`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:1967
+Defined in: @nimiq/core/types/wasm/web.d.ts:1974
 
 Returns if this public key is equal to the other public key.
 
@@ -117,7 +117,7 @@ Returns if this public key is equal to the other public key.
 
 > **free**(): `void`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:1940
+Defined in: @nimiq/core/types/wasm/web.d.ts:1947
 
 #### Returns
 
@@ -127,15 +127,15 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:1940
 
 ### serialize()
 
-> **serialize**(): `Uint8Array`
+> **serialize**(): `Uint8Array`\<`ArrayBuffer`\>
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:1997
+Defined in: @nimiq/core/types/wasm/web.d.ts:2004
 
 Serializes the public key to a byte array.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 
@@ -143,7 +143,7 @@ Serializes the public key to a byte array.
 
 > **toAddress**(): [`Address`](Address.md)
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2005
+Defined in: @nimiq/core/types/wasm/web.d.ts:2012
 
 Gets the public key's address.
 
@@ -157,7 +157,7 @@ Gets the public key's address.
 
 > **toHex**(): `string`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2009
+Defined in: @nimiq/core/types/wasm/web.d.ts:2016
 
 Formats the public key into a hex string.
 
@@ -171,7 +171,7 @@ Formats the public key into a hex string.
 
 > **verify**(`signature`, `data`): `boolean`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2013
+Defined in: @nimiq/core/types/wasm/web.d.ts:2020
 
 Verifies that a signature is valid for this public key and the provided data.
 
@@ -195,7 +195,7 @@ Verifies that a signature is valid for this public key and the provided data.
 
 > `static` **combinations**(`keys`, `num_signers`): `PublicKey`[]
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:1946
+Defined in: @nimiq/core/types/wasm/web.d.ts:1953
 
 Generates all possible combinations (sums) of delinearized public keys for a given number of signers.
 
@@ -219,7 +219,7 @@ Generates all possible combinations (sums) of delinearized public keys for a giv
 
 > `static` **derive**(`private_key`): `PublicKey`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:1957
+Defined in: @nimiq/core/types/wasm/web.d.ts:1964
 
 Derives a public key from an existing private key.
 
@@ -239,7 +239,7 @@ Derives a public key from an existing private key.
 
 > `static` **deserialize**(`bytes`): `PublicKey`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:1963
+Defined in: @nimiq/core/types/wasm/web.d.ts:1970
 
 Deserializes a public key from a byte array.
 
@@ -261,7 +261,7 @@ Throws when the byte array contains less than 32 bytes.
 
 > `static` **fromAny**(`key`): `PublicKey`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:1973
+Defined in: @nimiq/core/types/wasm/web.d.ts:1980
 
 Parses a public key from a PublicKey instance, a hex string representation, or a byte array.
 
@@ -283,7 +283,7 @@ Throws when an PublicKey cannot be parsed from the argument.
 
 > `static` **fromHex**(`hex`): `PublicKey`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:1979
+Defined in: @nimiq/core/types/wasm/web.d.ts:1986
 
 Parses a public key from its hex representation.
 
@@ -305,7 +305,7 @@ Throws when the string is not valid hex format or when it represents less than 3
 
 > `static` **fromRaw**(`raw_bytes`): `PublicKey`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:1983
+Defined in: @nimiq/core/types/wasm/web.d.ts:1990
 
 Deserializes a public key from its raw representation.
 
@@ -325,7 +325,7 @@ Deserializes a public key from its raw representation.
 
 > `static` **fromSpki**(`spki_bytes`): `PublicKey`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:1987
+Defined in: @nimiq/core/types/wasm/web.d.ts:1994
 
 Deserializes a public key from its SPKI representation.
 
@@ -345,7 +345,7 @@ Deserializes a public key from its SPKI representation.
 
 > `static` **sum**(`keys`): `PublicKey`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2001
+Defined in: @nimiq/core/types/wasm/web.d.ts:2008
 
 Sums public keys into one combined public key.
 

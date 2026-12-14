@@ -6,4 +6,4 @@
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:21
 
-Enum over all possible meanings of a transaction\'s proof.
+Enum over all possible meanings of a transaction's proof.

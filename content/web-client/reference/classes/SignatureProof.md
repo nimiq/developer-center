@@ -2,7 +2,7 @@
 
 # Class: SignatureProof
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2109
+Defined in: @nimiq/core/types/wasm/web.d.ts:2116
 
 A signature proof represents a signature together with its public key and the public key's merkle path.
 It is used as the proof for transactions.
@@ -13,7 +13,7 @@ It is used as the proof for transactions.
 
 > `readonly` **merklePath**: [`MerklePath`](MerklePath.md)
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2154
+Defined in: @nimiq/core/types/wasm/web.d.ts:2161
 
 The embedded merkle path.
 
@@ -23,7 +23,7 @@ The embedded merkle path.
 
 > `readonly` **publicKey**: [`PublicKey`](PublicKey.md) \| [`ES256PublicKey`](ES256PublicKey.md)
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2158
+Defined in: @nimiq/core/types/wasm/web.d.ts:2165
 
 The embedded public key.
 
@@ -33,7 +33,7 @@ The embedded public key.
 
 > `readonly` **signature**: [`ES256Signature`](ES256Signature.md) \| [`Signature`](Signature.md)
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2162
+Defined in: @nimiq/core/types/wasm/web.d.ts:2169
 
 The embedded signature.
 
@@ -43,7 +43,7 @@ The embedded signature.
 
 > `readonly` `static` **ES256\_SINGLE\_SIG\_SIZE**: `number`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2150
+Defined in: @nimiq/core/types/wasm/web.d.ts:2157
 
 ***
 
@@ -51,7 +51,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2150
 
 > `readonly` `static` **SINGLE\_SIG\_SIZE**: `number`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2163
+Defined in: @nimiq/core/types/wasm/web.d.ts:2170
 
 ## Methods
 
@@ -59,7 +59,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2163
 
 > **\[dispose\]**(): `void`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2112
+Defined in: @nimiq/core/types/wasm/web.d.ts:2119
 
 #### Returns
 
@@ -71,7 +71,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2112
 
 > **free**(): `void`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2111
+Defined in: @nimiq/core/types/wasm/web.d.ts:2118
 
 #### Returns
 
@@ -83,7 +83,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2111
 
 > **isSignedBy**(`sender`): `boolean`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2120
+Defined in: @nimiq/core/types/wasm/web.d.ts:2127
 
 Checks if the signature proof is signed by the provided address.
 
@@ -101,15 +101,15 @@ Checks if the signature proof is signed by the provided address.
 
 ### serialize()
 
-> **serialize**(): `Uint8Array`
+> **serialize**(): `Uint8Array`\<`ArrayBuffer`\>
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2129
+Defined in: @nimiq/core/types/wasm/web.d.ts:2136
 
 Serializes the proof to a byte array, e.g. for assigning it to a `transaction.proof` field.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 
@@ -117,7 +117,7 @@ Serializes the proof to a byte array, e.g. for assigning it to a `transaction.pr
 
 > **toPlain**(): [`PlainTransactionProof`](../type-aliases/PlainTransactionProof.md)
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2137
+Defined in: @nimiq/core/types/wasm/web.d.ts:2144
 
 Creates a JSON-compatible plain object representing the signature proof.
 
@@ -131,7 +131,7 @@ Creates a JSON-compatible plain object representing the signature proof.
 
 > **verify**(`data`): `boolean`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2141
+Defined in: @nimiq/core/types/wasm/web.d.ts:2148
 
 Verifies the signature proof against the provided data.
 
@@ -151,7 +151,7 @@ Verifies the signature proof against the provided data.
 
 > `static` **deserialize**(`bytes`): `SignatureProof`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2116
+Defined in: @nimiq/core/types/wasm/web.d.ts:2123
 
 Deserializes a signature proof from a byte array.
 
@@ -171,7 +171,7 @@ Deserializes a signature proof from a byte array.
 
 > `static` **multiSig**(`signer_key`, `public_keys`, `signature`): `SignatureProof`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2125
+Defined in: @nimiq/core/types/wasm/web.d.ts:2132
 
 Creates a Ed25519/Schnorr signature proof for a multi-sig signature.
 The public keys can also include ES256 keys.
@@ -200,7 +200,7 @@ The public keys can also include ES256 keys.
 
 > `static` **singleSig**(`public_key`, `signature`): `SignatureProof`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2133
+Defined in: @nimiq/core/types/wasm/web.d.ts:2140
 
 Creates a Ed25519/Schnorr signature proof for a single-sig signature.
 
@@ -224,7 +224,7 @@ Creates a Ed25519/Schnorr signature proof for a single-sig signature.
 
 > `static` **webauthnMultiSig**(`signer_key`, `public_keys`, `signature`, `authenticator_data`, `client_data_json`): `SignatureProof`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2145
+Defined in: @nimiq/core/types/wasm/web.d.ts:2152
 
 Creates a Webauthn signature proof for a multi-sig signature.
 
@@ -260,7 +260,7 @@ Creates a Webauthn signature proof for a multi-sig signature.
 
 > `static` **webauthnSingleSig**(`public_key`, `signature`, `authenticator_data`, `client_data_json`): `SignatureProof`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2149
+Defined in: @nimiq/core/types/wasm/web.d.ts:2156
 
 Creates a Webauthn signature proof for a single-sig signature.
 

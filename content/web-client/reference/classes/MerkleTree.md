@@ -34,7 +34,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:1550
 
 ### computeRoot()
 
-> `static` **computeRoot**(`values`): `Uint8Array`
+> `static` **computeRoot**(`values`): `Uint8Array`\<`ArrayBuffer`\>
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:1555
 
@@ -48,4 +48,4 @@ Computes the root of a Merkle tree from a list of Uint8Arrays.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
