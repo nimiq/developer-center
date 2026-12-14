@@ -1,16 +1,17 @@
 ---
+title: Query the Blockchain
 icon: i-nimiq:nodes
 navigation:
   title: Query the Blockchain
   order: 1
-description: Fetch account balances, look up blocks, check transaction status, and query validators — all read-only operations that don't require keys or signing.
+description: Fetch account balances, look up blocks, check transaction status, and query validators, without keys or signing.
 ---
 
 # Query the Blockchain
 
-Once your client has [established consensus](/web-client/getting-started), you can query the blockchain for account data, blocks, and transactions. All operations in this guide are read-only — no keys or signing required.
+Once your client has [established consensus](/web-client/getting-started), you can query the blockchain for account data, blocks, and transactions. All operations in this guide are read-only and need no keys or signing.
 
-The examples below assume you have a connected `client` instance. See [Getting Started](/web-client/getting-started) if you haven't set one up yet.
+The examples below assume you have a connected `client` instance. See [Getting Started](/web-client/getting-started) if you have not set one up yet.
 
 ## Fetch an account balance
 
@@ -19,22 +20,25 @@ Every Nimiq address has an associated account. Use `getAccount()` to fetch its c
 ```js
 const account = await client.getAccount('NQ07 0000 0000 0000 0000 0000 0000 0000 0000')
 
-console.log(account.type)    // 'basic', 'vesting', or 'htlc'
+console.log(account.type)    // 'basic', 'vesting', 'htlc', or 'staking'
 console.log(account.balance) // balance in luna
 ```
 
 To fetch multiple accounts in a single call:
 
 ```js
-const accounts = await client.getAccounts([
+const addresses = [
   'NQ07 0000 0000 0000 0000 0000 0000 0000 0000',
   'NQ15 0000 0000 0000 0000 0000 0000 0000 0000',
-])
+]
+const accounts = await client.getAccounts(addresses)
 
-for (const account of accounts) {
-  console.log(account.address, account.balance)
-}
+accounts.forEach((account, i) => {
+  console.log(addresses[i], account.balance)
+})
 ```
+
+The accounts are returned in the same order as the addresses.
 
 ## Get the current head block
 
@@ -47,12 +51,12 @@ const height = await client.getHeadHeight()
 // Just the hash
 const hash = await client.getHeadHash()
 
-// The full block (header only — light clients don't have block bodies)
+// The full block (header only; light clients do not have block bodies)
 const block = await client.getHeadBlock()
 console.log(block.height, block.hash, block.timestamp)
 ```
 
-You can also fetch a specific block by hash or height, but only if the client has it in local memory. Light clients do not store historical blocks — see [How the Light Client Works](/web-client/concepts/how-the-light-client-works) for details.
+You can also fetch a specific block by hash or height, but only if the client has it in local memory. Light clients do not store historical blocks. See [How the Light Client Works](/web-client/concepts/how-the-light-client-works) for details.
 
 ```js
 const block = await client.getBlockAt(12345) // throws if not available locally
@@ -89,18 +93,20 @@ You can narrow the query with optional parameters:
 ```js
 const transactions = await client.getTransactionsByAddress(
   'NQ07 0000 0000 0000 0000 0000 0000 0000 0000',
-  50000,  // sinceBlockHeight — only return transactions after this block
-  [],     // knownTransactionDetails — exclude already-known transactions
+  50000,  // sinceBlockHeight: only return transactions from this block onward
+  [],     // knownTransactionDetails: transactions you already have
   undefined, // startAt
-  10,     // limit — maximum number of transactions to return
+  10,     // limit: maximum number of transactions to return
 )
 ```
+
+With `knownTransactionDetails`, confirmed transactions you already have are not fetched again. The client verifies included ones again, and re-broadcasts new or pending ones (or marks them expired).
 
 For lightweight receipt data (not fully verified), use `getTransactionReceiptsByAddress()` instead.
 
 ## Query validators and stakers
 
-If you're building around staking, you can look up validator and staker data:
+If you are building around staking, you can look up validator and staker data:
 
 ```js
 // Single validator
@@ -118,6 +124,6 @@ const stakers = await client.getStakers([address1, address2])
 
 ## Next steps
 
-- [Listen for Events](/web-client/guides/listen-for-events) — react to new blocks and transactions in real time
-- [Create and Manage Wallets](/web-client/guides/wallets) — generate keys to start sending transactions
-- [API Reference](/web-client/reference) — full method signatures and return types
+- [Listen for Events](/web-client/guides/listen-for-events): react to new blocks and transactions in real time
+- [Create and Manage Wallets](/web-client/guides/wallets): generate keys to start sending transactions
+- [API Reference](/web-client/reference): full method signatures and return types

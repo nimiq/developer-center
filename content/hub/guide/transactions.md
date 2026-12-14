@@ -13,7 +13,7 @@ The Hub API provides several methods for transaction-related operations, from si
 
 ## checkout()
 
-The `checkout()` method is the easiest way to request a payment from a user. It displays a friendly payment UI, signs the transaction, and automatically broadcasts it to the network.
+The `checkout()` method requests a payment from a user. It displays a payment UI, signs the transaction, and automatically broadcasts it to the network.
 
 ### Basic Usage
 
@@ -46,7 +46,7 @@ interface CheckoutRequest {
   forceSender?: boolean // Require specific sender (throws if insufficient balance)
   fee?: number // Transaction fee in Luna (default: 0)
   extraData?: string | Uint8Array // Extra data to include
-  validityDuration?: number // Validity in blocks (max/default: 120)
+  validityDuration?: number // Hub setting, 10 to 120 (default: 120). Lower values move the validity window earlier, so the transaction expires sooner
   shopLogoUrl?: string // Square logo, min 146x146px, same origin
   flags?: number // Transaction flags for contract creation
   recipientType?: number // Account type for contract creation
@@ -89,7 +89,7 @@ async function processCheckout(orderId: string, totalNim: number) {
       recipient: 'NQ07 ACME STOR E000 0000 0000 0000 0000 0000',
       value: totalNim * 100000, // Convert NIM to Luna
       extraData: `Order #${orderId}`, // Include order reference
-      shopLogoUrl: '/logo-square.png',
+      shopLogoUrl: `${window.location.origin}/logo-square.png`, // full URL on your own origin
     })
 
     // Transaction is already broadcast by Hub
@@ -99,7 +99,9 @@ async function processCheckout(orderId: string, totalNim: number) {
     return result
   }
   catch (error) {
-    if (error.message === 'Request was cancelled') {
+    // Closing the popup rejects with a string, other failures with an Error
+    const reason = typeof error === 'string' ? error : error.message
+    if (reason === 'CANCELED' || reason === 'Connection was closed') {
       showMessage('Payment cancelled')
     }
     else {
@@ -163,7 +165,7 @@ const result = await hubApi.signTransaction({
 })
 
 // Now broadcast it yourself
-await client.sendRawTransaction(result.serializedTx)
+await client.sendTransaction(result.serializedTx)
 ```
 
 ::
@@ -190,7 +192,7 @@ interface SignTransactionRequest {
 ::callout{icon="i-tabler-alert-triangle" color="warning"}
 **Validity Window**
 
-Transactions are only valid for **120 blocks** after `validityStartHeight`. A transaction with a future `validityStartHeight` will be rejected until that height is reached. Plan accordingly!
+Transactions are valid from 60 blocks before `validityStartHeight` until 7,200 blocks after it (120 batches of 60 blocks). A transaction whose `validityStartHeight` is further in the future is rejected.
 ::
 
 ### Example: Offline Signing
@@ -198,7 +200,7 @@ Transactions are only valid for **120 blocks** after `validityStartHeight`. A tr
 ::code-group
 
 ```ts [offline-signing.ts]
-import { Client } from '@nimiq/core'
+import { Client, ClientConfiguration } from '@nimiq/core'
 
 // 1. Prepare transaction details offline
 const txDetails = {
@@ -217,9 +219,9 @@ console.log('Signed transaction:', signedTx.serializedTx)
 localStorage.setItem('pending-tx', signedTx.serializedTx)
 
 // 4. Later, when online, broadcast it
-const client = new Client()
-await client.waitForConsensus()
-await client.sendRawTransaction(signedTx.serializedTx)
+const client = await Client.create(new ClientConfiguration().build())
+await client.waitForConsensusEstablished()
+await client.sendTransaction(signedTx.serializedTx)
 ```
 
 ::
@@ -229,7 +231,7 @@ await client.sendRawTransaction(signedTx.serializedTx)
 ## signStaking()
 
 `signStaking()` is a low-level helper: you prepare one or more staking transactions, the Hub has the user approve them,
-and the Keyguard returns signed transactions. The method does **not** build transactions for you — use
+and the Keyguard returns signed transactions. The method does **not** build transactions for you. Use
 [`@nimiq/core`](/web-client)'s staking helpers or the [RPC client](/rpc) to assemble the unsigned transactions first.
 
 ```ts
@@ -237,12 +239,17 @@ interface SignStakingRequest extends BasicRequest {
   senderLabel?: string
   recipientLabel?: string
   transaction: Uint8Array | Uint8Array[]
+  validatorAddress?: string // required for some types, for example set-active-stake, retire-stake and remove-stake
+  fromValidatorAddress?: string
+  validatorImageUrl?: string
+  fromValidatorImageUrl?: string
+  amount?: number // required for set-active-stake, retire-stake and update-staker
 }
 ```
 
 Workflow:
-1. Build the desired staking transaction(s) with [`@nimiq/core`](/web-client) (for example by creating an
-   `Nimiq.ExtendedTransaction`).
+1. Build the desired staking transaction(s) with [`@nimiq/core`](/web-client) (for example with
+   `Nimiq.TransactionBuilder`, such as `newCreateStaker()` or `newAddStake()`).
 2. Serialize each transaction to a `Uint8Array` via `.serialize()`.
 3. Pass the bytes to `hubApi.signStaking({ appName, transaction })`.
 4. Submit every signed transaction returned by the Hub to the network using your [JSON-RPC client](/rpc).
@@ -258,7 +265,7 @@ const signed = await hubApi.signStaking({
 })
 
 for (const tx of signed) {
-  await client.sendRawTransaction(tx.serializedTx)
+  await client.sendTransaction(tx.serializedTx)
 }
 ```
 
@@ -269,7 +276,7 @@ simple stake/unstake) contain a single item.
 
 ## signMessage()
 
-Sign arbitrary messages for authentication or proof-of-ownership. Perfect for login systems.
+Sign arbitrary messages for authentication or proof-of-ownership.
 
 ### Basic Usage
 
@@ -314,10 +321,10 @@ To prevent signing malicious transaction data, the Keyguard **automatically pref
 
 ```js
 // What actually gets signed:
-sign(sha256(`\x16Nimiq Signed Message:\n${message.length}${message}`))
+sign(sha256(`\x16Nimiq Signed Message:\n${byteLength}${message}`)) // byteLength: the message's length in bytes (UTF-8)
 ```
 
-The prefix `\x16Nimiq Signed Message:\n` (23 bytes) and message length ensure the signed data can't be mistaken for a valid transaction.
+The prefix `\x16Nimiq Signed Message:\n` (23 bytes) and the message's byte length ensure the signed data cannot be mistaken for a valid transaction.
 
 ### Verifying Signatures
 
@@ -333,16 +340,16 @@ function verifySignedMessage(
   signature: Uint8Array,
   publicKey: Uint8Array,
 ): boolean {
-  const sig = new Signature(signature)
+  const sig = Signature.deserialize(signature)
   const pubKey = new PublicKey(publicKey)
 
-  // Recreate the prefixed message
+  // Recreate the prefixed message; the length is in bytes, not characters
   const prefix = '\x16Nimiq Signed Message:\n'
-  const data = prefix + message.length + message
-  const dataBytes = BufferUtils.fromUtf8(data)
+  const byteLength = new TextEncoder().encode(message).length
+  const dataBytes = BufferUtils.fromUtf8(prefix + byteLength + message)
   const hash = Hash.computeSha256(dataBytes)
 
-  return sig.verify(pubKey, hash)
+  return pubKey.verify(sig, hash)
 }
 ```
 
@@ -355,10 +362,10 @@ function verifySignedMessage(
   publicKey: Uint8Array,
 ): boolean {
   const prefix = '\x16Nimiq Signed Message:\n'
-  const data = prefix + message.length + message
-
   const encoder = new TextEncoder()
-  const dataBytes = encoder.encode(data)
+  // The length is in bytes, not characters
+  const byteLength = encoder.encode(message).length
+  const dataBytes = encoder.encode(prefix + byteLength + message)
   const hash = sha256(dataBytes)
 
   // Use your signature verification library

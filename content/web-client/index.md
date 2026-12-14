@@ -4,10 +4,10 @@ title: Nimiq Web Client
 navigation:
   title: Overview
   order: 1
-description: A JavaScript light client that connects directly to the Nimiq blockchain from any browser or Node.js environment — no servers, no intermediaries.
+description: A JavaScript light client that connects directly to the Nimiq blockchain from any browser or Node.js environment, with no servers or intermediaries.
 ---
 
-The Nimiq Web Client is a WebAssembly-powered light client packaged as an npm module. It lets your JavaScript application participate in the Nimiq blockchain directly — syncing with the network, reading on-chain state, and broadcasting transactions — without relying on any server or third-party API.
+The Nimiq Web Client is a WebAssembly-powered light client packaged as an npm module. It lets your JavaScript application participate in the Nimiq blockchain directly (syncing with the network, reading on-chain state, and broadcasting transactions) without relying on any server or third-party API.
 
 ## What you can build
 
@@ -16,7 +16,7 @@ The Nimiq Web Client is a WebAssembly-powered light client packaged as an npm mo
   :::u-page-card
   ---
   title: Query the Blockchain
-  description: Fetch account balances, look up blocks, and check transaction status — all from the browser.
+  description: Fetch account balances, look up blocks, and check transaction status, all from the browser.
   icon: i-nimiq:nodes
   to: /web-client/guides/query-the-blockchain
   variant: outline
@@ -103,7 +103,7 @@ await client.waitForConsensusEstablished()
 ```
 
 ```js [Node.js]
-import Nimiq from '@nimiq/core'
+import * as Nimiq from '@nimiq/core'
 
 const config = new Nimiq.ClientConfiguration()
 const client = await Nimiq.Client.create(config.build())
@@ -116,17 +116,17 @@ await client.waitForConsensusEstablished()
 ## Where to go next
 
 ::callout{icon="i-tabler:rocket" to="/web-client/getting-started"}
-**New to the Web Client?** — Set up your environment, pick a network, and get test funds in the Getting Started guide.
+**New to the Web Client?** Set up your environment, pick a network, and get test funds in the Getting Started guide.
 ::
 
 ::callout{icon="i-tabler:code" to="/web-client/integrations/vite"}
-**Using a framework?** — Follow the integration guide for [Vite](/web-client/integrations/vite), [Nuxt](/web-client/integrations/nuxt), [Next.js](/web-client/integrations/nextjs), or [plain ESM](/web-client/integrations/esm).
+**Using a framework?** Follow the integration guide for [Vite](/web-client/integrations/vite), [Nuxt](/web-client/integrations/nuxt), [Next.js](/web-client/integrations/nextjs), or [plain ESM](/web-client/integrations/esm).
 ::
 
 ::callout{icon="i-tabler:book" to="/web-client/concepts/browser-vs-server"}
-**Want to understand the fundamentals?** — Learn how the light client works, or compare the [Web Client vs RPC](/web-client/concepts/web-client-vs-rpc) approach.
+**Want to understand the fundamentals?** Learn how the light client works, or compare the [Web Client vs RPC](/web-client/concepts/web-client-vs-rpc) approach.
 ::
 
 ::callout{icon="i-tabler:file-search" to="/web-client/reference"}
-**Looking for a specific method?** — Browse the full API Reference.
+**Looking for a specific method?** Browse the full API Reference.
 ::

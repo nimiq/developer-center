@@ -24,7 +24,7 @@ type CalloutColor = 'primary' | 'secondary' | 'success' | 'info' | 'warning' | '
     :target="target"
     :icon="title ? undefined : icon"
     :color="color"
-    :class="props.class"
+    class="[&>span+p]:inline" :class="[props.class]"
     :ui="ui"
   >
     <div v-if="title" class="mb-1 flex items-center gap-2 font-semibold">

@@ -1,16 +1,17 @@
 ---
+title: Send Transactions
 icon: i-tabler:send
 navigation:
   title: Send Transactions
   order: 4
-description: Build, sign, and broadcast NIM transfers — with and without data payloads.
+description: Build, sign, and broadcast NIM transfers, with and without data payloads.
 ---
 
 # Send Transactions
 
-This guide walks through creating, signing, and broadcasting transactions using the web client. You'll need a connected client with consensus and a keypair with funds. If you don't have these yet, see [Getting Started](/web-client/getting-started) and [Create and Manage Wallets](/web-client/guides/wallets).
+This guide walks through creating, signing, and broadcasting transactions using the Web Client.
 
-The examples below assume you have a connected `client`, a funded `keyPair`, and a `sender` address derived from it. See [Getting Started](/web-client/getting-started) and [Create and Manage Wallets](/web-client/guides/wallets) if you don't have these yet.
+The examples below assume you have a connected `client`, a funded `keyPair`, and a `sender` address derived from it. See [Getting Started](/web-client/getting-started) and [Create and Manage Wallets](/web-client/guides/wallets) if you do not have these yet.
 
 ## Send a basic transaction
 
@@ -22,8 +23,8 @@ const recipient = Nimiq.Address.fromUserFriendlyAddress('NQ15 0000 0000 0000 000
 const tx = Nimiq.TransactionBuilder.newBasic(
   sender,
   recipient,
-  100_000_000_00n,  // 1,000 NIM in luna
-  0n,         // fee in luna — 0 is valid for most transactions
+  100_000_000n,  // 1,000 NIM in luna
+  0n,         // fee in luna; 0 is valid for most transactions
   await client.getHeadHeight(), // validity start height
   await client.getNetworkId(),
 )
@@ -35,7 +36,7 @@ console.log('Transaction hash:', details.transactionHash)
 console.log('State:', details.state)
 ```
 
-The `validityStartHeight` determines when the transaction becomes valid. Setting it to the current head height means it's valid immediately. Transactions expire after a protocol-defined window.
+The `validityStartHeight` determines when the transaction becomes valid. Setting it to the current head height means it is valid immediately. Transactions expire after a protocol-defined window.
 
 `sendTransaction()` can return `state: 'new'` if no inclusion notification arrives before it stops waiting. This response has no execution result, and the transaction may still have been included. Look it up with `getTransaction()` to check.
 
@@ -50,7 +51,7 @@ const tx = Nimiq.TransactionBuilder.newBasicWithData(
   sender,
   recipient,
   data,
-  500_00n,    // 500 NIM in luna
+  50_000_000n,    // 500 NIM in luna
   0n,         // fee in luna
   await client.getHeadHeight(),
   await client.getNetworkId(),
@@ -94,10 +95,10 @@ await client.addTransactionListener(
 
 ## Fees
 
-A fee of `0n` is valid for most transactions. Fees become relevant when the network is congested — higher fees increase the priority of your transaction. Fees are denominated in luna.
+A fee of `0n` is valid for most transactions. Fees become relevant when the network is congested. Higher fees increase the priority of your transaction. Fees are denominated in luna.
 
 ## Next steps
 
-- [Stake NIM](/web-client/guides/stake-nim) — use transactions to create stakers and delegate to validators
-- [Query the Blockchain](/web-client/guides/query-the-blockchain) — check balances and transaction history
-- [API Reference](/web-client/reference) — full TransactionBuilder and Client method signatures
+- [Stake NIM](/web-client/guides/stake-nim): use transactions to create stakers and delegate to validators
+- [Query the Blockchain](/web-client/guides/query-the-blockchain): check balances and transaction history
+- [API Reference](/web-client/reference): full TransactionBuilder and Client method signatures

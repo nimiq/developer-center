@@ -1,6 +1,7 @@
 ---
+title: Using the Nimiq Web Client Across JavaScript Runtimes
 icon: i-tabler:device-desktop
-description: How to use the Nimiq Web Client across different JavaScript runtimes — browsers, bundlers, Node.js, and edge environments.
+description: How to use the Nimiq Web Client in browsers, with bundlers, and in Node.js.
 navigation:
   title: Browser vs Server
   order: 1
@@ -8,7 +9,7 @@ navigation:
 
 # Using the Nimiq Web Client Across JavaScript Runtimes
 
-Learn how to integrate the Nimiq Albatross light client in any JavaScript environment – from browsers to servers to edge runtimes.
+Learn how to integrate the Nimiq Albatross light client in browsers, with bundlers, and in Node.js.
 
 ## Overview
 
@@ -16,15 +17,17 @@ The Nimiq Albatross light client is distributed as `@nimiq/core` on npm and come
 
 | Build Target | Import Path | Best For | Key Features |
 |-------------|-------------|----------|--------------|
-| **`bundler`** | `@nimiq/core` | Webpack, Vite, Rollup, esbuild | Automatic WebAssembly loading via bundler |
-| **`web`** | `@nimiq/core/web` | Vanilla browsers, Cloudflare Workers, Deno | Manual initialization with `init()` |
-| **`nodejs`** | `@nimiq/core` | Node.js ≥ 16, Bun | Synchronous loading, no initialization needed |
+| **`bundler`** | `@nimiq/core` | Webpack, Vite | WebAssembly loaded through the bundler (Vite plugin, or async import in Webpack) |
+| **`web`** | `@nimiq/core/web` | Vanilla browsers | Manual initialization with `init()` |
+| **`nodejs`** | `@nimiq/core` | Node.js | Synchronous loading, no initialization needed |
+
+The package supports web browsers and Node.js only, not WASI or other worker-enabled runtimes.
 
 > **Why multiple builds?** Each JavaScript runtime handles WebAssembly differently. These builds ensure optimal loading and performance for your specific environment.
 
 ---
 
-The package includes the WebAssembly binary and TypeScript declarations – no additional build steps required.
+The package includes the WebAssembly binaries and TypeScript declarations.
 
 ## Browser Environments
 
@@ -40,7 +43,8 @@ For direct browser usage without a bundler, use the `/web` export:
   await init();
 
   // Create and start the client
-  const config = new WebNimiq.ClientConfiguration().logLevel('info');
+  const config = new WebNimiq.ClientConfiguration();
+  config.logLevel('info');
   const client = await WebNimiq.Client.create(config.build());
   await client.waitForConsensusEstablished();
 
@@ -54,23 +58,23 @@ The `await init()` call is mandatory with the web build.
 
 ### Hosting the WebAssembly File
 
-When serving your application from a CDN, ensure the `nimiq_core_bg.wasm` file is accessible:
+When serving your application from a CDN, serve the package folder with its layout intact. The web build runs the client in a worker, and some crypto functions in a second worker that starts on first use. It loads their scripts, their WebAssembly files and its launcher files by paths relative to its entry file. Hosting only the main `.wasm` file breaks the client.
 
 ```js
-// Automatic: loads from same directory as the JS file
+// Automatic: loads from the package folder
 await init()
 
-// Manual: specify exact URL
-await init('/cdn/path/to/nimiq_core_bg.wasm')
+// Manual: specify the URL of the main module's binary
+await init({ module_or_path: '/cdn/path/to/web/main-wasm/index_bg.wasm' })
 ```
 
-Modern browsers cache WebAssembly binaries, so this only adds one network request on first load.
+The URL only moves the main module. The workers still load their files relative to the entry file. Modern browsers cache WebAssembly binaries, so these requests only happen on first load.
 
 ## Bundler Integration
 
-### Modern Bundlers (Vite, Rollup, esbuild)
+### Bundlers
 
-These bundlers handle WebAssembly automatically:
+Bundlers need a little setup. For Vite, add the `@nimiq/core/vite` plugin. For Webpack, import the package asynchronously. See the [Vite](/web-client/integrations/vite) and [Next.js](/web-client/integrations/nextjs) guides.
 
 ```js
 import * as Nimiq from '@nimiq/core'
@@ -99,7 +103,7 @@ The Node.js build reads the WebAssembly file directly from disk synchronously.
 ::
 
 ::callout{icon="i-tabler:help-circle" to="https://github.com/nimiq/developer-center/issues"}
-**Need help with a different environment?** — We're here to help you integrate Nimiq with any JavaScript runtime or deployment platform.
+**Need help with a different environment?** We are here to help you integrate Nimiq with any JavaScript runtime or deployment platform.
 ::
 
 <!-- TODO: Bun, Cloudflare Workers, Deno, and TypeScript integration sections below are
@@ -182,5 +186,4 @@ This enables proper typing for the `init()` function and WebAssembly loader util
 ## Additional Resources
 
 - [Nimiq Core Package on npm](https://www.npmjs.com/package/@nimiq/core)
-- [WebAssembly Build Targets Documentation](https://rustwasm.github.io/wasm-pack/book/commands/build.html#target)
-- [Node.js WebAssembly Documentation](https://nodejs.org/api/wasi.html)
+- [wasm-bindgen deployment targets](https://wasm-bindgen.github.io/wasm-bindgen/reference/deployment.html)

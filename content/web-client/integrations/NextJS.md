@@ -1,6 +1,7 @@
 ---
+title: Nimiq Web Client Next.js Integration
 icon: i-logos:nextjs-icon
-description: Set up the Nimiq Web Client with Next.js for production-ready React blockchain applications.
+description: Set up the Nimiq Web Client with Next.js.
 pageFooterLeftText: 'Page inspired by [DovAzencot](https://github.com/DovAzencot/nimiq-nextjs/)'
 navigation:
   title: Next.js
@@ -9,14 +10,14 @@ navigation:
 
 # Nimiq Web Client Next.js Integration
 
-Integrate Nimiq Web Client with Next.js for production-ready React blockchain applications.
+Integrate the Nimiq Web Client with Next.js.
 
 ## Quick Start with Template
 
 Get started instantly with our pre-configured Next.js starter:
 
 ```bash
-npx degit onmax/nimiq-starter/starters/next-js my-nimiq-app
+npx degit onmax/nimiq-starter/starters/nextjs-webpack my-nimiq-app
 cd my-nimiq-app && pnpm install && pnpm dev
 ```
 
@@ -108,7 +109,7 @@ const nextConfig = {
   },
 }
 
-module.exports = nextConfig
+export default nextConfig
 ```
 
 ```tsx [hooks/useNimiq.ts]
@@ -118,6 +119,7 @@ import { useEffect, useState } from 'react'
 export function useNimiq() {
   const [client, setClient] = useState<Client | null>(null)
   const [blockHeight, setBlockHeight] = useState(0)
+  const [networkId, setNetworkId] = useState<number | null>(null)
   const [isConnecting, setIsConnecting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -132,8 +134,10 @@ export function useNimiq() {
         await nimiqClient.waitForConsensusEstablished()
 
         if (mounted) {
-          setClient(nimiqClient)
+          // Wrapped in a function: React would call the client proxy as an updater
+          setClient(() => nimiqClient)
           setBlockHeight(await nimiqClient.getHeadHeight())
+          setNetworkId(await nimiqClient.getNetworkId())
         }
       }
       catch (err) {
@@ -152,7 +156,7 @@ export function useNimiq() {
     }
   }, [])
 
-  return { client, blockHeight, isConnecting, error }
+  return { client, blockHeight, networkId, isConnecting, error }
 }
 ```
 
@@ -160,7 +164,7 @@ export function useNimiq() {
 import { useNimiq } from '../hooks/useNimiq'
 
 export default function Wallet() {
-  const { client, blockHeight, isConnecting, error } = useNimiq()
+  const { blockHeight, networkId, isConnecting, error } = useNimiq()
 
   if (isConnecting)
     return <p>Connecting to blockchain...</p>
@@ -181,8 +185,8 @@ export default function Wallet() {
         {blockHeight.toLocaleString()}
       </p>
       <p>
-        Network:
-        {client?.getNetworkId()}
+        Network ID:
+        {networkId}
       </p>
     </div>
   )

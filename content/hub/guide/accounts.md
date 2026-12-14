@@ -9,17 +9,17 @@ navigation:
 
 # Account Management
 
-The Hub API provides comprehensive account management methods to onboard new users, handle authentication, and manage addresses. Most of these methods are **restricted to privileged origins** (Nimiq domains only) for security.
+The Hub API provides comprehensive account management methods to onboard new users, handle authentication, and manage addresses. Most of these methods are **restricted to privileged origins** (the Hub's privileged origins) for security.
 
 ::callout{icon="i-tabler-alert-triangle" color="warning"}
 **Restricted Methods**
 
-Account management methods like `onboard()`, `signup()`, `login()`, etc. are only accessible from **Nimiq domains** (`*.nimiq.com`) in the production Hub. Third-party apps should use:
+Account management methods like `onboard()`, `signup()`, `login()`, etc. are only accessible from the Hub's **privileged origins** in the production Hub (`safe.nimiq.com`, `wallet.nimiq.com`, `hub.nimiq.com`, `www.nimiq.com` and `nimiq.com`). Third-party apps should use:
 - `signMessage()` for authentication
 - `chooseAddress()` to get user addresses
 - `checkout()` / `signTransaction()` for payments
 
-If you're building a custom Hub instance, you can configure privileged origins in your Hub configuration.
+If you are building a custom Hub instance, you can configure privileged origins in your Hub configuration.
 ::
 
 ## onboard()
@@ -92,7 +92,9 @@ async function welcomeNewUser() {
     navigateTo('/dashboard')
   }
   catch (error) {
-    if (error.message === 'Request was cancelled') {
+    // Closing the popup rejects with a string, other failures with an Error
+    const reason = typeof error === 'string' ? error : error.message
+    if (reason === 'CANCELED' || reason === 'Connection was closed') {
       showMessage('Onboarding cancelled')
     }
     else {
@@ -152,7 +154,7 @@ async function createNewAccount() {
 
 ## login()
 
-Let users select an existing account to log in.
+Let users import an existing account into the Hub. To let users pick from accounts the Hub already has, use `chooseAddress()`.
 
 ### Basic Usage
 
@@ -163,8 +165,8 @@ const accounts = await hubApi.login({
   appName: 'My App',
 })
 
-const selectedAccount = accounts[0]
-console.log('Logged in as:', selectedAccount.label)
+const importedAccount = accounts[0]
+console.log('Imported account:', importedAccount.label)
 ```
 
 ::
@@ -179,7 +181,7 @@ interface BasicRequest {
 
 ### Response
 
-Returns an array of selected `Account` objects.
+Returns an array of the imported `Account` objects.
 
 ### Example: Login Flow
 
@@ -193,7 +195,7 @@ async function handleLogin() {
     })
 
     if (accounts.length === 0) {
-      showError('No account selected')
+      showError('No account imported')
       return
     }
 
@@ -226,7 +228,7 @@ async function handleLogin() {
 
 ## logout()
 
-Log out a user (clears session in Hub).
+Remove an account from the Hub. The Hub asks the Keyguard to remove the key and deletes the account from its store.
 
 ### Basic Usage
 
@@ -235,9 +237,10 @@ Log out a user (clears session in Hub).
 ```ts [logout-user.ts]
 const result = await hubApi.logout({
   appName: 'My App',
+  accountId: 'account-id',
 })
 
-console.log('Logged out successfully')
+console.log('Account removed from the Hub')
 ```
 
 ::
@@ -247,6 +250,7 @@ console.log('Logged out successfully')
 ```ts
 interface SimpleRequest {
   appName: string
+  accountId: string // ID of the account
 }
 ```
 
@@ -254,7 +258,7 @@ interface SimpleRequest {
 
 ```ts
 interface SimpleResult {
-  success: boolean
+  success: true
 }
 ```
 
@@ -263,21 +267,22 @@ interface SimpleResult {
 ::code-group
 
 ```ts [handle-logout.ts]
-async function handleLogout() {
+async function removeAccount(accountId: string) {
   try {
     await hubApi.logout({
       appName: 'My App',
+      accountId,
     })
 
-    // Clear local session
+    // Clear what your app stored for this account
     localStorage.removeItem('authToken')
     localStorage.removeItem('userAddress')
 
-    showMessage('Logged out successfully')
+    showMessage('Account removed from the Hub')
     navigateTo('/login')
   }
   catch (error) {
-    showError('Logout failed')
+    showError('Removing the account failed')
   }
 }
 ```
@@ -316,14 +321,16 @@ interface ExportRequest {
 
 ```ts
 interface ExportResult {
-  success: boolean
+  fileExported: boolean
+  wordsExported: boolean
+  backupCodesExported: boolean
 }
 ```
 
 ::callout{icon="i-tabler-info-circle" color="info"}
 **Security Note**
 
-The export operation is handled entirely within the secure Keyguard. Your application never receives the private keys or recovery words — users download them directly.
+The export operation is handled entirely within the secure Keyguard. Your application never receives the private keys or recovery words; users download them directly.
 ::
 
 ### Example
@@ -341,7 +348,9 @@ async function exportAccountBackup(accountId: string) {
     showSuccess('Account exported successfully. Store your backup safely!')
   }
   catch (error) {
-    if (error.message === 'Request was cancelled') {
+    // Closing the popup rejects with a string, other failures with an Error
+    const reason = typeof error === 'string' ? error : error.message
+    if (reason === 'CANCELED' || reason === 'Connection was closed') {
       showMessage('Export cancelled')
     }
     else {
@@ -355,7 +364,7 @@ async function exportAccountBackup(accountId: string) {
 
 ## rename()
 
-Change an account or address label.
+Open the Hub's form where the user can change the account label and its address labels.
 
 ### Basic Usage
 
@@ -379,7 +388,7 @@ console.log('Renamed to:', account.label)
 interface RenameRequest {
   appName: string
   accountId: string // Account to rename
-  address?: string // If provided, renames address instead of account
+  address?: string // Focuses this address's label in the form
 }
 ```
 
@@ -403,7 +412,9 @@ async function renameAccount(accountId: string) {
     updateAccountDisplay(account)
   }
   catch (error) {
-    if (error.message === 'Request was cancelled') {
+    // Closing the popup rejects with a string, other failures with an Error
+    const reason = typeof error === 'string' ? error : error.message
+    if (reason === 'CANCELED' || reason === 'Connection was closed') {
       showMessage('Rename cancelled')
     }
   }
@@ -417,9 +428,9 @@ async function renameAddress(accountId: string, address: string) {
       address,
     })
 
-    // Find the renamed address
+    // The user may have changed any label; show this address's label
     const renamedAddr = account.addresses.find(a => a.address === address)
-    showSuccess(`Address renamed to "${renamedAddr?.label}"`)
+    showSuccess(`Address label is now "${renamedAddr?.label}"`)
   }
   catch (error) {
     showError('Rename failed')
@@ -431,7 +442,7 @@ async function renameAddress(accountId: string, address: string) {
 
 ## addAddress()
 
-Add a new address to an existing account.
+Add a new address to an existing account. Not supported for legacy single-address accounts.
 
 ### Basic Usage
 
@@ -440,6 +451,7 @@ Add a new address to an existing account.
 ```ts [add-address.ts]
 const newAddress = await hubApi.addAddress({
   appName: 'My App',
+  accountId: 'account-id',
 })
 
 console.log('New address:', newAddress.address)
@@ -453,6 +465,7 @@ console.log('Label:', newAddress.label)
 ```ts
 interface SimpleRequest {
   appName: string
+  accountId: string // ID of the account
 }
 ```
 
@@ -470,10 +483,11 @@ interface Address {
 ::code-group
 
 ```ts [add-new-address.ts]
-async function addNewAddress() {
+async function addNewAddress(accountId: string) {
   try {
     const address = await hubApi.addAddress({
       appName: 'Address Manager',
+      accountId,
     })
 
     showSuccess(`New address created: ${address.label}`)
@@ -498,6 +512,7 @@ Let users change their Keyguard password.
 ```ts [change-password.ts]
 const result = await hubApi.changePassword({
   appName: 'Security Settings',
+  accountId: 'account-id',
 })
 
 console.log('Password changed successfully')
@@ -510,6 +525,7 @@ console.log('Password changed successfully')
 ```ts
 interface SimpleRequest {
   appName: string
+  accountId: string // ID of the account
 }
 ```
 
@@ -517,7 +533,7 @@ interface SimpleRequest {
 
 ```ts
 interface SimpleResult {
-  success: boolean
+  success: true
 }
 ```
 
@@ -526,16 +542,19 @@ interface SimpleResult {
 ::code-group
 
 ```ts [update-password.ts]
-async function updatePassword() {
+async function updatePassword(accountId: string) {
   try {
     await hubApi.changePassword({
       appName: 'Account Security',
+      accountId,
     })
 
     showSuccess('Password changed successfully')
   }
   catch (error) {
-    if (error.message === 'Request was cancelled') {
+    // Closing the popup rejects with a string, other failures with an Error
+    const reason = typeof error === 'string' ? error : error.message
+    if (reason === 'CANCELED' || reason === 'Connection was closed') {
       showMessage('Password change cancelled')
     }
     else {
@@ -568,11 +587,11 @@ accounts.forEach((account) => {
 
 ::
 
-**Only available from Nimiq domains via IFrame.**
+**Only available from privileged origins via IFrame.**
 
 ### cashlinks()
 
-Get all cashlinks associated with the user.
+Get the cashlinks stored in this browser's Hub. Always returns an empty list on iOS and Safari.
 
 ::code-group
 
@@ -584,7 +603,7 @@ console.log('User has', cashlinks.length, 'cashlinks')
 
 ::
 
-**Only available from Nimiq domains via IFrame.**
+**Only available from privileged origins via IFrame.**
 
 ## Account Types
 
@@ -592,8 +611,8 @@ Accounts can be of different types:
 
 ```ts
 enum AccountType {
-  BIP39 = 1, // Standard accounts (24-word recovery)
-  LEGACY = 2, // Legacy accounts
+  LEGACY = 1, // Legacy accounts
+  BIP39 = 2, // Standard accounts (24-word recovery)
   LEDGER = 3, // Ledger hardware wallet
 }
 ```
@@ -632,8 +651,8 @@ A typical account lifecycle in your app:
             │                  │                  │              │
             ▼                  ▼                  ▼              ▼
     ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌────────────┐
-    │     More     │  │    Update    │  │    Backup    │  │  Session   │
-    │  Addresses   │  │    Labels    │  │   Account    │  │    End     │
+    │     More     │  │    Update    │  │    Backup    │  │   Remove   │
+    │  Addresses   │  │    Labels    │  │   Account    │  │  Account   │
     └──────────────┘  └──────────────┘  └──────────────┘  └────────────┘
      (addAddress)        (rename)          (export)          (logout)
 ```
@@ -642,30 +661,17 @@ A typical account lifecycle in your app:
 
 ### 1. Graceful Onboarding
 
-Don't force onboarding immediately. Let users explore first:
+`onboard()` lets the user create an account, import one or connect a Ledger, so one call covers new and returning users. Call it when the user chooses to connect, not on page load:
 
 ::code-group
 
 ```ts [get-or-create-account.ts]
-async function getOrCreateAccount() {
-  try {
-    // Try login first (for returning users)
-    const accounts = await hubApi.login({
-      appName: 'My App',
-    })
-
-    return accounts[0]
-  }
-  catch (error) {
-    // If login fails/cancelled, offer onboarding
-    if (confirm('No account found. Create a new one?')) {
-      const accounts = await hubApi.onboard({
-        appName: 'My App',
-      })
-      return accounts[0]
-    }
-  }
-}
+connectButton.addEventListener('click', async () => {
+  const accounts = await hubApi.onboard({
+    appName: 'My App',
+  })
+  useAccount(accounts[0])
+})
 ```
 
 ::
@@ -729,30 +735,19 @@ if (isNewAccount && !hasExportedBefore) {
 
 ## Alternative: signMessage() for Authentication
 
-For third-party apps, use `signMessage()` instead of `login()`:
+For third-party apps, use `signMessage()` instead of `login()`. Without a `signer`, the Hub lets the user pick the address and returns it as `signer`.
 
 ::code-group
 
 ```ts [authenticate-user.ts]
-// Third-party apps should use this approach
+// Call this directly in the click handler
 async function authenticateUser() {
-  // 1. Get user's address
-  const { address } = await hubApi.chooseAddress({
-    appName: 'My App',
-  })
-
-  // 2. Request signature for authentication
-  const challenge = await getAuthChallenge() // From your server
-
-  const { signature, signerPublicKey } = await hubApi.signMessage({
-    appName: 'My App',
-    message: `Sign in to My App\nChallenge: ${challenge}`,
-    signer: address, // Use the chosen address
-  })
-
-  // 3. Verify on server and get session token
-  const token = await verifyAndLogin(address, signature, challenge)
-  return token
+  const challenge = getAuthChallenge() // From your server; not awaited, so the popup opens right away
+  const { signer, signerPublicKey, signature } = await hubApi.signMessage(
+    challenge.then(c => ({ appName: 'My App', message: `Sign in to My App\nChallenge: ${c}` })),
+  )
+  // The user picks the address in the Hub; verify the signature on your server
+  return verifyAndLogin(signer, signerPublicKey, signature, await challenge)
 }
 ```
 

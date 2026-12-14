@@ -8,7 +8,7 @@ navigation:
 
 # Nimiq Web Client ESM Integration
 
-Use this approach when you're serving JavaScript directly to the browser without a bundler — for example, from a plain HTML file, a CDN, or a static site. If you're using Vite, Nuxt, or Next.js, use their dedicated integration instead.
+Use this approach when you are serving JavaScript directly to the browser without a bundler, for example from a plain HTML file, a CDN, or a static site. If you are using Vite, Nuxt, or Next.js, use their dedicated integration instead.
 
 The ESM build (`@nimiq/core/web`) requires a manual `init()` call to load the WebAssembly module. See [Browser vs Server](/web-client/concepts/browser-vs-server) for details on the different build targets.
 
