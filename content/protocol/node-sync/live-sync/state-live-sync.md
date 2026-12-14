@@ -7,16 +7,16 @@ navigation:
 
 # State Live Sync
 
-State Live Sync is a comprehensive real-time synchronization mechanism designed exclusively for full blockchain instances. The State Live Sync simultaneously maintains both the latest blockchain state and complete account data through parallel block and state synchronization.
+State Live Sync is a real-time synchronization mechanism designed exclusively for full blockchain instances. The State Live Sync simultaneously maintains both the latest blockchain state and complete account data through parallel block and state synchronization.
 
-Every other node type does not use State Live Sync. Instead, they transition to **[Block Live Sync](/protocol/node-sync/live-sync/block-live-sync)** to synchronize both blocks and complete account state simultaneously.
+All other node types use **[Block Live Sync](/protocol/node-sync/live-sync/block-live-sync)** instead, which synchronizes blocks but not account state.
 
 ## Key Characteristics
 
-- **Peer-to-Peer Operation**: Each peer is handled independently with separate request queues
-- **Full State Synchronization**: Maintains complete account state through parallel chunk downloads
+- **Shared Peer List**: Block, trie diff and chunk requests all use the same list of peers
+- **Full State Synchronization**: Downloads the account state one chunk at a time while it continues to process blocks
 - **Full Blockchain Exclusive**: Compatible only with full blockchain instances
-- **Multi-Layered Architecture**: Combines `BlockQueue`, `DiffQueue`, and `StateQueue` for comprehensive sync
+- **Multi-Layered Architecture**: Combines `BlockQueue`, `DiffQueue`, and `StateQueue`
 - **Partial Trie Reconstruction**: Builds complete state without requiring transaction history
 - **State Completion Tracking**: Monitors blockchain state completeness and triggers chunk requests as needed
 - **Stream-Based**: Implements the `Stream` trait for asynchronous event processing
@@ -43,7 +43,7 @@ Instead, nodes construct a **partial trie** by:
 - Using the `end_key` from the previous response as the `start_key` for the next request
 - Repeating this process until the full trie is reconstructed and matches the current state
 
-At the end of the process, the node compares its computed **state root** against the expected root in the latest block to verify correctness. This approach eliminates the need for transaction history while maintaining complete account state.
+The node verifies each chunk against the **state root** of its current head block when it applies the chunk. Building the state from chunks eliminates the need for transaction history.
 
 ## Architecture Overview
 
@@ -127,7 +127,7 @@ pub struct StateQueue<N: Network> {
 | --- | --- |
 | `LiveSyncer` | Main sync controller implementing `Stream` |
 | `StateQueue` | Manages state chunk requests and buffering for trie reconstruction |
-| `DiffQueue` | Handles tree diff processing and application for incremental updates |
+| `DiffQueue` | Requests and verifies the trie diffs for incoming blocks |
 | `BlockQueue` | Manages block buffering, ordering, and gap detection |
 | `ChunkRequestComponent` | Handles network requests for state chunks |
 
@@ -164,8 +164,8 @@ The node processes two parallel streams:
 
 Incoming blocks are processed through the layered queue system:
 
-- **StateQueue**: Requests corresponding state chunks for each block to maintain trie completeness
-- **DiffQueue**: Applies tree diffs for efficient state updates without full reconstruction
+- **StateQueue**: Requests state chunks one after another, and applies buffered chunks together with the block they belong to
+- **DiffQueue**: Requests the trie diff for each block while the state is incomplete, and verifies it before the block is applied
 - **BlockQueue**: Handles block ordering and gap detection for continuous sync
 
 ### 3. Partial Trie Reconstruction
@@ -173,28 +173,28 @@ Incoming blocks are processed through the layered queue system:
 When the account tree is incomplete, the node initiates chunk-based reconstruction:
 
 - **Gap Discovery**: Use `get_missing_accounts_range()` to identify missing trie sections
-- **Sequential Requests**: Request chunks starting from missing key ranges with up to 5,000 nodes each
-- **Progressive Building**: Apply chunks sequentially using `start_key` from previous response as next `start_key`
+- **Sequential Requests**: Request chunks starting from missing key ranges with up to 1,000 nodes each
+- **Progressive Building**: Apply chunks sequentially, using the `end_key` of the previous response as the next `start_key`
 - **Chunk Buffering**: Buffer chunks by block height and hash for ordered application
 
 ### 4. Block & State Application
 
 Process blocks and chunks in the following order:
 
+- **BLS Cache Updates**: Update validator key cache for performance optimization
 - **Block Validation**: Standard block signature and intrinsic validation
 - **Block Push**: Apply validated blocks to the blockchain
 - **Chunk Push**: Apply state chunks via `commit_chunks()` to rebuild account trie
-- **BLS Cache Updates**: Update validator key cache for performance optimization
 
-### 5. State Completion Tracking & Diff Mode
+### 5. State Completion Tracking
 
 Monitor blockchain state completeness and optimize sync strategy:
 
-- **Completion Detection**: Mark state sync complete when `accounts_complete()` returns true
-- **Diff Mode Switch**: Disable chunk requests and enable diff-only processing for efficiency
+- **Completion Detection**: Mark state sync complete once the trie is complete and no block in the current batch was applied while it was incomplete. This can mean waiting for the next macro block
+- **Completion Switch**: Stop requesting chunks and trie diffs, and process blocks normally
 - **Reset Triggers**: Restart chunk-based reconstruction on rebranch or state reinitialization
 - **Buffer Pruning**: Clean outdated chunks when passing macro blocks to manage memory
-- **Progress Reporting**: Emit events for state sync progress and completion
+- **Progress Reporting**: Log the progress of the state sync as a percentage
 
 ### 6. Rebranch Recovery
 
@@ -202,7 +202,7 @@ Handle blockchain reorganizations gracefully:
 
 - **State Validation**: Check if rebranch caused state incompleteness
 - **Reset Strategy**: If incomplete, reset to chunk request mode and re-enable diffs
-- **Buffer Cleanup**: Clear invalid chunks and restart trie reconstruction from detected gaps
+- **Request Restart**: Request chunks again from the first missing part of the trie
 
 ## Event Processing
 

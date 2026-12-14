@@ -11,15 +11,15 @@ History Macro Sync is a full history synchronization mechanism designed exclusiv
 
 ## Key Characteristics
 
-- **Peer-to-Peer Operation**: Each peer is handled independently with separate request queues
+- **Peer Clustering**: Peers that report the same epochs share a cluster, and the cluster spreads its requests across them
 - **Full History Reconstruction**: Retrieves and validates complete transaction history since genesis
 - **Full Blockchain Exclusive**: Compatible only with full blockchain instance
-- **Parallel Sync Clusters**: Organizes downloads into concurrent clusters for maximum efficiency
+- **Sync Clusters**: Organizes downloads into clusters that are processed one at a time, with parallel requests inside the active cluster
 - **Stream-Based**: Implements the `Stream` trait for asynchronous event processing
 
 ## How It Works
 
-The `HistoryMacroSync` manages blockchain synchronization through parallel cluster operations. It downloads complete macro block history with transaction data, organizing work into efficient parallel streams for maximum throughput.
+The `HistoryMacroSync` synchronizes the blockchain cluster by cluster. It downloads macro blocks with their complete transaction data, and requests batch sets and history chunks in parallel inside the active cluster.
 
 The `HistoryMacroSync` follows a cluster-based parallel request pattern:
 
@@ -56,7 +56,7 @@ pub struct HistoryMacroSync<TNetwork: Network> {
 
 ### 2. Parallel Batch Set Downloads per Cluster
 
-- The node creates one or more `SyncCluster`s instances responsible for specific epoch ranges
+- The node creates one or more `SyncCluster` instances responsible for specific epoch ranges
 - It sends `RequestBatchSet` messages to retrieve macro blocks along with metadata
 - Macro blocks are stored but not yet applied until their history is complete
 
@@ -69,21 +69,21 @@ pub struct HistoryMacroSync<TNetwork: Network> {
 ### 4. Block Application
 
 - Once all required history is downloaded and verified, the node applies macro blocks using `push_history_sync()`
-- This process updates the blockchain state without replaying every transaction
+- This process replays every transaction to rebuild the accounts state, then checks the resulting history and state against the macro block. Micro blocks are not downloaded.
 
 ### 5. Sync Completion
 
 - If the peer has no new epochs → Emit as `Good`
 - If missing epochs are found → Continue processing
-- If validation fails → Emit as `Outdated` or `Incompatible`
+- If the peer is behind the node or on another chain → Emit as `Outdated`
+- If a batch set or history chunk fails validation → Request it from another peer, and drop the cluster if it keeps failing
 
 This cycle continues until all clusters complete and peers are fully synchronized.
 
 ## **Concurrency Management**
 
-History Macro Sync uses multiple levels of parallelism to improve performance:
+History Macro Sync processes one cluster at a time and runs its requests in parallel:
 
-- **Cluster-Level**: Multiple clusters process different epoch ranges simultaneously
 - **Request-Level**: Batch set and history chunk requests proceed independently
 - **Chunk-Level**: Multiple history chunks are downloaded in parallel per cluster
 
@@ -119,7 +119,7 @@ pub struct SyncCluster<TNetwork: Network> {
 
 - **Batch Sets**: 5 concurrent downloads per cluster
 - **History Chunks**: 12 concurrent downloads per cluster
-- **Max Clusters**: 100 total active clusters
+- **Max Clusters**: 100 waiting clusters, with one active at a time
 - **Job Queue**: 4 maximum queued completion jobs
 
 ## Event Processing
@@ -129,19 +129,13 @@ History Macro Sync emits structured events for different peer synchronization sc
 **Sync Events:**
 
 - `MacroSyncReturn::Good(peer_id)` - Peer successfully synchronized, no new epochs available
-- `MacroSyncReturn::Outdated(peer_id)` - Peer validation failed or provided outdated information
+- `MacroSyncReturn::Outdated(peer_id)` - Peer is behind the node or on another chain
 - `MacroSyncReturn::Incompatible(peer_id)` - Peer does not provide required services for synchronization; _Example: A full node cannot serve a history node because it does not store the full transaction history from genesis, making it incompatible for history sync requests_
 
-**Progress Events:**
-
-- Cluster completion notifications for parallel download tracking
-- Batch set download completion per epoch range
-- History chunk application progress within clusters
-
-This event system enables the consensus layer to track synchronization progress across multiple peers and make informed decisions about when sufficient peers have achieved macro sync completion.
+The `Syncer` uses these events to decide which peers move to live sync and which ones it checks again later.
 
 ## **Transition to Live Sync**
 
-When History Macro Sync emits `MacroSyncReturn::Good` for sufficient peers, the consensus layer initiates the transition to **Live Sync**. The node transitions to [Block Live Sync](/protocol/node-sync/live-sync/block-live-sync) to follow new micro blocks in real time.
+Each peer that History Macro Sync emits as `MacroSyncReturn::Good` moves to **Live Sync** immediately. The node transitions to [Block Live Sync](/protocol/node-sync/live-sync/block-live-sync) to follow new micro blocks in real time.
 
 This two-phase approach (macro sync → live sync) ensures nodes can quickly reach consensus state then maintain real-time synchronization with minimal overhead.
