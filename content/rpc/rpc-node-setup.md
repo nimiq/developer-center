@@ -58,7 +58,7 @@ cors_domains = [] # Needed only when browser apps access the node
 ```
 
 ::callout{icon="i-tabler-bulb"}
-Need a quick tour of the RPC surface? Run the helper CLI from the repository root `cargo run --release --bin nimiq-rpc -- -h`.
+Need a quick tour of the RPC surface? Run the helper CLI from the repository root `cargo run --release --bin nimiq-rpc -- -h`. `nimiq-rpc` connects to `ws://127.0.0.1:8648/ws` by default. Use `-u` for a different URL, and `-U` and `-P` for the username and password from `client.toml`.
 ::
 
 ## Start the node with the config
@@ -184,5 +184,7 @@ Replace the placeholder credentials (`rpc-user` / `super-secret`) in the example
 ## Troubleshooting
 
 - **`Config file not found`** – Ensure `~/.nimiq/client.toml` exists and the path passed to `--config` is correct.
-- **`Method not allowed`** – Add the method name to the `methods` list or leave it empty to expose every RPC call.
+- **`Method not found`** (error code -32601) – The method name is misspelled or is not in the `methods` list. Add it to the list or leave the list empty to expose every RPC call.
 - HTTP 401 – Username/password mismatch. Update the credentials in your request or in `client.toml` and restart the node.
+- **`No consensus`** – The node has not synced the state this call needs yet. Account, validator and staker queries fail until it has.
+- **`Method requires a history index`** – Looking up a transaction by hash, or transactions by address, needs `index_history = true` in the `[consensus]` section of `client.toml`. It is off by default when `sync_mode` is `"full"`.
