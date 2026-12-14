@@ -2,7 +2,7 @@
 
 # Class: SerialBuffer
 
-Defined in: @nimiq/core/lib/index.d.ts:7
+Defined in: @nimiq/core/lib/index.d.ts:26
 
 ## Extends
 
@@ -18,7 +18,7 @@ Defined in: @nimiq/core/lib/index.d.ts:7
 
 > **new SerialBuffer**(`length`): `SerialBuffer`
 
-Defined in: @nimiq/core/lib/index.d.ts:12
+Defined in: @nimiq/core/lib/index.d.ts:31
 
 #### Parameters
 
@@ -38,7 +38,7 @@ Defined in: @nimiq/core/lib/index.d.ts:12
 
 > **new SerialBuffer**(`array`): `SerialBuffer`
 
-Defined in: @nimiq/core/lib/index.d.ts:13
+Defined in: @nimiq/core/lib/index.d.ts:32
 
 #### Parameters
 
@@ -156,7 +156,7 @@ The size in bytes of each element in the array.
 
 > `static` **EMPTY**: `SerialBuffer`
 
-Defined in: @nimiq/core/lib/index.d.ts:11
+Defined in: @nimiq/core/lib/index.d.ts:30
 
 ## Accessors
 
@@ -166,7 +166,7 @@ Defined in: @nimiq/core/lib/index.d.ts:11
 
 > **get** **readPos**(): `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:15
+Defined in: @nimiq/core/lib/index.d.ts:38
 
 ##### Returns
 
@@ -176,7 +176,7 @@ Defined in: @nimiq/core/lib/index.d.ts:15
 
 > **set** **readPos**(`value`): `void`
 
-Defined in: @nimiq/core/lib/index.d.ts:16
+Defined in: @nimiq/core/lib/index.d.ts:39
 
 ##### Parameters
 
@@ -196,7 +196,7 @@ Defined in: @nimiq/core/lib/index.d.ts:16
 
 > **get** **writePos**(): `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:17
+Defined in: @nimiq/core/lib/index.d.ts:40
 
 ##### Returns
 
@@ -206,7 +206,7 @@ Defined in: @nimiq/core/lib/index.d.ts:17
 
 > **set** **writePos**(`value`): `void`
 
-Defined in: @nimiq/core/lib/index.d.ts:18
+Defined in: @nimiq/core/lib/index.d.ts:41
 
 ##### Parameters
 
@@ -692,7 +692,7 @@ If thisArg is omitted, undefined is used as the this value.
 
 > **read**(`length`): `Uint8Array`
 
-Defined in: @nimiq/core/lib/index.d.ts:23
+Defined in: @nimiq/core/lib/index.d.ts:46
 
 #### Parameters
 
@@ -710,7 +710,7 @@ Defined in: @nimiq/core/lib/index.d.ts:23
 
 > **readFloat64**(): `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:36
+Defined in: @nimiq/core/lib/index.d.ts:59
 
 #### Returns
 
@@ -722,7 +722,7 @@ Defined in: @nimiq/core/lib/index.d.ts:36
 
 > **readPaddedString**(`length`): `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:40
+Defined in: @nimiq/core/lib/index.d.ts:63
 
 #### Parameters
 
@@ -740,7 +740,7 @@ Defined in: @nimiq/core/lib/index.d.ts:40
 
 > **readString**(`length`): `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:38
+Defined in: @nimiq/core/lib/index.d.ts:61
 
 #### Parameters
 
@@ -758,7 +758,7 @@ Defined in: @nimiq/core/lib/index.d.ts:38
 
 > **readUint16**(): `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:27
+Defined in: @nimiq/core/lib/index.d.ts:50
 
 #### Returns
 
@@ -770,7 +770,7 @@ Defined in: @nimiq/core/lib/index.d.ts:27
 
 > **readUint32**(): `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:29
+Defined in: @nimiq/core/lib/index.d.ts:52
 
 #### Returns
 
@@ -782,7 +782,7 @@ Defined in: @nimiq/core/lib/index.d.ts:29
 
 > **readUint64**(): `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:31
+Defined in: @nimiq/core/lib/index.d.ts:54
 
 #### Returns
 
@@ -794,7 +794,7 @@ Defined in: @nimiq/core/lib/index.d.ts:31
 
 > **readUint8**(): `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:25
+Defined in: @nimiq/core/lib/index.d.ts:48
 
 #### Returns
 
@@ -806,7 +806,7 @@ Defined in: @nimiq/core/lib/index.d.ts:25
 
 > **readVarLengthString**(): `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:42
+Defined in: @nimiq/core/lib/index.d.ts:65
 
 #### Returns
 
@@ -818,7 +818,7 @@ Defined in: @nimiq/core/lib/index.d.ts:42
 
 > **readVarUint**(): `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:33
+Defined in: @nimiq/core/lib/index.d.ts:56
 
 #### Returns
 
@@ -1022,7 +1022,7 @@ instead of an array value.
 
 > **reset**(): `void`
 
-Defined in: @nimiq/core/lib/index.d.ts:22
+Defined in: @nimiq/core/lib/index.d.ts:45
 
 Resets the read and write position of the buffer to zero.
 
@@ -1184,10 +1184,10 @@ value otherwise. If omitted, the elements are sorted in ascending order.
 
 > **subarray**(`start?`, `end?`): `Uint8Array`
 
-Defined in: @nimiq/core/lib/index.d.ts:14
+Defined in: @nimiq/core/lib/index.d.ts:37
 
-Gets a new Uint8Array view of the ArrayBuffer store for this array, referencing the elements
-at begin, inclusive, up to end, exclusive.
+Returns a plain `Uint8Array` view (not a `SerialBuffer`) of this buffer from `start` (inclusive) to `end`
+(exclusive), sharing the same underlying buffer.
 
 #### Parameters
 
@@ -1198,8 +1198,6 @@ at begin, inclusive, up to end, exclusive.
 ##### end?
 
 `number`
-
-The index of the end of the array.
 
 #### Returns
 
@@ -1313,7 +1311,7 @@ Returns an list of values in the array
 
 > **write**(`array`): `void`
 
-Defined in: @nimiq/core/lib/index.d.ts:24
+Defined in: @nimiq/core/lib/index.d.ts:47
 
 #### Parameters
 
@@ -1331,7 +1329,7 @@ Defined in: @nimiq/core/lib/index.d.ts:24
 
 > **writeFloat64**(`value`): `void`
 
-Defined in: @nimiq/core/lib/index.d.ts:37
+Defined in: @nimiq/core/lib/index.d.ts:60
 
 #### Parameters
 
@@ -1349,7 +1347,7 @@ Defined in: @nimiq/core/lib/index.d.ts:37
 
 > **writePaddedString**(`value`, `length`): `void`
 
-Defined in: @nimiq/core/lib/index.d.ts:41
+Defined in: @nimiq/core/lib/index.d.ts:64
 
 #### Parameters
 
@@ -1371,7 +1369,7 @@ Defined in: @nimiq/core/lib/index.d.ts:41
 
 > **writeString**(`value`, `length`): `void`
 
-Defined in: @nimiq/core/lib/index.d.ts:39
+Defined in: @nimiq/core/lib/index.d.ts:62
 
 #### Parameters
 
@@ -1393,7 +1391,7 @@ Defined in: @nimiq/core/lib/index.d.ts:39
 
 > **writeUint16**(`value`): `void`
 
-Defined in: @nimiq/core/lib/index.d.ts:28
+Defined in: @nimiq/core/lib/index.d.ts:51
 
 #### Parameters
 
@@ -1411,7 +1409,7 @@ Defined in: @nimiq/core/lib/index.d.ts:28
 
 > **writeUint32**(`value`): `void`
 
-Defined in: @nimiq/core/lib/index.d.ts:30
+Defined in: @nimiq/core/lib/index.d.ts:53
 
 #### Parameters
 
@@ -1429,7 +1427,7 @@ Defined in: @nimiq/core/lib/index.d.ts:30
 
 > **writeUint64**(`value`): `void`
 
-Defined in: @nimiq/core/lib/index.d.ts:32
+Defined in: @nimiq/core/lib/index.d.ts:55
 
 #### Parameters
 
@@ -1447,7 +1445,7 @@ Defined in: @nimiq/core/lib/index.d.ts:32
 
 > **writeUint8**(`value`): `void`
 
-Defined in: @nimiq/core/lib/index.d.ts:26
+Defined in: @nimiq/core/lib/index.d.ts:49
 
 #### Parameters
 
@@ -1465,7 +1463,7 @@ Defined in: @nimiq/core/lib/index.d.ts:26
 
 > **writeVarLengthString**(`value`): `void`
 
-Defined in: @nimiq/core/lib/index.d.ts:43
+Defined in: @nimiq/core/lib/index.d.ts:66
 
 #### Parameters
 
@@ -1483,7 +1481,7 @@ Defined in: @nimiq/core/lib/index.d.ts:43
 
 > **writeVarUint**(`value`): `void`
 
-Defined in: @nimiq/core/lib/index.d.ts:34
+Defined in: @nimiq/core/lib/index.d.ts:57
 
 #### Parameters
 
@@ -1663,7 +1661,7 @@ A set of elements to include in the new array object.
 
 > `static` **varLengthStringSize**(`value`): `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:44
+Defined in: @nimiq/core/lib/index.d.ts:67
 
 #### Parameters
 
@@ -1681,7 +1679,7 @@ Defined in: @nimiq/core/lib/index.d.ts:44
 
 > `static` **varUintSize**(`value`): `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:35
+Defined in: @nimiq/core/lib/index.d.ts:58
 
 #### Parameters
 

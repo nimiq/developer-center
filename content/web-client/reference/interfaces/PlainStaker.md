@@ -15,7 +15,7 @@ human-readable format.
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:129
 
-The staker\'s active balance.
+The staker's active balance.
 
 ***
 
@@ -36,10 +36,10 @@ delegating to any validator, this will be set to None.
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:141
 
-The staker\'s inactive balance. Only released inactive balance can be withdrawn from the staking contract.
+The staker's inactive balance. Only released inactive balance can be withdrawn from the staking contract.
 Stake can only be re-delegated if the whole balance of the staker is inactive and released
 (or if there was no prior delegation). For inactive balance to be released, the maximum of
-the inactive and the validator\'s jailed periods must have passed.
+the inactive and the validator's jailed periods must have passed.
 
 ***
 
@@ -63,7 +63,7 @@ future block height.
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:155
 
-The block number from which the staker\'s `inactive_balance` gets released, e.g. for retirement.
+The block number from which the staker's `inactive_balance` gets released, e.g. for retirement.
 Re-delegation requires the whole balance of the staker to be inactive and released, as well as
 its delegated validator to not currently be jailed.
 
@@ -75,7 +75,7 @@ its delegated validator to not currently be jailed.
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:162
 
-The staker\'s retired balance. Retired balance can only be withdrawn, thus retiring is irreversible.
-Only released inactive balance can be retired, so the maximum of the inactive and the validator\'s jailed
+The staker's retired balance. Retired balance can only be withdrawn, thus retiring is irreversible.
+Only released inactive balance can be retired, so the maximum of the inactive and the validator's jailed
 periods must have passed.
 Once retired, the funds are immediately available to be withdrawn (removed).

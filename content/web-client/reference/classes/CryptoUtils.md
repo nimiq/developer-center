@@ -32,7 +32,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:1244
 
 ### computeHmacSha512()
 
-> `static` **computeHmacSha512**(`key`, `data`): `Uint8Array`
+> `static` **computeHmacSha512**(`key`, `data`): `Uint8Array`\<`ArrayBuffer`\>
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:1251
 
@@ -52,13 +52,13 @@ Computes a 64-byte [HMAC]-SHA512 hash from the input key and data.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 
 ### computePBKDF2sha512()
 
-> `static` **computePBKDF2sha512**(`password`, `salt`, `iterations`, `derived_key_length`): `Uint8Array`
+> `static` **computePBKDF2sha512**(`password`, `salt`, `iterations`, `derived_key_length`): `Uint8Array`\<`ArrayBuffer`\>
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:1257
 
@@ -86,13 +86,13 @@ Computes a [PBKDF2]-over-SHA512 key from the password with the given parameters.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 
 ### getRandomValues()
 
-> `static` **getRandomValues**(`length`): `Uint8Array`
+> `static` **getRandomValues**(`length`): `Uint8Array`\<`ArrayBuffer`\>
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:1261
 
@@ -106,13 +106,13 @@ Generates a secure random byte array of the given length.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 
 ### otpKdf()
 
-> `static` **otpKdf**(`message`, `key`, `salt`, `iterations`): `Promise`\<`Uint8Array`\<`ArrayBufferLike`\>\>
+> `static` **otpKdf**(`message`, `key`, `salt`, `iterations`): `Promise`\<`Uint8Array`\<`ArrayBuffer`\>\>
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:1269
 
@@ -142,4 +142,4 @@ The KDF uses Argon2d for hashing.
 
 #### Returns
 
-`Promise`\<`Uint8Array`\<`ArrayBufferLike`\>\>
+`Promise`\<`Uint8Array`\<`ArrayBuffer`\>\>

@@ -78,7 +78,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:737
 
 ### serialize()
 
-> **serialize**(): `Uint8Array`
+> **serialize**(): `Uint8Array`\<`ArrayBuffer`\>
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:755
 
@@ -86,7 +86,7 @@ Serializes to a byte array.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 

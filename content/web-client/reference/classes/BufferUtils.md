@@ -2,7 +2,7 @@
 
 # Class: BufferUtils
 
-Defined in: @nimiq/core/lib/index.d.ts:48
+Defined in: @nimiq/core/lib/index.d.ts:71
 
 ## Constructors
 
@@ -20,7 +20,7 @@ Defined in: @nimiq/core/lib/index.d.ts:48
 
 > `static` **\_BASE64\_LOOKUP**: `string`[]
 
-Defined in: @nimiq/core/lib/index.d.ts:56
+Defined in: @nimiq/core/lib/index.d.ts:79
 
 ***
 
@@ -28,7 +28,7 @@ Defined in: @nimiq/core/lib/index.d.ts:56
 
 > `static` **BASE32\_ALPHABET**: `object`
 
-Defined in: @nimiq/core/lib/index.d.ts:50
+Defined in: @nimiq/core/lib/index.d.ts:73
 
 #### NIMIQ
 
@@ -48,7 +48,7 @@ Defined in: @nimiq/core/lib/index.d.ts:50
 
 > `static` **BASE64\_ALPHABET**: `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:49
+Defined in: @nimiq/core/lib/index.d.ts:72
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: @nimiq/core/lib/index.d.ts:49
 
 > `static` **HEX\_ALPHABET**: `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:55
+Defined in: @nimiq/core/lib/index.d.ts:78
 
 ## Methods
 
@@ -64,7 +64,7 @@ Defined in: @nimiq/core/lib/index.d.ts:55
 
 > `static` **\_base64encodeChunk**(`u8`, `start`, `end`): `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:62
+Defined in: @nimiq/core/lib/index.d.ts:85
 
 #### Parameters
 
@@ -90,7 +90,7 @@ Defined in: @nimiq/core/lib/index.d.ts:62
 
 > `static` **\_base64fromByteArray**(`u8`): `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:63
+Defined in: @nimiq/core/lib/index.d.ts:86
 
 #### Parameters
 
@@ -108,7 +108,7 @@ Defined in: @nimiq/core/lib/index.d.ts:63
 
 > `static` **\_codePointTextDecoder**(`buffer`): `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:60
+Defined in: @nimiq/core/lib/index.d.ts:83
 
 #### Parameters
 
@@ -126,7 +126,7 @@ Defined in: @nimiq/core/lib/index.d.ts:60
 
 > `static` **\_tripletToBase64**(`num`): `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:61
+Defined in: @nimiq/core/lib/index.d.ts:84
 
 #### Parameters
 
@@ -144,7 +144,7 @@ Defined in: @nimiq/core/lib/index.d.ts:61
 
 > `static` **compare**(`a`, `b`): `number`
 
-Defined in: @nimiq/core/lib/index.d.ts:82
+Defined in: @nimiq/core/lib/index.d.ts:105
 
 Returns -1 if a is smaller than b, 1 if a is larger than b, 0 if a equals b.
 Shorter arrays are always considered smaller than longer ones.
@@ -169,7 +169,7 @@ Shorter arrays are always considered smaller than longer ones.
 
 > `static` **equals**(`a`, `b`): `boolean`
 
-Defined in: @nimiq/core/lib/index.d.ts:77
+Defined in: @nimiq/core/lib/index.d.ts:100
 
 #### Parameters
 
@@ -191,7 +191,7 @@ Defined in: @nimiq/core/lib/index.d.ts:77
 
 > `static` **fromAny**(`o`, `length?`): [`SerialBuffer`](SerialBuffer.md)
 
-Defined in: @nimiq/core/lib/index.d.ts:76
+Defined in: @nimiq/core/lib/index.d.ts:99
 
 #### Parameters
 
@@ -213,7 +213,7 @@ Defined in: @nimiq/core/lib/index.d.ts:76
 
 > `static` **fromBase32**(`base32`, `alphabet?`): `Uint8Array`
 
-Defined in: @nimiq/core/lib/index.d.ts:69
+Defined in: @nimiq/core/lib/index.d.ts:92
 
 #### Parameters
 
@@ -235,7 +235,7 @@ Defined in: @nimiq/core/lib/index.d.ts:69
 
 > `static` **fromBase64**(`base64`, `length?`): [`SerialBuffer`](SerialBuffer.md)
 
-Defined in: @nimiq/core/lib/index.d.ts:65
+Defined in: @nimiq/core/lib/index.d.ts:88
 
 #### Parameters
 
@@ -257,7 +257,7 @@ Defined in: @nimiq/core/lib/index.d.ts:65
 
 > `static` **fromBase64Url**(`base64`, `length?`): [`SerialBuffer`](SerialBuffer.md)
 
-Defined in: @nimiq/core/lib/index.d.ts:67
+Defined in: @nimiq/core/lib/index.d.ts:90
 
 #### Parameters
 
@@ -279,7 +279,7 @@ Defined in: @nimiq/core/lib/index.d.ts:67
 
 > `static` **fromHex**(`hex`, `length?`): [`SerialBuffer`](SerialBuffer.md)
 
-Defined in: @nimiq/core/lib/index.d.ts:71
+Defined in: @nimiq/core/lib/index.d.ts:94
 
 #### Parameters
 
@@ -301,7 +301,7 @@ Defined in: @nimiq/core/lib/index.d.ts:71
 
 > `static` **fromUtf8**(`str`): `Uint8Array`
 
-Defined in: @nimiq/core/lib/index.d.ts:73
+Defined in: @nimiq/core/lib/index.d.ts:96
 
 #### Parameters
 
@@ -319,7 +319,7 @@ Defined in: @nimiq/core/lib/index.d.ts:73
 
 > `static` **toBase32**(`buf`, `alphabet?`): `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:68
+Defined in: @nimiq/core/lib/index.d.ts:91
 
 #### Parameters
 
@@ -341,7 +341,7 @@ Defined in: @nimiq/core/lib/index.d.ts:68
 
 > `static` **toBase64**(`buffer`): `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:64
+Defined in: @nimiq/core/lib/index.d.ts:87
 
 #### Parameters
 
@@ -359,7 +359,7 @@ Defined in: @nimiq/core/lib/index.d.ts:64
 
 > `static` **toBase64Url**(`buffer`): `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:66
+Defined in: @nimiq/core/lib/index.d.ts:89
 
 #### Parameters
 
@@ -377,7 +377,7 @@ Defined in: @nimiq/core/lib/index.d.ts:66
 
 > `static` **toHex**(`buffer`): `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:70
+Defined in: @nimiq/core/lib/index.d.ts:93
 
 #### Parameters
 
@@ -395,7 +395,7 @@ Defined in: @nimiq/core/lib/index.d.ts:70
 
 > `static` **toUtf8**(`buf`): `string`
 
-Defined in: @nimiq/core/lib/index.d.ts:75
+Defined in: @nimiq/core/lib/index.d.ts:98
 
 #### Parameters
 
@@ -413,7 +413,7 @@ Defined in: @nimiq/core/lib/index.d.ts:75
 
 > `static` **xor**(`a`, `b`): `Uint8Array`
 
-Defined in: @nimiq/core/lib/index.d.ts:83
+Defined in: @nimiq/core/lib/index.d.ts:106
 
 #### Parameters
 

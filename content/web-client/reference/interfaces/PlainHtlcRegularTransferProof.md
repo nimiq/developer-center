@@ -78,4 +78,4 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:116
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:115
 
-The signer (also called the \"recipient\") of the HTLC
+The signer (also called the "recipient") of the HTLC

@@ -32,7 +32,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:1389
 
 ### computeBlake2b()
 
-> `static` **computeBlake2b**(`data`): `Uint8Array`
+> `static` **computeBlake2b**(`data`): `Uint8Array`\<`ArrayBuffer`\>
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:1398
 
@@ -50,13 +50,13 @@ Blake2b is used for example to compute a public key's address.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 
 ### computeNimiqArgon2d()
 
-> `static` **computeNimiqArgon2d**(`password`, `salt`, `iterations`, `derived_key_length`): `Uint8Array`
+> `static` **computeNimiqArgon2d**(`password`, `salt`, `iterations`, `derived_key_length`): `Uint8Array`\<`ArrayBuffer`\>
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:1411
 
@@ -91,13 +91,13 @@ password.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 
 ### computeNimiqArgon2id()
 
-> `static` **computeNimiqArgon2id**(`password`, `salt`, `iterations`, `derived_key_length`): `Uint8Array`
+> `static` **computeNimiqArgon2id**(`password`, `salt`, `iterations`, `derived_key_length`): `Uint8Array`\<`ArrayBuffer`\>
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:1424
 
@@ -132,13 +132,13 @@ password.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 
 ### computeSha256()
 
-> `static` **computeSha256**(`data`): `Uint8Array`
+> `static` **computeSha256**(`data`): `Uint8Array`\<`ArrayBuffer`\>
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:1430
 
@@ -154,13 +154,13 @@ Computes a 32-byte [SHA256] hash from the input data.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 
 ### computeSha512()
 
-> `static` **computeSha512**(`data`): `Uint8Array`
+> `static` **computeSha512**(`data`): `Uint8Array`\<`ArrayBuffer`\>
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:1436
 
@@ -176,4 +176,4 @@ Computes a 64-byte [SHA512] hash from the input data.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>

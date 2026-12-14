@@ -6,4 +6,4 @@
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:26
 
-Enum over all possible meanings of a transaction\'s recipient data.
+Enum over all possible meanings of a transaction's recipient data.
