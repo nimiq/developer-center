@@ -19,7 +19,7 @@ protocol upgrades.
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:177
 
-The validator\'s address, in user-friendly format.
+The validator's address, in user-friendly format.
 
 ***
 

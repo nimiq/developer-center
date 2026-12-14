@@ -2,7 +2,7 @@
 
 # Class: MnemonicUtils
 
-Defined in: @nimiq/core/lib/index.d.ts:252
+Defined in: @nimiq/core/lib/index.d.ts:275
 
 ## Constructors
 
@@ -20,7 +20,7 @@ Defined in: @nimiq/core/lib/index.d.ts:252
 
 > `static` **DEFAULT\_WORDLIST**: `string`[]
 
-Defined in: @nimiq/core/lib/index.d.ts:260
+Defined in: @nimiq/core/lib/index.d.ts:283
 
 The default English wordlist.
 
@@ -30,7 +30,7 @@ The default English wordlist.
 
 > `static` **ENGLISH\_WORDLIST**: `string`[]
 
-Defined in: @nimiq/core/lib/index.d.ts:256
+Defined in: @nimiq/core/lib/index.d.ts:279
 
 The English wordlist.
 
@@ -40,7 +40,7 @@ The English wordlist.
 
 > `static` **entropyToMnemonic**(`entropy`, `wordlist?`): `string`[]
 
-Defined in: @nimiq/core/lib/index.d.ts:264
+Defined in: @nimiq/core/lib/index.d.ts:287
 
 Converts an Entropy to a mnemonic.
 
@@ -64,7 +64,7 @@ Converts an Entropy to a mnemonic.
 
 > `static` **getMnemonicType**(`mnemonic`, `wordlist?`): [`MnemonicType`](../@nimiq/namespaces/MnemonicUtils/enumerations/MnemonicType.md)
 
-Defined in: @nimiq/core/lib/index.d.ts:295
+Defined in: @nimiq/core/lib/index.d.ts:318
 
 Gets the type of a mnemonic.
 
@@ -95,7 +95,7 @@ Throws if the menmonic is invalid.
 
 > `static` **isCollidingChecksum**(`entropy`): `boolean`
 
-Defined in: @nimiq/core/lib/index.d.ts:284
+Defined in: @nimiq/core/lib/index.d.ts:307
 
 Tests if a mnemonic can be both for a legacy Nimiq wallet and a BIP39 wallet.
 
@@ -115,7 +115,7 @@ Tests if a mnemonic can be both for a legacy Nimiq wallet and a BIP39 wallet.
 
 > `static` **mnemonicToEntropy**(`mnemonic`, `wordlist?`): [`Entropy`](Entropy.md)
 
-Defined in: @nimiq/core/lib/index.d.ts:268
+Defined in: @nimiq/core/lib/index.d.ts:291
 
 Converts a mnemonic to an Entropy.
 
@@ -139,7 +139,7 @@ Converts a mnemonic to an Entropy.
 
 > `static` **mnemonicToExtendedPrivateKey**(`mnemonic`, `password?`): [`ExtendedPrivateKey`](ExtendedPrivateKey.md)
 
-Defined in: @nimiq/core/lib/index.d.ts:280
+Defined in: @nimiq/core/lib/index.d.ts:303
 
 Converts a mnemonic to an extended private key.
 
@@ -165,7 +165,7 @@ Optionally takes a password to use for the seed derivation.
 
 > `static` **mnemonicToSeed**(`mnemonic`, `password?`): [`SerialBuffer`](SerialBuffer.md)
 
-Defined in: @nimiq/core/lib/index.d.ts:274
+Defined in: @nimiq/core/lib/index.d.ts:297
 
 Converts a mnemonic to a seed.
 

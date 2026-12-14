@@ -2,7 +2,7 @@
 
 # Enumeration: Type
 
-Defined in: @nimiq/core/lib/index.d.ts:200
+Defined in: @nimiq/core/lib/index.d.ts:223
 
 ## Enumeration Members
 
@@ -10,7 +10,7 @@ Defined in: @nimiq/core/lib/index.d.ts:200
 
 > **ENTROPY**: `2`
 
-Defined in: @nimiq/core/lib/index.d.ts:202
+Defined in: @nimiq/core/lib/index.d.ts:225
 
 ***
 
@@ -18,4 +18,4 @@ Defined in: @nimiq/core/lib/index.d.ts:202
 
 > **PRIVATE\_KEY**: `1`
 
-Defined in: @nimiq/core/lib/index.d.ts:201
+Defined in: @nimiq/core/lib/index.d.ts:224

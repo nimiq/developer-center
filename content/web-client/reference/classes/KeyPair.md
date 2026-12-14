@@ -89,7 +89,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:1461
 
 ### serialize()
 
-> **serialize**(): `Uint8Array`
+> **serialize**(): `Uint8Array`\<`ArrayBuffer`\>
 
 Defined in: @nimiq/core/types/wasm/web.d.ts:1489
 
@@ -97,7 +97,7 @@ Serializes the keypair to a byte array.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 

@@ -2,7 +2,7 @@
 
 # Class: Transaction
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2262
+Defined in: @nimiq/core/types/wasm/web.d.ts:2269
 
 Transactions describe a transfer of value, usually from the sender to the recipient.
 However, transactions can also have no value, when they are used to _signal_ a change in the staking contract.
@@ -18,7 +18,7 @@ Furthermore, transactions are only valid for 2 hours after their validity-start 
 
 > **new Transaction**(`sender`, `sender_type`, `sender_data`, `recipient`, `recipient_type`, `recipient_data`, `value`, `fee`, `flags`, `validity_start_height`, `network_id`): `Transaction`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2325
+Defined in: @nimiq/core/types/wasm/web.d.ts:2332
 
 Creates a new unsigned transaction that transfers `value` amount of luna (NIM's smallest unit)
 from the sender to the recipient, where both sender and recipient can be any account type,
@@ -101,21 +101,11 @@ given for contract creation transactions, or no data is given for signaling tran
 
 ## Properties
 
-### data
-
-> **data**: `Uint8Array`
-
-Defined in: @nimiq/core/types/wasm/web.d.ts:2373
-
-The transaction's data as a byte array.
-
-***
-
 ### fee
 
 > `readonly` **fee**: `bigint`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2377
+Defined in: @nimiq/core/types/wasm/web.d.ts:2388
 
 The transaction's fee in luna (NIM's smallest unit).
 
@@ -125,7 +115,7 @@ The transaction's fee in luna (NIM's smallest unit).
 
 > `readonly` **feePerByte**: `number`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2381
+Defined in: @nimiq/core/types/wasm/web.d.ts:2392
 
 The transaction's fee per byte in luna (NIM's smallest unit).
 
@@ -135,7 +125,7 @@ The transaction's fee per byte in luna (NIM's smallest unit).
 
 > `readonly` **flags**: [`TransactionFlag`](../enumerations/TransactionFlag.md)
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2387
+Defined in: @nimiq/core/types/wasm/web.d.ts:2398
 
 The transaction's flags: `0b1` = contract creation, `0b10` = signaling.
 Bit patterns outside the known variants collapse to `None`.
@@ -147,7 +137,7 @@ Inspect `toPlain().flags` for the raw value.
 
 > `readonly` **format**: [`TransactionFormat`](../enumerations/TransactionFormat.md)
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2391
+Defined in: @nimiq/core/types/wasm/web.d.ts:2402
 
 The transaction's [TransactionFormat](../enumerations/TransactionFormat.md).
 
@@ -157,19 +147,9 @@ The transaction's [TransactionFormat](../enumerations/TransactionFormat.md).
 
 > `readonly` **networkId**: `number`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2395
+Defined in: @nimiq/core/types/wasm/web.d.ts:2406
 
 The transaction's network ID.
-
-***
-
-### proof
-
-> **proof**: `Uint8Array`
-
-Defined in: @nimiq/core/types/wasm/web.d.ts:2399
-
-The transaction's signature proof as a byte array.
 
 ***
 
@@ -177,7 +157,7 @@ The transaction's signature proof as a byte array.
 
 > `readonly` **recipient**: [`Address`](Address.md)
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2403
+Defined in: @nimiq/core/types/wasm/web.d.ts:2418
 
 The transaction's recipient address.
 
@@ -187,7 +167,7 @@ The transaction's recipient address.
 
 > `readonly` **recipientType**: [`AccountType`](../enumerations/AccountType.md)
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2407
+Defined in: @nimiq/core/types/wasm/web.d.ts:2422
 
 The transaction's recipient [AccountType](../enumerations/AccountType.md).
 
@@ -197,7 +177,7 @@ The transaction's recipient [AccountType](../enumerations/AccountType.md).
 
 > `readonly` **sender**: [`Address`](Address.md)
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2411
+Defined in: @nimiq/core/types/wasm/web.d.ts:2426
 
 The transaction's sender address.
 
@@ -205,9 +185,9 @@ The transaction's sender address.
 
 ### senderData
 
-> `readonly` **senderData**: `Uint8Array`
+> `readonly` **senderData**: `Uint8Array`\<`ArrayBuffer`\>
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2415
+Defined in: @nimiq/core/types/wasm/web.d.ts:2430
 
 The transaction's sender data as a byte array.
 
@@ -217,7 +197,7 @@ The transaction's sender data as a byte array.
 
 > `readonly` **senderType**: [`AccountType`](../enumerations/AccountType.md)
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2419
+Defined in: @nimiq/core/types/wasm/web.d.ts:2434
 
 The transaction's sender [AccountType](../enumerations/AccountType.md).
 
@@ -227,7 +207,7 @@ The transaction's sender [AccountType](../enumerations/AccountType.md).
 
 > `readonly` **serializedSize**: `number`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2423
+Defined in: @nimiq/core/types/wasm/web.d.ts:2438
 
 The transaction's byte size.
 
@@ -237,7 +217,7 @@ The transaction's byte size.
 
 > `readonly` **validityStartHeight**: `number`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2427
+Defined in: @nimiq/core/types/wasm/web.d.ts:2442
 
 The transaction's validity-start height. The transaction is valid for 2 hours after this block height.
 
@@ -247,9 +227,77 @@ The transaction's validity-start height. The transaction is valid for 2 hours af
 
 > `readonly` **value**: `bigint`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2431
+Defined in: @nimiq/core/types/wasm/web.d.ts:2446
 
 The transaction's value in luna (NIM's smallest unit).
+
+## Accessors
+
+### data
+
+#### Get Signature
+
+> **get** **data**(): `Uint8Array`\<`ArrayBuffer`\>
+
+Defined in: @nimiq/core/types/wasm/web.d.ts:2380
+
+The transaction's data as a byte array.
+
+##### Returns
+
+`Uint8Array`\<`ArrayBuffer`\>
+
+#### Set Signature
+
+> **set** **data**(`value`): `void`
+
+Defined in: @nimiq/core/types/wasm/web.d.ts:2384
+
+Set the transaction's data
+
+##### Parameters
+
+###### value
+
+`Uint8Array`
+
+##### Returns
+
+`void`
+
+***
+
+### proof
+
+#### Get Signature
+
+> **get** **proof**(): `Uint8Array`\<`ArrayBuffer`\>
+
+Defined in: @nimiq/core/types/wasm/web.d.ts:2410
+
+The transaction's signature proof as a byte array.
+
+##### Returns
+
+`Uint8Array`\<`ArrayBuffer`\>
+
+#### Set Signature
+
+> **set** **proof**(`value`): `void`
+
+Defined in: @nimiq/core/types/wasm/web.d.ts:2414
+
+Set the transaction's signature proof.
+
+##### Parameters
+
+###### value
+
+`Uint8Array`
+
+##### Returns
+
+`void`
 
 ## Methods
 
@@ -257,7 +305,7 @@ The transaction's value in luna (NIM's smallest unit).
 
 > **\_\_getClassname**(): `string`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2265
+Defined in: @nimiq/core/types/wasm/web.d.ts:2272
 
 #### Returns
 
@@ -269,7 +317,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2265
 
 > **\[dispose\]**(): `void`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2264
+Defined in: @nimiq/core/types/wasm/web.d.ts:2271
 
 #### Returns
 
@@ -281,7 +329,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2264
 
 > **free**(): `void`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2263
+Defined in: @nimiq/core/types/wasm/web.d.ts:2270
 
 #### Returns
 
@@ -293,7 +341,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2263
 
 > **getContractCreationAddress**(): [`Address`](Address.md)
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2286
+Defined in: @nimiq/core/types/wasm/web.d.ts:2293
 
 Returns the address of the contract that is created with this transaction.
 
@@ -307,7 +355,7 @@ Returns the address of the contract that is created with this transaction.
 
 > **hash**(): `string`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2290
+Defined in: @nimiq/core/types/wasm/web.d.ts:2297
 
 Computes the transaction's hash, which is used as its unique identifier on the blockchain.
 
@@ -321,7 +369,7 @@ Computes the transaction's hash, which is used as its unique identifier on the b
 
 > **isValidAt**(`block_height`): `boolean`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2294
+Defined in: @nimiq/core/types/wasm/web.d.ts:2301
 
 Tests if the transaction is valid at the specified block height.
 
@@ -339,45 +387,45 @@ Tests if the transaction is valid at the specified block height.
 
 ### serialize()
 
-> **serialize**(): `Uint8Array`
+> **serialize**(): `Uint8Array`\<`ArrayBuffer`\>
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2329
+Defined in: @nimiq/core/types/wasm/web.d.ts:2336
 
 Serializes the transaction to a byte array.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 
 ### serializeContent()
 
-> **serializeContent**(): `Uint8Array`
+> **serializeContent**(): `Uint8Array`\<`ArrayBuffer`\>
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2333
+Defined in: @nimiq/core/types/wasm/web.d.ts:2340
 
 Serializes the transaction's content to be used for creating its signature.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 
 ### sign()
 
-> **sign**(`key_pair`, `inner_key_pair`): `void`
+> **sign**(`key_pair`, `inner_key_pair?`): `void`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2350
+Defined in: @nimiq/core/types/wasm/web.d.ts:2357
 
 Signs the transaction with the provided key pair. Automatically determines the format
 of the signature proof required for the transaction.
 
 For transactions to the staking contract (in-staking transactions), you can optionally provide
 an inner key pair that represents the staker or validator. This way the staker/validator and sender
-of a transaction can be different key pairs (addresses). If no inner key pair is provided, the outer
-key pair is used for both signatures.
+of a transaction can be different key pairs (addresses). If no inner key pair is provided (`undefined`
+or `null`), the outer key pair is used for both signatures.
 
 Throws when the transaction's recipient data is not valid data for an incoming staking
 transaction, or when an incoming staking transaction is not sent from a basic account or
@@ -392,7 +440,7 @@ a vesting contract.
 
 [`KeyPair`](KeyPair.md)
 
-##### inner\_key\_pair
+##### inner\_key\_pair?
 
 [`KeyPair`](KeyPair.md)
 
@@ -406,7 +454,7 @@ a vesting contract.
 
 > **toHex**(): `string`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2354
+Defined in: @nimiq/core/types/wasm/web.d.ts:2361
 
 Serializes the transaction into a HEX string.
 
@@ -420,7 +468,7 @@ Serializes the transaction into a HEX string.
 
 > **toPlain**(`genesis_block_number?`, `genesis_timestamp?`): [`PlainTransaction`](../interfaces/PlainTransaction.md)
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2358
+Defined in: @nimiq/core/types/wasm/web.d.ts:2365
 
 Creates a JSON-compatible plain object representing the transaction.
 
@@ -444,7 +492,7 @@ Creates a JSON-compatible plain object representing the transaction.
 
 > **verify**(`protocol_version`, `network_id?`): `void`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2369
+Defined in: @nimiq/core/types/wasm/web.d.ts:2376
 
 Verifies that a transaction has valid properties and a valid signature proof for the
 provided `protocol_version`.
@@ -475,7 +523,7 @@ Throws when the given networkId is unknown.
 
 > `static` **deserialize**(`bytes`): `Transaction`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2269
+Defined in: @nimiq/core/types/wasm/web.d.ts:2276
 
 Deserializes a transaction from a byte array.
 
@@ -495,7 +543,7 @@ Deserializes a transaction from a byte array.
 
 > `static` **fromAny**(`tx`): `Transaction`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2276
+Defined in: @nimiq/core/types/wasm/web.d.ts:2283
 
 Parses a transaction from a Transaction instance, a plain object, a hex string
 representation, or a byte array.
@@ -518,7 +566,7 @@ Throws when a transaction cannot be parsed from the argument.
 
 > `static` **fromPlain**(`plain`): `Transaction`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2282
+Defined in: @nimiq/core/types/wasm/web.d.ts:2289
 
 Parses a transaction from a plain object.
 
