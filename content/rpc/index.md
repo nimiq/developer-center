@@ -1,7 +1,7 @@
 ---
 icon: i-tabler:layout-grid
 title: Nimiq RPC Client
-description: Connect your backend services to the Nimiq blockchain with full access to blockchain data and operations through standard JSON-RPC and RESTful endpoints.
+description: Connect your backend services to the Nimiq blockchain with full access to blockchain data and operations through JSON-RPC over HTTP and WebSocket.
 navigation:
   title: Overview
   order: 1
@@ -40,6 +40,7 @@ description: Start experimenting with the Nimiq RPC API.
     title: Integrations
     description: Learn how to connect with a CLI, TypeScript, or HTTP
     icon: i-tabler:code
+    to: /rpc/integrations/raw
     variant: outline
     ---
     ::::
@@ -49,7 +50,7 @@ description: Start experimenting with the Nimiq RPC API.
 ::u-page-section
 ---
 headline: Why RPC API
-title: Perfect for backend integration
+title: Built for backend integration
 description: The Nimiq RPC API is ideal for servers, exchanges, analytics platforms, and any service needing reliable blockchain connectivity.
 ---
 
@@ -65,8 +66,8 @@ description: The Nimiq RPC API is ideal for servers, exchanges, analytics platfo
 
     ::::u-page-card
     ---
-    title: RESTful & JSON-RPC
-    description: Standard protocols for easy integration with any tech stack
+    title: JSON-RPC over HTTP & WebSocket
+    description: A standard protocol that works with any tech stack
     icon: i-tabler:api
     variant: outline
     ---
@@ -83,7 +84,7 @@ description: The Nimiq RPC API is ideal for servers, exchanges, analytics platfo
 
     ::::u-page-card
     ---
-    title: Comprehensive Methods
+    title: 120+ Methods
     description: 120+ RPC methods covering all blockchain operations
     icon: i-tabler:layers-linked
     variant: outline
@@ -101,9 +102,9 @@ description: The Nimiq RPC API is ideal for servers, exchanges, analytics platfo
 
     ::::u-page-card
     ---
-    title: Production Ready
-    description: High availability and performance
-    icon: i-tabler:server
+    title: Access Control
+    description: Limit methods and client IPs, and add basic auth and CORS rules
+    icon: i-tabler:lock
     variant: outline
     ---
     ::::
@@ -124,10 +125,10 @@ description: Discover the full range of RPC methods available for interacting wi
 | Category | Methods | Description |
 |:---|:---|:---|
 | **Blockchain** | `getBlockByNumber`, `getBlockByHash`, `getLatestBlock` | Access block data and chain state |
-| **Accounts** | `getAccountByAddress`, `getBalance` | Query account information and balances |
+| **Accounts** | `getAccountByAddress` | Query account information and balances |
 | **Transactions** | `getTransactionByHash`, `getTransactionsByAddress`, `sendRawTransaction` | Handle transaction operations |
 | **Validators** | `getValidators`, `getValidatorByAddress`, `getSlotAt` | Access validator and staking data |
-| **Network** | `getNetworkInfo`, `getEpochNumber` | Monitor network status and consensus |
+| **Network** | `getNetworkId`, `getPeerCount`, `getSyncStatus` | Monitor network status and consensus |
 
 ::u-button{to="/rpc/methods" label="View All RPC Methods" trailing-icon="i-tabler:arrow-up-right" color="primary" class="rounded-full"}
 ::

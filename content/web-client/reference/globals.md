@@ -90,6 +90,7 @@
 
 ## Type Aliases
 
+- [ArrayBufferUint8Array](type-aliases/ArrayBufferUint8Array.md)
 - [ConsensusState](type-aliases/ConsensusState.md)
 - [InitInput](type-aliases/InitInput.md)
 - [PlainAccount](type-aliases/PlainAccount.md)

@@ -2,7 +2,7 @@
 
 # Enumeration: TransactionFormat
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2589
+Defined in: @nimiq/core/types/wasm/web.d.ts:2604
 
 ## Enumeration Members
 
@@ -10,7 +10,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2589
 
 > **Basic**: `0`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2590
+Defined in: @nimiq/core/types/wasm/web.d.ts:2605
 
 ***
 
@@ -18,4 +18,4 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2590
 
 > **Extended**: `1`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2591
+Defined in: @nimiq/core/types/wasm/web.d.ts:2606

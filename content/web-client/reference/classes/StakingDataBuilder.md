@@ -2,7 +2,7 @@
 
 # Class: StakingDataBuilder
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2187
+Defined in: @nimiq/core/types/wasm/web.d.ts:2194
 
 The StakingDataBuilder class provides helper methods to easily create staking transaction data.
 To decode the data into plain objects, use `StakingContract.dataToPlain()`.
@@ -13,7 +13,7 @@ To decode the data into plain objects, use `StakingContract.dataToPlain()`.
 
 > **\[dispose\]**(): `void`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2190
+Defined in: @nimiq/core/types/wasm/web.d.ts:2197
 
 #### Returns
 
@@ -25,7 +25,7 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2190
 
 > **free**(): `void`
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2189
+Defined in: @nimiq/core/types/wasm/web.d.ts:2196
 
 #### Returns
 
@@ -35,9 +35,9 @@ Defined in: @nimiq/core/types/wasm/web.d.ts:2189
 
 ### addStake()
 
-> `static` **addStake**(`staker_address`): `Uint8Array`
+> `static` **addStake**(`staker_address`): `Uint8Array`\<`ArrayBuffer`\>
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2196
+Defined in: @nimiq/core/types/wasm/web.d.ts:2203
 
 Creates staking transaction data for adding stake to a staker.
 
@@ -51,15 +51,15 @@ Note: This data does not need to be signed seperately and can be used as-is.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 
 ### createStaker()
 
-> `static` **createStaker**(`delegation`): `Uint8Array`
+> `static` **createStaker**(`delegation`): `Uint8Array`\<`ArrayBuffer`\>
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2206
+Defined in: @nimiq/core/types/wasm/web.d.ts:2213
 
 Creates staking transaction data for creating a staker.
 
@@ -77,15 +77,15 @@ Note: The created data contains an empty signature proof. To add a valid proof:
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 
 ### removeStake()
 
-> `static` **removeStake**(): `Uint8Array`
+> `static` **removeStake**(): `Uint8Array`\<`ArrayBuffer`\>
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2212
+Defined in: @nimiq/core/types/wasm/web.d.ts:2219
 
 Creates staking transaction data for removing stake from the staking contract.
 
@@ -93,15 +93,15 @@ Attention: This is used as `senderData` in a transaction with the staking contra
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 
 ### retireStake()
 
-> `static` **retireStake**(`retire_stake`): `Uint8Array`
+> `static` **retireStake**(`retire_stake`): `Uint8Array`\<`ArrayBuffer`\>
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2224
+Defined in: @nimiq/core/types/wasm/web.d.ts:2231
 
 Creates staking transaction data for retiring stake.
 
@@ -121,15 +121,15 @@ Throws when the number given for `retire_stake` does not fit within a Coin value
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 
 ### setActiveStake()
 
-> `static` **setActiveStake**(`new_active_balance`): `Uint8Array`
+> `static` **setActiveStake**(`new_active_balance`): `Uint8Array`\<`ArrayBuffer`\>
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2236
+Defined in: @nimiq/core/types/wasm/web.d.ts:2243
 
 Creates staking transaction data for setting the active stake of a staker.
 
@@ -149,15 +149,15 @@ Throws when the number given for `new_active_balance` does not fit within a Coin
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 
 ### setProof()
 
-> `static` **setProof**(`data`, `proof`): `Uint8Array`
+> `static` **setProof**(`data`, `proof`): `Uint8Array`\<`ArrayBuffer`\>
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2240
+Defined in: @nimiq/core/types/wasm/web.d.ts:2247
 
 Sets the signature proof on the provided staking transaction data.
 
@@ -173,15 +173,15 @@ Sets the signature proof on the provided staking transaction data.
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
 
 ***
 
 ### updateStaker()
 
-> `static` **updateStaker**(`new_delegation`, `reactivate_all_stake`): `Uint8Array`
+> `static` **updateStaker**(`new_delegation`, `reactivate_all_stake`): `Uint8Array`\<`ArrayBuffer`\>
 
-Defined in: @nimiq/core/types/wasm/web.d.ts:2250
+Defined in: @nimiq/core/types/wasm/web.d.ts:2257
 
 Creates staking transaction data for updating a staker.
 
@@ -203,4 +203,4 @@ Note: The created data contains an empty signature proof. To add a valid proof:
 
 #### Returns
 
-`Uint8Array`
+`Uint8Array`\<`ArrayBuffer`\>
