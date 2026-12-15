@@ -35,15 +35,19 @@ Because a slot keeps a commitment to its whole history, a proof against an old w
 
 Nothing is ever thrown away, so a delay makes a proof longer rather than worthless. A fixed number of slots usually means eviction, where old entries are dropped and a proof built against one becomes worthless.
 
-What grows instead is the cost, and it grows at a steady rate. A proof picks up one extra node each time the buffer rotates. On the EVM network a header arrives about every minute and there are 1024 slots, so a rotation takes roughly 17 hours. Each extra node is 32 more bytes the mint has to send, and on Polygon a transaction's size sets its cost.
+What grows instead is the cost, and it grows at a steady rate. A proof picks up one extra node each time the buffer rotates. The EVM oracle has 1024 slots, so how long a rotation takes depends on how often it stores a header. An oracle that stores every macro block gets a header about every minute and rotates in roughly 17 hours. One that stores only election blocks, as on Ethereum, gets one about every 12 hours and rotates in about 1.4 years. Each extra node is 32 more bytes the mint has to send, and on Polygon a transaction's size sets its cost.
 
-For example, Alice mints right after her lock, and her proof carries no extra nodes. Bob mints three days after his lock. The buffer has rotated four times since, so his proof carries four extra nodes, which costs little. Charlie waits a year. His proof carries about 513 extra nodes and costs about 720,000 gas.
+For example, on Polygon, Alice mints right after her lock, and her proof carries no extra nodes. Bob mints three days after his lock. The buffer has rotated four times since, so his proof carries four extra nodes, which costs little. Charlie waits a year. His proof carries about 513 extra nodes and costs about 720,000 gas.
+
+On Polygon, where the oracle stores every macro block:
 
 | **Minted after** | **Cost of the proof** |
 | --- | --- |
 | Under 17 hours | Nothing extra. The proof is as short as it can be |
 | A year | About 513 extra nodes, about 720,000 gas |
 | About 7.9 years | It no longer fits. The mint exceeds Polygon's 128 KB transaction limit |
+
+On an oracle that stores only election blocks, the same growth is 720 times slower, so a mint a year after its lock still carries no extra node.
 
 This is an accepted limitation rather than an open problem. It affects only locks left unminted, and minting promptly avoids it entirely.
 
@@ -107,7 +111,7 @@ Reading a slot with `getEntry` returns the current value of the slot an index wa
 
 `EvmOracle` is a standalone Solidity contract, deployed separately from the bridge contract that reads it. Its public surface is declared in an `IOracle` interface, which the bridge contract compiles against.
 
-The Nimiq oracle stores any hash it is given. The EVM oracle is built for one kind of data, **Nimiq macro block headers**, and checks each one before storing it.
+The Nimiq oracle stores any hash it is given. The EVM oracle is built for one kind of data, **Nimiq macro block headers**, and checks each one before storing it. It stores them at a **header interval** fixed when it is deployed: every macro block, only the election blocks, or any whole number of batches in between that divides the epoch.
 
 It has two jobs, and neither of them is specific to the bridge. It knows Nimiq's header format and it carries bytes outward for whoever calls it, but it knows nothing about transfers, tokens or who is bridging. The same pair of oracles could serve a different pair of contracts without being changed.
 
@@ -118,13 +122,13 @@ The relayer sends headers to the EVM oracle one at a time with `submit`. A submi
 Before storing anything it checks that the header follows from the one before it:
 
 - the Nimiq network id in the header is the one this oracle serves
-- the height is exactly one batch above the last stored header, so headers cannot be skipped, reordered or replayed
+- the height is exactly one header interval above the last stored header, so headers cannot be skipped, reordered or replayed
 - the timestamp has not gone backwards
 - the parent election hash matches the last election block the oracle saw
 - the protocol version is either the current one, or one higher and on an election block
 - a header format is on record for that version, and the header's length matches it exactly
 
-The chain is rooted at an **anchor** election block, fixed when the contract is deployed. The anchor is not stored as a header; the first header's parent election hash has to be the anchor's hash. A deployment has to choose an anchor at or before the creation of the Nimiq bridge account it serves, because a lock in a block before the anchor can never be proved.
+The chain is rooted at an **anchor** election block, fixed when the contract is deployed. The anchor is not stored as a header; the first header's parent election hash has to be the anchor's hash. A deployment has to choose an anchor at or before the creation of the Nimiq bridge account it serves, because a lock in a block before the anchor can never be proved. The oracle refuses an anchor that is not an election block.
 
 These checks catch a relayer that is broken, out of order or pointed at the wrong network. They do not verify the validators' signatures on a header, so a submission is [not proof that a block exists](/bridge/security-and-trust#oracle-owners).
 
@@ -162,7 +166,7 @@ The number of slots is `WINDOW_SIZE`, a constant of 1024, rather than chosen at 
 
 The difference between `getEntry` and `entryAt` matters when building a proof. `getEntry` is bounded to the window and reverts with `EvmOracle: index too old` below it. `entryAt` reverts only for an index that has not been written yet, which makes it the one a mint proof resolves against.
 
-One function is on `EvmOracle` but not in `IOracle`. `getDataForHeight` returns the index and slot value for a given Nimiq height. Because submissions are strictly one batch apart, the index is computed from the height rather than searched for.
+One function is on `EvmOracle` but not in `IOracle`. `getDataForHeight` returns the index and slot value for a given Nimiq height. Because submissions are strictly one header interval apart, the index is computed from the height rather than searched for.
 
 ### The outbound forwarder
 

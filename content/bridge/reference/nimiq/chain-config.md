@@ -43,7 +43,7 @@ pub struct ChainConfig {
 | --- | --- | --- |
 | `chain_id` | `u32` | Identifies the other network. Must equal `source_chain_id`, and every record a release carries must name the same chain id |
 | `hash_function` | `AnyHash` | The hash function of the relayer's record tree, used for the leaf and every node of a release proof. `Blake2b`, `Sha256` or `Keccak256`. Must match the oracle's hash function |
-| `address_format` | `AddressFormat` | The address format of the other network, one of `Nimiq` or `Ethereum` (20 bytes), `Bitcoin` (20 to 64 bytes), or `Custom`. Used to check `source_contract` at creation |
+| `address_format` | `AddressFormat` | The address format of the other network, one of `Nimiq` or `Ethereum` (20 bytes), `Bitcoin` (20 to 64 bytes), or `Custom`. Used to check `source_contract` at creation. With `Ethereum`, the bridge also [checks the data of every lock](/bridge/reference/nimiq/bridge-contract#locks) |
 | `endianness` | `Endianness` | The byte order of the other network's encodings, `BigEndian` or `LittleEndian`. Informational only. No check reads it. The validation program's `LoadU64` and `LoadU32` operations name the byte order they read in |
 | `block_time` | `Duration` | The average time between blocks on the other network. Informational only. No check depends on it |
 | `validation_program` | `ValidationProgram` | The program that reads a burn record. See [the validation program](#the-validation-program) |

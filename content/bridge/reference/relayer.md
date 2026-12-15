@@ -17,13 +17,13 @@ Running one is covered in [run a relayer](/bridge/operating/run-a-relayer).
 
 ### Nimiq to EVM: headers
 
-The EVM oracle accepts only the macro block after the last one it holds. Every `polling_interval` seconds, the worker reads the height the EVM oracle holds and the node's newest macro block, fetches every newer header with `getRawMacroHeader`, and submits them in order. One header goes with `submit`. A backlog, after a stop, goes with `submitMany` in batches of up to `max_headers_per_submit`.
+The EVM oracle accepts only the header one [header interval](/bridge/reference/evm/oracle-contract#state) after the last one it holds: the next macro block, or the next election block for an oracle that stores only those. Every `polling_interval` seconds, the worker reads the height the EVM oracle holds and the node's newest block of those the oracle stores, fetches every newer header with `getRawMacroHeader`, and submits them in order. One header goes with `submit`. A backlog, after a stop, goes with `submitMany` in batches of up to `max_headers_per_submit`.
 
 - A rejected submission stores nothing, so the next round retries from the same height. When the oracle rejects one header in a batch, the headers before it still go in.
 - A submission not mined within two minutes is sent again, with a higher fee if the network's fees have risen past it.
-- On startup, the worker checks that the EVM oracle stores headers of the node's network, with the node's batch and epoch lengths. On a mismatch it stops.
+- On startup, the worker checks that the EVM oracle stores headers of the node's network, with the node's epoch length, a header interval that is a whole number of the node's batches, and an anchor that is an election block. On a mismatch it stops.
 
-The node must still hold every macro block the oracle has yet to receive. A node keeps them for `max_epochs_stored` epochs, about 12 hours each, so that setting decides how long the relayer can be stopped and still catch up.
+The node must still hold every header the oracle has yet to receive. A node keeps every election block, but the other macro blocks only for `max_epochs_stored` epochs, about 12 hours each. For an oracle that stores every macro block, that setting decides how long the relayer can be stopped and still catch up. An oracle that stores only election blocks has no such limit.
 
 ### EVM to Nimiq: burn records
 
@@ -54,7 +54,7 @@ The relayer reads one TOML file, passed with `--config`. The settings at the top
 | `database_path` | `./bridge-monitor-db` | The folder of the relayer's [database](#state). Created if it does not exist |
 | `evm_rpc_url` | Required | The EVM network's RPC endpoint. It must support the `finalized` block tag and point at one node, or at a pool that drops backends that fall behind. The relayer reads the newest block, the finalized block and the logs in separate calls, and a pool's backends can lag one another. It reads each of the newest 128 blocks on its own to catch a backend that lags, but not one more than 128 blocks behind |
 | `nimiq_rpc_url` | Required | The Nimiq node's RPC endpoint |
-| `evm_bridge_address` | None | `EvmBridge`. Read by the oracle verifier, not by the workers |
+| `evm_bridge_address` | None | `EvmBridge`. Checked at [startup](#when-it-stops) and served by [`GET /info`](#get-info). The oracle verifier also reads it. Neither worker uses it |
 | `nimiq_oracle_address` | Required by the burn direction | The Nimiq oracle, in its `NQ` form |
 | `log_level` | `info` | The log filter, for example `debug` or `evm_bridge_monitor=debug,hyper=info` |
 | `api_bind_address` | `0.0.0.0` | The address the [API](#api) listens on |
@@ -77,8 +77,9 @@ The burn direction.
 | `oracle_transaction_retry_count` | `1` | How many times an update not yet in a block is sent again |
 | `oracle_transaction_wait_secs` | `600` | Seconds an update is given per allowed attempt to be made final by a macro block. At least 60, at most 86,400 |
 
-`oracle_transaction_retry_count` and `oracle_transaction_wait_secs` can also be set at the top level of the file. A value there takes precedence over the one in `[evm_to_nimiq]`.
 | `reconciled_deep_reorgs` | None | The `current_hash` of each deep reorganization alarm an operator has reconciled. Those alarms are cleared at startup and not raised again |
+
+`oracle_transaction_retry_count` and `oracle_transaction_wait_secs` can also be set at the top level of the file. A value there takes precedence over the one in `[evm_to_nimiq]`.
 
 No setting changes how long a burn waits. The worker publishes a burn's root once the EVM node tags its block as `finalized`, so the node must support the `finalized` block tag.
 
@@ -93,10 +94,11 @@ The header direction.
 | `evm_private_key` | Required | The EVM oracle owner's private key |
 | `polling_interval` | `5` | Seconds between checks for new macro blocks |
 | `max_headers_per_submit` | `32` | The most headers one `submitMany` carries when catching up, at most 128 |
+| `nimiq_bridge_address` | None | The configured Nimiq bridge of [`GET /info`](#get-info), like `oracle_verifier.nimiq_bridge_address`. If both are set, they must name the same bridge |
 
 ### `[oracle_verifier]`
 
-Settings of the [oracle verifier](/bridge/operating/oracle-verifier), a separate auditing tool that reads the same file. The relayer does not use them.
+Settings of the [oracle verifier](/bridge/operating/oracle-verifier), a separate auditing tool that reads the same file. The relayer uses only `nimiq_bridge_address`, as the configured Nimiq bridge of [`GET /info`](#get-info).
 
 ## State
 
@@ -126,7 +128,7 @@ Deleting the database makes it start again from `start_block`.
 
 ## API
 
-The API reads the database and serves whichever workers run. With `api_username` and `api_password` set, every request needs Basic authentication. A request without it, or with wrong credentials, gets `401`:
+The API reads the database and serves whichever workers run. `GET /info` also reads the bridge's contracts on the EVM network. With `api_username` and `api_password` set, every request needs Basic authentication. A request without it, or with wrong credentials, gets `401`:
 
 ```bash
 curl -u operator:secret http://127.0.0.1:8080/root
@@ -140,9 +142,10 @@ The progress of both directions, and the deep reorganization alarms not yet reco
 
 | Field | Meaning |
 | --- | --- |
-| `submitted_height` | The last macro block the EVM oracle holds |
-| `nimiq_macro_height` | The node's newest macro block |
+| `submitted_height` | The last header the EVM oracle holds |
+| `nimiq_macro_height` | The node's newest block of those the EVM oracle stores. It trails the Nimiq head by up to one header interval, 12 hours on testnet for an oracle that stores only election blocks |
 | `backlog` | The headers between the two, not yet submitted |
+| `header_interval` | The EVM oracle's header interval |
 | `evm_scanned_block` | The last EVM block the burn direction has fully read |
 | `evm_latest_block` | The EVM network's newest block, at the last check |
 | `evm_final_block` | The newest block the EVM node tags as `finalized`, at the last check |
@@ -163,6 +166,7 @@ The header direction's fields are `null` before its first check, and the burn di
   "evm_finality_stalled": false,
   "evm_latest_block": 168,
   "evm_scanned_block": 166,
+  "header_interval": 32,
   "nimiq_macro_height": 264,
   "submitted_height": 264
 }
@@ -218,6 +222,38 @@ An answer holds at most 64 entries, in log order. A transaction with more burns 
 
 How the proof becomes the release's `merkleProof` is described in [build a release proof](/bridge/reference/rpc#build-a-release-proof).
 
+### `GET /info`
+
+The bridge the relayer serves, so that users and apps can find its contracts. EVM addresses are checksummed, and Nimiq addresses are in their `NQ` form.
+
+| Field | Meaning |
+| --- | --- |
+| `evm.chain_id` | The EVM network's chain id, as its node reports it |
+| `evm.bridge` | `EvmBridge`, the wNIM token. `null` without `evm_bridge_address` |
+| `evm.oracle` | The EVM oracle the header direction submits to, or without it, the one the burn direction reads |
+| `evm.header_interval` | The EVM oracle's header interval. A lock can be minted once the oracle stores the first header at or after it. `null` for an oracle without `headerInterval` |
+| `nimiq.network` | The Nimiq network the EVM oracle stores headers of |
+| `nimiq.bridge` | The Nimiq bridge that `EvmBridge` names, or without `evm_bridge_address`, the configured one. `null` if there is neither |
+| `nimiq.oracle` | `nimiq_oracle_address`, or `null` |
+
+```json
+{
+  "evm": {
+    "chain_id": 11155111,
+    "bridge": "0x1eb1b67484a14E0d445DFBac3cC7578c7711B28A",
+    "oracle": "0xb8fd24458da759EA41c41c6430AD7C6724342C05",
+    "header_interval": 43200
+  },
+  "nimiq": {
+    "network": "TestAlbatross",
+    "bridge": "NQ95 SX3Y PXNF G6KN BE11 E5JJ NL28 1U5N CM3R",
+    "oracle": "NQ34 S5A4 KAR8 4D36 RYA0 7BN5 9BCM DJPM QFGM"
+  }
+}
+```
+
+The chain id and the oracle's network and header interval are read at startup. The owner of `EvmBridge` can change its oracle, Nimiq bridge and network while the relayer runs, so the relayer reads them again every polling interval. While they are set in a way the relayer would refuse at startup, `/info` answers `503` with the reason, and both workers keep running.
+
 ## When it stops
 
 The relayer refuses to start when:
@@ -225,6 +261,11 @@ The relayer refuses to start when:
 - Only one of `api_username` and `api_password` is set.
 - The configuration still sets `confirmation_blocks`.
 - The EVM network is not one the bridge runs on: Ethereum (1), Ethereum Sepolia (11155111), Polygon (137) or Polygon Amoy (80002).
+- A configured EVM address holds no contract, or the EVM oracle address holds no EVM oracle.
+- The burn direction runs, and its `network` is not the network the EVM oracle stores headers of.
+- `evm_bridge_address` is set, and `EvmBridge` names no Nimiq bridge, uses another EVM oracle than a running worker, or bridges to another Nimiq network than the EVM oracle's or another Nimiq bridge than the configured one.
+
+These checks cover the EVM network only. Nothing checks that the Nimiq bridge exists, or that it uses `nimiq_oracle_address`.
 
 The burn direction also waits to start until the EVM node marks a block as finalized.
 
@@ -232,7 +273,7 @@ Once running, the workers retry whatever retrying can fix: an unreachable node, 
 
 The header direction stops when:
 
-- The EVM oracle stores headers of another network, or other batch or epoch lengths, than the node.
+- The EVM oracle stores headers of another network or epoch length than the node's, has a header interval that is not a whole number of the node's batches, or has an anchor that is not an election block.
 - The database was written for another chain.
 - The configured EVM oracle address holds no EVM oracle.
 - The EVM oracle owner key does not own the EVM oracle, or ownership moved while it ran.
@@ -249,7 +290,7 @@ Either direction stops when a write fails after its oracle has changed owner.
 The log names the reason, for example:
 
 ```
-ERROR evm_bridge_monitor: Exiting error="The Nimiq->EVM worker stopped: The configured EVM oracle address holds no EvmOracle: 0x1eb1b67484a14e0d445dfbac3cc7578c7711b28a does not answer the oracle's network ID: Contract call reverted with data: 0x"
+ERROR evm_bridge_monitor: Error error="The configured EVM oracle address holds no EvmOracle: 0x1eb1b67484a14e0d445dfbac3cc7578c7711b28a does not answer the EVM oracle's network ID: Contract call reverted with data: 0x"
 ```
 
 Because it exits instead of waiting, run it under a supervisor that restarts it or reports the exit.

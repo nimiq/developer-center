@@ -9,7 +9,7 @@ navigation:
 
 # Run a relayer
 
-The relayer carries what each network needs to know about the other. In one direction it submits every Nimiq macro block header to the EVM oracle, which is what minting wNIM is proven against. In the other it reads the burn records forwarded through the EVM oracle and writes their root to the Nimiq oracle, which is what releasing NIM is proven against. Without it, the contracts exist but nothing crosses. To understand what the relayer can and cannot do, read about [oracles](/bridge/how-it-works/oracles).
+The relayer carries what each network needs to know about the other. In one direction it submits Nimiq block headers to the EVM oracle, which is what minting wNIM is proven against: every macro block header on Amoy, and only election block headers on Sepolia. In the other it reads the burn records forwarded through the EVM oracle and writes their root to the Nimiq oracle, which is what releasing NIM is proven against. Without it, the contracts exist but nothing crosses. To understand what the relayer can and cannot do, read about [oracles](/bridge/how-it-works/oracles).
 
 This guide starts from a bridge deployed with [deploy a bridge](/bridge/operating/deploy-a-bridge). It works with Polygon Amoy and Ethereum Sepolia, whichever you chose there. The commands read your network's values from `bridge.env`, and where the two networks behave differently, the guide gives both. It ends with a test transfer in both directions and the checks of a working bridge.
 
@@ -17,8 +17,8 @@ This guide starts from a bridge deployed with [deploy a bridge](/bridge/operatin
 
 - **The contracts are deployed.** All seven steps of [deploy a bridge](/bridge/operating/deploy-a-bridge) are done, and `~/nimiq-bridge/bridge.env` holds their values.
 - **The node is running** in the node terminal. The relayer uses the same node as the deployment.
-- **The relayer starts soon after the EVM oracle.** The relayer submits every macro block header from the oracle's anchor on, and the node keeps them only for `max_epochs_stored` epochs, about two days with the node configuration of the deploy guide.
-- **The EVM relayer key has gas**, POL on Amoy or ETH on Sepolia, for as long as the relayer runs. It pays for a header submission at every Nimiq macro block, and the testnet produces one about every minute. [Fund the keys](/bridge/operating/deploy-a-bridge#fund-the-keys) gives the amounts and how to check the key's balance.
+- **On Amoy, the relayer starts soon after the EVM oracle.** The oracle stores every macro block header from its anchor on, and the node keeps them only for `max_epochs_stored` epochs, about two days with the node configuration of the deploy guide. On Sepolia, the oracle stores only election blocks, which the node keeps, so the relayer can start later.
+- **The EVM relayer key has gas**, POL on Amoy or ETH on Sepolia, for as long as the relayer runs. It pays for every header it submits, one a minute on Amoy and two a day on Sepolia. [Fund the keys](/bridge/operating/deploy-a-bridge#fund-the-keys) gives the amounts and how to check the key's balance.
 
 ## 1. Build the relayer
 
@@ -73,7 +73,7 @@ The last command shows the file. Every value must be filled in. An empty `""` me
 | `api_bind_address`, `api_port` | Where the relayer serves its [API](/bridge/reference/relayer#api) |
 | `[evm_to_nimiq]` | The burn direction. `nimiq_oracle_private_key` signs every update to the Nimiq oracle and must be the oracle's owner. `start_block` is the EVM block the relayer starts reading at on its first run |
 | `[nimiq_to_evm]` | The header direction. `evm_private_key` signs every header submission and must be the EVM oracle's owner |
-| `[oracle_verifier]` | `nimiq_bridge_address` is read by the oracle verifier, a separate auditing tool. The relayer itself does not use it |
+| `[oracle_verifier]` | `nimiq_bridge_address` is read by the oracle verifier, a separate auditing tool. The relayer checks it against `EvmBridge` at startup and serves it on its [`/info`](/bridge/reference/relayer#get-info) endpoint |
 
 The burn direction publishes a burn's root once the EVM node marks the burn's block as finalized. The RPC endpoint in `evm_rpc_url` must support the `finalized` block tag, which the public endpoints in `bridge.env` do. A public endpoint is fine for a test. For a relayer that keeps running, use an endpoint that answers from one node, as the [relayer reference](/bridge/reference/relayer#configuration) explains.
 
@@ -85,9 +85,9 @@ In the relayer terminal, start the relayer and leave it running:
 cargo run --release --bin evm-bridge-monitor -- --config ~/nimiq-bridge/relayer.toml
 ```
 
-On startup it checks that the EVM oracle was deployed for the node's network, with the same number of blocks per batch and batches per epoch as the node. If any of them differ, it exits. Once running, it logs each header submission, for example `Submitted Nimiq macro headers to the EVM oracle headers=1 submitted_height=...`.
+On startup it checks that the EVM oracle was deployed for the node's network: the same network id and epoch length, a header interval that is a whole number of the node's batches, and an anchor that is an election block. It also checks that the relayer's key owns the oracle. If a check fails, it exits with a message that names it. Once running, it logs each header submission, for example `Submitted Nimiq macro headers to the EVM oracle headers=1 submitted_height=...`.
 
-If it exits with an error that the node no longer has a macro block, the node has already dropped the headers after the anchor. The bridge then needs a new EVM oracle on a newer anchor, as in [recover a relayer that stopped for too long](/bridge/operating/operator-actions#recover-a-relayer-that-stopped-for-too-long).
+On Amoy, if it exits with an error that the node no longer has a macro block, the node has already dropped the headers after the anchor. The bridge then needs a new EVM oracle on a newer anchor, as in [recover a relayer that stopped for too long](/bridge/operating/operator-actions#recover-a-relayer-that-stopped-for-too-long).
 
 ## 4. Check the relay
 
@@ -107,12 +107,13 @@ curl -s http://127.0.0.1:8080/relay-status
   "evm_finality_stalled": false,
   "evm_latest_block": 54813137,
   "evm_scanned_block": 54813135,
+  "header_interval": 60,
   "nimiq_macro_height": 3508290,
   "submitted_height": 3508290
 }
 ```
 
-`submitted_height` is the last macro block header the EVM oracle holds, `nimiq_macro_height` is the node's newest macro block, and `backlog` is the number of headers still to submit. Right after startup the relayer catches up from the anchor. Once `backlog` stays at 0, the relay is current.
+`header_interval` is the oracle's header interval, `60` on Amoy and `43200` on Sepolia. `submitted_height` is the last header the EVM oracle holds, and `nimiq_macro_height` is the node's newest block of those the oracle stores: the newest macro block on Amoy, the newest election block on Sepolia. `backlog` is the number of headers still to submit. Right after startup the relayer catches up from the anchor. Once `backlog` stays at 0, the relay is current.
 
 The other fields describe the burn direction. `evm_scanned_block` is the last EVM block the relayer has read for burns, and it follows `evm_final_block`, the newest block the EVM node marks as finalized. `evm_finality_lag` is how far that trails the newest block: a few blocks on Amoy, and usually 64 to 96 on Sepolia, because Ethereum finalizes blocks in groups of 32. If `evm_finality_stalled` is `true`, the EVM network has stopped finalizing blocks, and burns wait until it starts again. `deep_reorg_alarms` must stay empty. An entry means a finalized EVM block was replaced after the relayer had read it.
 
@@ -172,11 +173,11 @@ The command prints the transaction hash in `data`. Add it to `bridge.env`, so th
 export LOCK_TX=c8c7623383d42619f9f1ae2b916b5413bbce7a526ac9f5ad046d36207a6ff596
 ```
 
-Nimiq does not check the lock data. A lock with a malformed destination, or with a nonce already minted, can never be minted. A lock whose nonce skips ahead waits until the missing nonces are minted. [Lock and mint](/bridge/how-it-works/lock-and-mint#the-nonce-is-sequential) explains why.
+The network refuses lock data that `EvmBridge` could never mint: data that is not 56 bytes, nonce 0, the zero address as destination, or another chain or `EvmBridge` than the bridge's. The command still prints a hash, but such a lock never lands in a block. It cannot check the nonce against the EVM network, though. A lock with a nonce already minted can never be minted, and a lock whose nonce skips ahead waits until the missing nonces are minted. [Lock and mint](/bridge/how-it-works/lock-and-mint#the-nonce-is-sequential) explains why.
 
 ### Wait for the proof block
 
-The mint is proven against the first macro block after the lock. The next commands read values from the node's JSON-RPC server, so define a short function for it first:
+The mint is proven against the first header the EVM oracle stores after the lock: the next macro block on Amoy, or the election block that closes the lock's epoch on Sepolia. The next commands read values from the node's JSON-RPC server, so define a short function for it first:
 
 ```bash
 rpc() {
@@ -185,23 +186,36 @@ rpc() {
 }
 ```
 
-A function, like a variable, exists only in the terminal where it was defined. A few seconds after the lock, once it is in a block, read the lock's block, then the macro block after it. The `echo` line must print a number. If it prints `null`, the lock is not in a block yet, so run the block again:
+A function, like a variable, exists only in the terminal where it was defined. A few seconds after the lock, once it is in a block, read the lock's block, then the proof block after it. Run the block for your network only. The `echo` line must print a number. If it prints `null`, the lock is not in a block yet, so run the block again:
 
-```bash
+::code-group
+
+```bash [Polygon Amoy]
 source ~/nimiq-bridge/bridge.env
 LOCK_BLOCK=$(rpc getTransactionByHash "[\"$LOCK_TX\"]" | jq -r .result.data.blockNumber)
 PROOF_BLOCK=$(rpc getMacroBlockAfter "[$LOCK_BLOCK]" | jq -r .result.data)
 echo "$PROOF_BLOCK"
 ```
 
+```bash [Ethereum Sepolia]
+source ~/nimiq-bridge/bridge.env
+LOCK_BLOCK=$(rpc getTransactionByHash "[\"$LOCK_TX\"]" | jq -r .result.data.blockNumber)
+PROOF_BLOCK=$(rpc getElectionBlockAfter "[$LOCK_BLOCK]" | jq -r .result.data)
+echo "$PROOF_BLOCK"
+```
+
+::
+
 These values and the ones in the next sections are only needed for the transfer, so they stay in the terminal and do not go into `bridge.env`.
 
-Wait until the relayer has submitted that block. The following command prints nothing and returns to the prompt once it has, which on testnet takes about a minute:
+Wait until the relayer has submitted that block. The following command prints nothing and returns to the prompt once it has. That takes about a minute on Amoy, and up to 12 hours on Sepolia, until the lock's epoch closes:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
 until curl -s http://127.0.0.1:8080/relay-status | jq -e ".submitted_height >= $PROOF_BLOCK" > /dev/null; do sleep 5; done
 ```
+
+If the terminal closes while you wait, define `rpc` again and rerun the two blocks above before you continue.
 
 ### Mint
 
@@ -221,7 +235,7 @@ echo "$ORACLE_INDEX"
 
 `--query-size 10000` reads the logs in ranges of 10,000 blocks, because many RPC endpoints refuse larger ranges. If yours allows fewer, use a smaller number.
 
-The last argument of `mint` is a [ring segment](/bridge/reference/evm/oracle-contract#rebuilding-a-ring-segment), the path from the header's hash to the value its oracle slot holds now. The oracle has 1,024 slots and reuses them in order. While it has stored fewer than 1,024 headers, no slot has been written twice, and the ring segment is a single zero hash. On testnet that lasts about 17 hours after the oracle's deployment. After that, the ring segment has to be built from the oracle's `Submitted` events, as the linked section describes.
+The last argument of `mint` is a [ring segment](/bridge/reference/evm/oracle-contract#rebuilding-a-ring-segment), the path from the header's hash to the value its oracle slot holds now. The oracle has 1,024 slots and reuses them in order. While it has stored fewer than 1,024 headers, no slot has been written twice, and the ring segment is a single zero hash. That lasts about 17 hours after the oracle's deployment on Amoy, and about 1.4 years on Sepolia. After that, the ring segment has to be built from the oracle's `Submitted` events, as the linked section describes.
 
 The mint is sent by the destination key, so its address needs gas at this point. Check how many headers the oracle has stored, then mint:
 
@@ -314,7 +328,7 @@ Each item lists the command that checks it. A few seconds after the release, run
 
 | Check | Command | Expected |
 | --- | --- | --- |
-| The relayer is running and current | `curl -s http://127.0.0.1:8080/relay-status` | `backlog` is 0 and `submitted_height` keeps rising |
+| The relayer is running and current | `curl -s http://127.0.0.1:8080/relay-status` | `backlog` is 0, and `submitted_height` rises with each header the oracle stores |
 | The bridge contract holds what is still on the EVM network | `./target/release/nimiq-rpc get "$NIMIQ_BRIDGE"` | `balance` is the creation deposit plus 50,000 luna: 1 NIM locked, 0.5 NIM released |
 | 0.5 wNIM remain on the EVM network | `cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "balanceOf(address)(uint256)" "$EVM_DESTINATION"` | `50000`, which is 0.5 wNIM at 5 decimals |
 | The mint nonce moved on | `cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "mintNonces(address)(uint64)" "$EVM_DESTINATION"` | `1` |
@@ -323,4 +337,4 @@ Each item lists the command that checks it. A few seconds after the release, run
 
 ## Restarts
 
-The relayer keeps its progress in its [database](/bridge/reference/relayer#state), so a stopped relayer can be started again with the same command. It resumes where it stopped and submits the headers it missed. A relayer stopped for longer than the node keeps macro blocks needs the [recovery in operator actions](/bridge/operating/operator-actions#recover-a-relayer-that-stopped-for-too-long).
+The relayer keeps its progress in its [database](/bridge/reference/relayer#state), so a stopped relayer can be started again with the same command. It resumes where it stopped and submits the headers it missed. On Amoy, a relayer stopped for longer than the node keeps macro blocks needs the [recovery in operator actions](/bridge/operating/operator-actions#recover-a-relayer-that-stopped-for-too-long).

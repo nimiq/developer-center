@@ -64,9 +64,23 @@ No transaction withdraws the creation deposit, and a bridge contract is never re
 
 ## Locks
 
-Any ordinary transaction to a bridge contract is a lock. Its value is added to the balance, and the transaction count increases by one. Nimiq does not read a lock's `recipient_data`. The layout the EVM bridge contract expects is described in [lock and mint](/bridge/how-it-works/lock-and-mint), and it is only enforced when the mint is attempted.
+Any ordinary transaction to a bridge contract is a lock. Its value is added to the balance, and the transaction count increases by one.
 
-Signaling transactions to a bridge contract are invalid.
+A bridge contract whose chain configuration has the `Ethereum` [address format](/bridge/reference/nimiq/chain-config#where-it-lives) reads each lock's `recipient_data` as the 56 bytes `EvmBridge` mints from, laid out as in [lock and mint](/bridge/how-it-works/lock-and-mint). It refuses a lock that `EvmBridge` could never mint:
+
+| Lock | Reason given |
+| --- | --- |
+| Its data is not 56 bytes long | `the lock carries 12 bytes of data, not 56` |
+| Its nonce is 0 | `the lock's nonce is 0, but mint nonces start at 1` |
+| Its destination is the zero address | `the lock's destination is the zero address` |
+| It names a chain id other than `source_chain_id` | `the lock names EVM chain 1, but the bridge serves chain 80002` |
+| It names an `EvmBridge` other than the configuration's `source_contract` | `the lock names EVM bridge …, but the bridge's source contract is …` |
+
+The mempool refuses such a lock with `Transaction is a lock that cannot be minted:` followed by the reason. If a block includes one anyway, it is a failed transaction. The sender pays the fee and keeps the value, and the contract is unchanged.
+
+The contract does not check that the nonce is the destination's next one, because only the EVM network holds the destination's nonces. A bridge contract with another address format reads no lock data.
+
+Signaling transactions to a bridge contract are invalid, including a creation with the signaling flag.
 
 ## Releases
 

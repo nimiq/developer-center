@@ -20,7 +20,7 @@ Each round runs every check below. A check that cannot complete, for example bec
 | Check | What it compares | Alarm when |
 | --- | --- | --- |
 | Nimiq oracle | Every value written to the Nimiq oracle, read from its update transactions, with the record tree rebuilt from the EVM oracle's `DataForwarded` logs | A written root is the root of no prefix of the real records, or the updates do not add up to the slots the oracle holds |
-| EVM oracle headers | Every block hash the EVM oracle stores with the Nimiq block at that height | A stored hash is not the Nimiq block's hash, a stored height is past the Nimiq chain, or the oracle stores headers of another network, batch length or epoch length than the node's. In that last case no header is compared |
+| EVM oracle headers | Every block hash the EVM oracle stores with the Nimiq block at that height | A stored hash is not the Nimiq block's hash, a stored height is past the Nimiq chain, or the oracle stores headers of another network or epoch length than the node's, or at a header interval that is not a whole number of the node's batches dividing the epoch. In that last case no header is compared |
 | EVM oracle slots | The slots the EVM oracle holds with its `Submitted` logs, folded again | They differ |
 | Bridge wiring | The oracle, Nimiq bridge, network id and decimals `EvmBridge` is set to | `EvmBridge` mints against another oracle, another Nimiq bridge or another network, or wNIM does not have 5 decimals |
 | Lock parsers | The protocol versions the EVM oracle accepts with the lock parsers `EvmBridge` has | A version the oracle accepts has no lock parser, so its locks cannot be minted |
@@ -53,7 +53,7 @@ index_history = true
 
 It reads every update ever sent to the Nimiq oracle and every lock ever sent to the bridge contract, back to their creation. A history node keeps every transaction. A full node, such as the one in [deploy a bridge](/bridge/operating/deploy-a-bridge), drops the transactions of epochs older than `max_epochs_stored`. Once the oracle's first updates are older than that, the Nimiq oracle check cannot complete, with an error that the node's history holds fewer values than the oracle has written, and the mints of older locks are not judged. The other checks still run.
 
-Every node, a history node included, also drops the blocks of epochs older than `max_epochs_stored`, except the election blocks. The default is 1. The verifier compares a stored EVM oracle header only with a block the node still holds, so a higher `max_epochs_stored` in the same section lets it compare more headers, at the cost of disk space.
+Every node, a history node included, also drops the blocks of epochs older than `max_epochs_stored`, except the election blocks. The default is 1. The verifier compares a stored EVM oracle header only with a block the node still holds. On Amoy, where the EVM oracle stores every macro block, a higher `max_epochs_stored` in the same section lets it compare more headers, at the cost of disk space. On Sepolia, the oracle stores only election blocks, so the node holds the block of every header it stores.
 
 ### An EVM RPC endpoint
 
@@ -143,7 +143,7 @@ The first round also raises an alarm for each configuration change the deploymen
 
 ## 3. Run it regularly
 
-Run it every few hours. A stored EVM oracle header is compared only while the Nimiq node still holds its block, which with the default `max_epochs_stored` is at least one epoch, about 12 hours. A round every few hours compares every header while it can be compared.
+Run it every few hours. On Amoy, a stored EVM oracle header is compared only while the Nimiq node still holds its block, which with the default `max_epochs_stored` is at least one epoch, about 12 hours. A round every few hours compares every header while it can be compared.
 
 Either set `watch_interval` in `[oracle_verifier]` to the seconds between rounds, which keeps the verifier running, or leave it unset and start a round from cron or a process supervisor, which can act on the exit code.
 

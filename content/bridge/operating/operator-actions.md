@@ -135,16 +135,18 @@ A few seconds after the last withdrawal, check the oracle again with the same `g
 
 ## Recover a relayer that stopped for too long
 
-While the relayer is stopped, nothing is lost, but nothing moves. Locks wait for their headers, and burns wait for their roots. A relayer that was stopped for less than the node keeps old blocks needs nothing more than a restart, as in [restarts](/bridge/operating/run-a-relayer#restarts). It submits the headers it missed and catches up.
+While the relayer is stopped, nothing moves. Locks wait for their headers, and burns wait for their roots. A relayer that was stopped for less than the node keeps old blocks needs nothing more than a restart, as in [restarts](/bridge/operating/run-a-relayer#restarts). It submits the headers it missed and catches up.
 
-The node keeps the macro blocks between election blocks for `max_epochs_stored` epochs, set in `~/.nimiq/client.toml`. An epoch is about 12 hours. To ride out a longer outage, raise `max_epochs_stored` before it happens, to cover the longest stop you want to survive. Running the relayer under a supervisor that restarts it, and that reports when it stops, keeps any outage well within that window, so the recovery below is a last resort.
+The node keeps the macro blocks between election blocks for `max_epochs_stored` epochs, set in `~/.nimiq/client.toml`. An epoch is about 12 hours. That limit matters only for an EVM oracle that stores every macro block, as on Amoy. On Sepolia, the oracle stores only election blocks, which the node never drops, so after a stop of any length a restart is enough, and the recovery below is never needed.
 
-Keep gas on the EVM relayer key, POL on Amoy or ETH on Sepolia. It pays for a header submission at every macro block. Once it runs out, the relayer keeps running but submits no header, and logs `Failed to submit Nimiq macro headers to the EVM oracle` at every attempt. After the key is topped up, it continues where it stopped.
+On Amoy, to ride out a longer outage, raise `max_epochs_stored` before it happens, to cover the longest stop you want to survive. Running the relayer under a supervisor that restarts it, and that reports when it stops, keeps any outage well within that window, so the recovery below is a last resort.
 
-If the relayer was stopped for longer, it exits with an error that names a block the node no longer has:
+Keep gas on the EVM relayer key, POL on Amoy or ETH on Sepolia. It pays for every header the relayer submits. Once it runs out, the relayer keeps running but submits no header, and logs `Failed to submit Nimiq macro headers to the EVM oracle` at every attempt. After the key is topped up, it continues where it stopped.
+
+On Amoy, if the relayer was stopped for longer, it exits with an error that names a block the node no longer has:
 
 ```
-ERROR evm_bridge_monitor: Exiting error="The Nimiq->EVM worker stopped: The Nimiq node no longer has macro block 3510810, the next header the EVM oracle accepts. ..."
+ERROR evm_bridge_monitor: Error error="The Nimiq->EVM worker stopped: The Nimiq node no longer has macro block 3510810, the next header the EVM oracle accepts. ..."
 ```
 
 The EVM oracle cannot advance past that block. The bridge moves again with a new EVM oracle, anchored where the node still holds every macro block, and `EvmBridge` pointed at it.
@@ -153,7 +155,7 @@ The EVM oracle cannot advance past that block. The bridge moves again with a new
 This applies only after the relayer stayed stopped longer than the node keeps macro blocks. In that case, two kinds of transfers can be left behind by the recovery:
 
 - Locks made before the new anchor and not yet minted can no longer be minted, because the new EVM oracle holds no header before its anchor. A proof saved earlier does not help. Their NIM stays in the Nimiq bridge contract.
-- Burns made around the switch may never be released. The relayer reads burns from one EVM oracle at a time, so a burn forwarded to the old oracle that it had not read yet, or one forwarded to the new oracle before the relayer switched, can be skipped.
+- Burns forwarded to the old oracle that the relayer had not read before it stopped may never be released. The relayer reads burns from one EVM oracle at a time, and after the switch it reads only the new one.
 ::
 
 ### 1. Find the new anchor
@@ -188,8 +190,8 @@ source ~/nimiq-bridge/bridge.env
 NEW_ANCHOR_HEADER=0x$(./target/release/nimiq-rpc raw-macro-header "$NEW_ANCHOR" | tr -d '[:space:]')
 cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_RELAYER_KEY" --json \
   --create "$(jq -r .bytecode "$INTEROP/evm/oracle/artifacts/contracts/2_EvmOracle.sol/EvmOracle.json")" \
-  "constructor(bytes,(uint16,uint16,uint16,uint16,uint16,uint16),uint32,uint16,uint8)" \
-  "$NEW_ANCHOR_HEADER" "(371,3,11,51,243,307)" "$BLOCKS_PER_BATCH" "$BATCHES_PER_EPOCH" "$NIMIQ_NETWORK_ID" \
+  "constructor(bytes,(uint16,uint16,uint16,uint16,uint16,uint16),uint32,uint32,uint32,uint8)" \
+  "$NEW_ANCHOR_HEADER" "(371,3,11,51,243,307)" "$GENESIS_BLOCK_NUMBER" "$BLOCKS_PER_EPOCH" "$HEADER_INTERVAL" "$NIMIQ_NETWORK_ID" \
   | jq -r .contractAddress
 ```
 
@@ -207,26 +209,24 @@ cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DEPLOYER_KEY" \
 
 ### 4. Switch the relayer to the new oracle
 
-In the relayer terminal, replace the old oracle's address in `relayer.toml` with the new one. The `grep` line must print the new address twice:
+A relayer database belongs to one EVM oracle. The relayer reads burns, and a relayer that reads burns refuses to run on a database written for another EVM oracle. So the relayer moves to the new oracle with a new database, in a new folder. The relayer on the new database does not serve the proofs of burns forwarded to the old oracle. Those proofs can still be rebuilt from public chain data, as [security and trust](/bridge/security-and-trust#guarantees) explains.
+
+In the relayer terminal, replace the old oracle's address in `relayer.toml` with the new one, and the database folder with a new one. The `grep` line must print the new address twice and the folder `relayer-db-2`:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
-sed "s/$EVM_ORACLE/$NEW_EVM_ORACLE/" ~/nimiq-bridge/relayer.toml > ~/nimiq-bridge/relayer.toml.new
+sed -e "s/$EVM_ORACLE/$NEW_EVM_ORACLE/" -e 's#/relayer-db"#/relayer-db-2"#' ~/nimiq-bridge/relayer.toml > ~/nimiq-bridge/relayer.toml.new
 mv ~/nimiq-bridge/relayer.toml.new ~/nimiq-bridge/relayer.toml
-grep evm_oracle_address ~/nimiq-bridge/relayer.toml
+grep -E 'evm_oracle_address|database_path' ~/nimiq-bridge/relayer.toml
 ```
 
-Add `export EVM_ORACLE=` followed by the new address to `bridge.env`, so later commands use the new oracle. Then start the relayer with the same database:
+Add `export EVM_ORACLE=` followed by the new address to `bridge.env`, so later commands use the new oracle. Then start the relayer:
 
 ```bash
 cargo run --release --bin evm-bridge-monitor -- --config ~/nimiq-bridge/relayer.toml
 ```
 
-It warns once that the database records another EVM oracle, and continues:
-
-```
-WARN evm_bridge_monitor::nimiq_to_evm: The database records the progress of another EVM oracle; this one's replaces it recorded_oracle=0xb8fd24458da759ea41c41c6430ad7c6724342c05
-```
+It submits the headers from the new anchor on, and reads burns from the new oracle.
 
 In the commands terminal, check the relay as in [run a relayer](/bridge/operating/run-a-relayer#_4-check-the-relay). Once `backlog` is 0, the bridge is moving again.
 

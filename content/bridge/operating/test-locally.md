@@ -16,17 +16,18 @@ This guide runs the steps of [deploy a bridge](/bridge/operating/deploy-a-bridge
 The Nimiq side is always local. For the EVM side, choose one of two:
 
 - **anvil**, a local EVM chain in Docker. It needs no keys and no faucet, and every step finishes in seconds. Choose it for a first try.
-- **Ethereum Sepolia**, the public test network. It needs three EVM keys of your own with Sepolia ETH, about 0.05 ETH in total, and a burn takes about 15 to 20 minutes to be final. Choose it to see how the bridge behaves on a real network.
+- **Ethereum Sepolia**, the public test network. It needs three EVM keys of your own with Sepolia ETH, about 0.05 ETH in total, and a burn takes about 15 to 20 minutes to be final. As on testnet, the EVM oracle stores only election block headers, so a mint waits for the lock's epoch to close, a few minutes at most on the local network. Choose it to see how the bridge behaves on a real network.
 
-The guide covers both. Only step 1 and the `bridge.env` file in step 2 have a version for each, in tabs. Every command after that is the same.
+The guide covers both. Step 1, the `bridge.env` file in step 2 and the proof block in step 7 have a version for each, in tabs. Every other command is the same.
 
 ## How it differs from testnet
 
 | | Testnet | Local |
 | --- | --- | --- |
-| Nimiq network | `test-albatross`, network id 5. 60 blocks per batch and 720 batches per epoch, about 12 hours | `unit-albatross`, network id 7. 32 blocks per batch and 4 batches per epoch, about two minutes |
+| Nimiq network | `test-albatross`, network id 5. 60 blocks per batch and 43,200 per epoch, about 12 hours | `unit-albatross`, network id 7. 32 blocks per batch and 128 per epoch, about two minutes |
 | Nimiq node | Built and configured by you | Runs in Docker, with the testnet guide's node settings except `max_epochs_stored` |
 | EVM network | Polygon Amoy or Ethereum Sepolia | anvil, a local EVM chain with Amoy's chain id 80002, or Ethereum Sepolia |
+| Headers the EVM oracle stores | Every macro block on Amoy, only election blocks on Sepolia | Every macro block with anvil, only election blocks with Sepolia |
 | NIM | The testnet faucet | An account the local network starts with |
 | EVM keys and gas | Your own keys, with gas from a faucet | anvil's built-in accounts, already funded, or your own Sepolia keys, as on testnet |
 | Relayer `network` setting | `test-albatross` | `unit-albatross` |
@@ -97,7 +98,7 @@ rm -rf ~/nimiq-bridge/local
 mkdir ~/nimiq-bridge/local
 ```
 
-Write the node's configuration. It is the local network's node configuration with the testnet guide's `[consensus]` settings. `max_epochs_stored` is 100 instead of 4, because local epochs last about two minutes, and 100 keeps the blocks the relayer needs for about three hours:
+Write the node's configuration. It is the local network's node configuration with the testnet guide's `[consensus]` settings. `max_epochs_stored` is 100 instead of 4, because local epochs last about two minutes, and 100 keeps the blocks the relayer and the mint need for about three hours:
 
 ```bash
 cat > ~/nimiq-bridge/local/full.toml <<'EOF'
@@ -166,8 +167,9 @@ cd ~/nimiq-bridge/core-rs-albatross
 cat > ~/nimiq-bridge/local/bridge.env <<'EOF'
 export INTEROP=$HOME/nimiq-bridge/interoperability
 export NIMIQ_NETWORK_ID=7
+export GENESIS_BLOCK_NUMBER=200
 export BLOCKS_PER_BATCH=32
-export BATCHES_PER_EPOCH=4
+export BLOCKS_PER_EPOCH=128
 EOF
 ```
 
@@ -179,6 +181,7 @@ Then add the values of your EVM network. Run the block for your network only:
 cat >> ~/nimiq-bridge/local/bridge.env <<'EOF'
 export EVM_RPC_URL=http://localhost:8545
 export EVM_CHAIN_ID=80002
+export HEADER_INTERVAL=32
 export CHAIN_CONFIG_PREFIX=82f10401000000000000000000000000000000000000000000000000000000000000000001010200170000041c0f736f757263655f636f6e74726163740048051c06616d6f756e740014041c0e7461726765745f616464726573730028051c0c7461726765745f6e6f6e636500280500ffffffff0f141c116275726e5f626c6f636b5f6865696768740068051c0f7461726765745f636861696e5f6964008801041c0e6272696467655f616464726573732014
 export EVM_RELAYER_KEY=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
 export EVM_DEPLOYER_KEY=0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d
@@ -191,11 +194,14 @@ EOF
 cat >> ~/nimiq-bridge/local/bridge.env <<'EOF'
 export EVM_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
 export EVM_CHAIN_ID=11155111
+export HEADER_INTERVAL=128
 export CHAIN_CONFIG_PREFIX=a7eda80501000000000000000000000000000000000000000000000000000000000000000001010c00170000041c0f736f757263655f636f6e74726163740048051c06616d6f756e740014041c0e7461726765745f616464726573730028051c0c7461726765745f6e6f6e636500280500ffffffff0f141c116275726e5f626c6f636b5f6865696768740068051c0f7461726765745f636861696e5f6964008801041c0e6272696467655f616464726573732014
 EOF
 ```
 
 ::
+
+`HEADER_INTERVAL` is one local batch with anvil, so the EVM oracle stores every macro block, and one local epoch with Sepolia, so it stores only election blocks.
 
 With anvil, the three EVM keys are anvil's accounts #0, #1 and #2, already funded: the relayer key, the deployer key, and the destination of the test transfer.
 
@@ -302,8 +308,8 @@ Deploy the oracle with the relayer key. The command prints the new contract's ad
 source ~/nimiq-bridge/local/bridge.env
 cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_RELAYER_KEY" --json \
   --create "$(jq -r .bytecode "$INTEROP/evm/oracle/artifacts/contracts/2_EvmOracle.sol/EvmOracle.json")" \
-  "constructor(bytes,(uint16,uint16,uint16,uint16,uint16,uint16),uint32,uint16,uint8)" \
-  "$ANCHOR_HEADER" "(371,3,11,51,243,307)" "$BLOCKS_PER_BATCH" "$BATCHES_PER_EPOCH" "$NIMIQ_NETWORK_ID" \
+  "constructor(bytes,(uint16,uint16,uint16,uint16,uint16,uint16),uint32,uint32,uint32,uint8)" \
+  "$ANCHOR_HEADER" "(371,3,11,51,243,307)" "$GENESIS_BLOCK_NUMBER" "$BLOCKS_PER_EPOCH" "$HEADER_INTERVAL" "$NIMIQ_NETWORK_ID" \
   | jq -r .contractAddress
 ```
 
@@ -400,6 +406,7 @@ cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "lockParsers(uint16)(address)" 
 cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "decimals()(uint8)"
 cast call --rpc-url "$EVM_RPC_URL" "$EVM_ORACLE" "owner()(address)"
 cast call --rpc-url "$EVM_RPC_URL" "$EVM_ORACLE" "anchorHeight()(uint32)"
+cast call --rpc-url "$EVM_RPC_URL" "$EVM_ORACLE" "headerInterval()(uint32)"
 ```
 
 The lines print, in order. Addresses may differ in upper and lower case only:
@@ -411,6 +418,7 @@ The lines print, in order. Addresses may differ in upper and lower case only:
 5. `5`
 6. The relayer key's address: `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` with anvil, or your own with Sepolia
 7. Your `ANCHOR_BLOCK`
+8. Your `HEADER_INTERVAL`: `32` with anvil, or `128` with Sepolia
 
 ## 6. Start the relayer
 
@@ -474,9 +482,11 @@ echo "${#LOCK_DATA}"
 
 Add the hash to `bridge.env`, for example `export LOCK_TX=517ec3016adab82f0a4887326d7ce017bac4286c41fe047a0b0d79c3532467c7`.
 
-A few seconds later, once the lock is in a block, define a helper for the node's JSON-RPC server and find the macro block the mint is proven against. The `echo` line must print a number. If it prints `null`, the lock is not in a block yet, so run the block again:
+A few seconds later, once the lock is in a block, define a helper for the node's JSON-RPC server and find the block the mint is proven against: the next macro block with anvil, or the election block that closes the lock's epoch with Sepolia. Run the block for your network only. The `echo` line must print a number. If it prints `null`, the lock is not in a block yet, so run the block again:
 
-```bash
+::code-group
+
+```bash [anvil]
 source ~/nimiq-bridge/local/bridge.env
 rpc() {
   curl -s http://127.0.0.1:8648 -H 'Content-Type: application/json' \
@@ -487,7 +497,20 @@ PROOF_BLOCK=$(rpc getMacroBlockAfter "[$LOCK_BLOCK]" | jq -r .result.data)
 echo "$PROOF_BLOCK"
 ```
 
-Wait until the relayer has submitted that block. The command prints nothing and returns to the prompt once it has, after up to a minute:
+```bash [Ethereum Sepolia]
+source ~/nimiq-bridge/local/bridge.env
+rpc() {
+  curl -s http://127.0.0.1:8648 -H 'Content-Type: application/json' \
+    --data "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"$1\",\"params\":$2}"
+}
+LOCK_BLOCK=$(rpc getTransactionByHash "[\"$LOCK_TX\"]" | jq -r .result.data.blockNumber)
+PROOF_BLOCK=$(rpc getElectionBlockAfter "[$LOCK_BLOCK]" | jq -r .result.data)
+echo "$PROOF_BLOCK"
+```
+
+::
+
+Wait until the relayer has submitted that block. The command prints nothing and returns to the prompt once it has, after up to a minute with anvil, or up to about three minutes with Sepolia:
 
 ```bash
 until curl -s http://127.0.0.1:8080/relay-status | jq -e ".submitted_height >= $PROOF_BLOCK" > /dev/null; do sleep 5; done
@@ -510,7 +533,7 @@ cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DESTINATION_KEY" "$EVM_BR
   "[0x0000000000000000000000000000000000000000000000000000000000000000]"
 ```
 
-The single zero hash at the end is the [ring segment](/bridge/reference/evm/oracle-contract#rebuilding-a-ring-segment) of a new EVM oracle. It works while the oracle has stored fewer than 1,024 headers, about nine hours after step 5 on the local network, at one macro block every 32 seconds.
+The single zero hash at the end is the [ring segment](/bridge/reference/evm/oracle-contract#rebuilding-a-ring-segment) of a new EVM oracle. It works while the oracle has stored fewer than 1,024 headers: about nine hours after step 5 with anvil, at one header every 32 seconds, or about 36 hours with Sepolia, at one every 128 seconds.
 
 ## 8. Burn and release
 

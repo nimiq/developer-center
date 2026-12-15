@@ -21,7 +21,7 @@ Each network holds a [bridge contract and an oracle contract](/bridge#the-two-co
 
 On the EVM network the bridge contract is also [the token](/bridge#the-wrapped-token) for NIM on that network, so minting and burning act on the same contract that verifies proofs. Neither network can read the other's state, and the bridge exists to work around that.
 
-The relayer holds no funds and can move none, despite being the only component that crosses between networks. It never sends a bridge transaction at all, so it cannot complete a transfer on anyone's behalf and cannot forge one. It can, however, stop. Mints and releases need the oracle updates it writes, so while it is stopped, transfers wait. Locks and burns are still accepted, and nothing is lost. When the relayer restarts, it catches up, as long as the Nimiq node still holds the macro blocks it missed. A longer stop needs the [recovery in operator actions](/bridge/operating/operator-actions#recover-a-relayer-that-stopped-for-too-long). That makes it liveness infrastructure, something the bridge needs in order to make progress. What it is trusted for, and what the oracle keys it holds could do, is covered in [security and trust model](/bridge/security-and-trust).
+The relayer holds no funds and can move none, despite being the only component that crosses between networks. It never sends a bridge transaction at all, so it cannot complete a transfer on anyone's behalf and cannot forge one. It can, however, stop. Mints and releases need the oracle updates it writes, so while it is stopped, transfers wait. Locks and burns are still accepted. When the relayer restarts, it catches up, and nothing is lost, as long as the Nimiq node still holds the headers it missed. A node keeps every election block, but the other macro blocks only for a limited number of epochs. So for an oracle that stores every macro block, a longer stop needs the [recovery in operator actions](/bridge/operating/operator-actions#recover-a-relayer-that-stopped-for-too-long), and locks made before it that are not yet minted may never be minted. That makes it liveness infrastructure, something the bridge needs in order to make progress. What it is trusted for, and what the oracle keys it holds could do, is covered in [security and trust model](/bridge/security-and-trust).
 
 **A bridge contract reads the oracle on its own network.** On a mint or a release, it retrieves the value the proof names from the [oracle](/bridge/how-it-works/oracles) beside it and verifies the proof against it. Nothing sits between them, and a bridge contract never reads the oracle across the gap.
 
@@ -35,17 +35,17 @@ Any contract can hand the forwarder a message, and it emits that message as an e
 
 ### The relayer works differently in each direction
 
-Toward the EVM network, the relayer copies Nimiq macro block headers to the EVM oracle. Nimiq produces a macro block about every minute, and the relayer submits every header, in order, whether or not anyone is bridging.
+Toward the EVM network, the relayer copies Nimiq macro block headers to the EVM oracle. Nimiq produces a macro block about every minute, and an election block about every 12 hours. The relayer submits headers in order, whether or not anyone is bridging: every macro block header, or only election block headers on networks where gas costs most, such as Ethereum. The interval is set when the oracle is deployed, and it can also fall between the two.
 
-Toward Nimiq, there are no headers to copy, because Nimiq cannot check an EVM block header. The relayer builds its own record instead. It collects the burns announced through the forwarder into a Merkle tree and writes the tree's root to the Nimiq oracle. It does this only when there is a new burn.
+Toward Nimiq, there are no headers to copy, because Nimiq cannot check an EVM block header. The relayer builds its own record instead. It collects the burns announced through the forwarder into a Merkle tree and writes the tree's root to the Nimiq oracle. It does this only when something new is announced, such as a burn.
 
-For example, Alice locks 10 NIM on Nimiq. Nothing is sent for her lock in particular. About a minute later, Nimiq produces its next macro block, the relayer submits its header as it does every minute, and Alice can mint. Later, Bob burns 5 NIM on Polygon. This time the burn is what makes the relayer act. Once Polygon finalizes the burn's block, the relayer adds the burn to its tree and writes the new root to the Nimiq oracle, and Bob can release.
+For example, Alice locks 10 NIM on Nimiq. Nothing is sent for her lock in particular. About a minute later, Nimiq produces its next macro block, the relayer submits its header as it does every minute on Polygon, and Alice can mint. On Ethereum, where the oracle stores only election blocks, she would wait for the election block that closes her lock's epoch, up to 12 hours. Later, Bob burns 5 NIM on Polygon. This time the burn is what makes the relayer act. Once Polygon finalizes the burn's block, the relayer adds the burn to its tree and writes the new root to the Nimiq oracle, and Bob can release.
 
 | | **Toward the EVM network** | **Toward Nimiq** |
 | --- | --- | --- |
-| **What the relayer writes** | Every Nimiq macro block header | The root of a Merkle tree over all burns |
-| **When** | About once a minute, always | When a new burn is finalized |
-| **What a transfer waits for** | The next header after its lock | A root that covers its burn |
+| **What the relayer writes** | Nimiq macro block headers: every one, or only election blocks | The root of a Merkle tree over all burns |
+| **When** | At a fixed interval, always: about once a minute, or about every 12 hours | When a new burn is finalized |
+| **What a transfer waits for** | The next stored header after its lock | A root that covers its burn |
 
 That difference is the source of most of what else differs between [lock and mint](/bridge/how-it-works/lock-and-mint) and [burn and release](/bridge/how-it-works/burn-and-release), including what has to be trusted. [Security and trust model](/bridge/security-and-trust) covers that.
 

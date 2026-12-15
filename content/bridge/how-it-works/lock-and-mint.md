@@ -13,9 +13,9 @@ Moving NIM to an EVM network takes four steps: the NIM is locked in the bridge c
 
 The NIM stays locked on Nimiq for as long as its counterpart on the EVM network exists, and NIM is minted there only against proof of a lock that has already been finalized.
 
-The header feed runs continuously. The relayer submits every Nimiq macro block header to the oracle in order, about one a minute, whether or not anyone is bridging. Nothing is sent for a lock in particular. A lock can be minted once the oracle holds a macro block header from the lock's epoch, at or after the lock's block. The first macro block after the lock is the first such header.
+The header feed runs continuously. The relayer submits Nimiq macro block headers to the oracle in order, at an interval set when the oracle is deployed: every macro block header, about one a minute, or only election block headers, about one every 12 hours, on networks where gas costs most, such as Ethereum. Headers go whether or not anyone is bridging. Nothing is sent for a lock in particular. A lock can be minted once the oracle holds a header from the lock's epoch, at or after the lock's block. That is the next macro block where the oracle stores every one, about a minute after the lock, or the election block that closes the lock's epoch where it stores only those, up to 12 hours after the lock and 6 on average.
 
-If the relayer goes offline, locks are still accepted on Nimiq, but they cannot be minted until a macro block header covering them reaches the oracle. The oracle accepts only the next macro block header, so missed macro block headers cannot be skipped. When the relayer returns, it submits the missed macro block headers in order, several per transaction. Its Nimiq node must still hold them. After a longer outage, the oracle advances only with macro block headers from a node that kept them.
+If the relayer goes offline, locks are still accepted on Nimiq, but they cannot be minted until a macro block header covering them reaches the oracle. The oracle accepts only the next header in its sequence, so missed headers cannot be skipped. When the relayer returns, it submits the missed headers in order, several per transaction. Its Nimiq node must still hold them. A node keeps every election block, but the other macro blocks only for a limited number of epochs. So after a longer outage, an oracle that stores every macro block advances only with headers from a node that kept them.
 
 [IMAGE PLACEHOLDER: bridge-lock-and-mint.png. The four steps in sequence, with the wait for finality as its own step and the header feed drawn as an ambient process that the user's path crosses rather than causes.]
 
@@ -33,10 +33,10 @@ The user sends a NIM transaction to the bridge contract. The `value` is the amou
 The last two fields bind the lock to one bridge on one network. A lock made for one EVM network cannot be minted on another, and a lock made for one bridge cannot be minted by a second bridge serving the same network.
 
 ::callout{icon="i-tabler-alert-triangle" color="warning"}
-Nimiq does not check `recipient_data` when the lock is made. A lock transaction is accepted whatever it contains, the NIM is locked, and the layout is only enforced when the mint is attempted. Data that cannot be parsed as a lock can never be minted, and the NIM behind it stays locked with no way to recover it.
+Nimiq checks `recipient_data` when the lock is made, and [refuses a lock that could never be minted](/bridge/reference/nimiq/bridge-contract#locks): data that is not 56 bytes long, a nonce of 0, the zero address as destination, or an EVM network or bridge contract other than the one the bridge contract serves. The sender keeps the NIM. What Nimiq cannot check is whether the nonce is the destination's next one, or whether the destination can consent to the mint. A lock that gets either wrong is accepted, and the NIM behind it can stay locked with no way to recover it.
 ::
 
-The bridge contract does very little at this point. It adds the transaction value to its balance, increments its transaction counter, and records the deposit in the transaction log. There is nothing to verify, because no claim is being made yet. This is a transfer into a contract, and the proof obligation falls on the other network later.
+Beyond that check, the bridge contract does very little at this point. It adds the transaction value to its balance, increments its transaction counter, and records the deposit in the transaction log. There is nothing else to verify, because no claim is being made yet. This is a transfer into a contract, and the proof obligation falls on the other network later.
 
 The contract balance is the total NIM locked by every user of that bridge, not a per-user record. What ties a particular deposit to a particular mint is the transaction itself, not the balance.
 
@@ -76,14 +76,14 @@ This wait exists so the other network is never asked to mint against something t
 
 ## 3. A header covering the lock is committed
 
-The relayer submits Nimiq macro block headers to the oracle on the EVM network by calling `submit`, one per macro block, in order. This happens at every macro block, about once a minute, whether or not anyone has locked NIM.
+The relayer submits Nimiq macro block headers to the oracle on the EVM network by calling `submit`, in order, at the oracle's interval: every macro block, about once a minute, or every election block, about every 12 hours. This happens whether or not anyone has locked NIM.
 
-What this means for a transfer is that the third step is usually already done, or about to be, without anything having asked for it. The lock needs a header from its own epoch, at or after the block the lock was in, and the feed produces one every batch.
+What this means for a transfer is that the third step needs nothing from the user. The lock needs a header from its own epoch, at or after the block the lock was in, and the feed produces the next one on schedule: within about a minute where the oracle stores every macro block, and when the lock's epoch closes where it stores only election blocks.
 
 The oracle [checks each header against the one before it](/bridge/how-it-works/oracles#what-it-stores-and-what-it-checks) and stores its block hash. Writing is restricted to the oracle's owner, so this step is performed by whoever operates the bridge but can be verified by anyone.
 
 ::callout{icon="i-tabler-info-circle" color="info"}
-A header commits the history of its own epoch up to its own block. A lock can be proved against any header from its epoch at or after the lock's block, so a proof can be rebuilt against a later one. Headers from a different epoch do not cover it. The oracle stores every macro header, so no lock is left without one to prove against.
+A header commits the history of its own epoch up to its own block. A lock can be proved against any header from its epoch at or after the lock's block, so a proof can be rebuilt against a later one. Headers from a different epoch do not cover it. Whatever its interval, the oracle stores the election block that closes every epoch, so no lock is left without a header to prove against.
 ::
 
 ## 4. Mint on the EVM network

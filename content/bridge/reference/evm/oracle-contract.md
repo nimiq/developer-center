@@ -9,7 +9,7 @@ navigation:
 
 # Oracle contract (EVM)
 
-`EvmOracle` is the oracle contract on the EVM network. It records every Nimiq macro block header, in order, after checking that each one follows from the one before it, and the [bridge contract](/bridge/reference/evm/bridge-contract) checks every mint proof against it. It also forwards data from the EVM network to Nimiq. It is deployed separately from the bridge contract, which reads it through the `IOracle` interface. To understand how the oracle works and why it is built this way, read [oracles](/bridge/how-it-works/oracles#the-evm-oracle).
+`EvmOracle` is the oracle contract on the EVM network. It records Nimiq macro block headers at a fixed interval, every macro block or only the election blocks, in order, after checking that each one follows from the one before it, and the [bridge contract](/bridge/reference/evm/bridge-contract) checks every mint proof against it. It also forwards data from the EVM network to Nimiq. It is deployed separately from the bridge contract, which reads it through the `IOracle` interface. To understand how the oracle works and why it is built this way, read [oracles](/bridge/how-it-works/oracles#the-evm-oracle).
 
 ## State
 
@@ -18,8 +18,8 @@ navigation:
 | `WINDOW_SIZE` | `uint256` | The number of slots, 1024. A constant |
 | `MAX_FORWARD_DATA_LENGTH` | `uint256` | The most data `forward` accepts, 3,584 bytes. A constant |
 | `anchorHeight` | `uint32` | The height of the anchor election block. Fixed at deployment |
-| `blocksPerBatch` | `uint32` | Nimiq blocks per batch, the distance between two macro headers. Fixed at deployment |
-| `batchesPerEpoch` | `uint16` | Nimiq batches per epoch, which locates election blocks. Fixed at deployment |
+| `blocksPerEpoch` | `uint32` | Nimiq blocks per epoch. Election blocks are a whole number of epochs after the anchor. Fixed at deployment |
+| `headerInterval` | `uint32` | Nimiq blocks from one stored header to the next, a whole number of batches that divides the epoch. Fixed at deployment |
 | `networkId` | `uint8` | The Nimiq network id every header must carry. Fixed at deployment |
 | `owner` | `address` | The only account that can submit headers, set header formats and transfer ownership |
 | `pendingOwner` | `address` | The nominated owner, or the zero address |
@@ -35,7 +35,7 @@ Each one has a public getter of the same name.
 
 Headers are numbered in the order they are written, starting at 0. That number is the header's **index**. The oracle has 1024 slots and fills them in turn. Header 0 goes to slot 0, header 1023 to slot 1023, and header 1024 starts again at slot 0. The slot does not hold the block hash itself. It becomes `blake2b256(previous value ++ blockHash)`, starting from zero, so it commits to every block hash ever written to it. The block hash is in the `Submitted` event for that index.
 
-The headers are exactly one batch apart, so index `i` always holds the header at height `anchorHeight + (i + 1) × blocksPerBatch`.
+The headers are exactly `headerInterval` blocks apart, so index `i` always holds the header at height `anchorHeight + (i + 1) × headerInterval`.
 
 The window is the range from `earliestIndex` up to, but not including, `nextIndex`. Unlike `latest_index` on the [Nimiq oracle](/bridge/reference/nimiq/oracle-contract#indices-and-slots), `nextIndex` is not itself a written index.
 
@@ -52,8 +52,9 @@ A mint proof for index `i` carries a ring segment that ends at the slot's curren
 constructor(
     bytes memory _anchorHeader,
     HeaderFormat memory _anchorFormat,
-    uint32 _blocksPerBatch,
-    uint16 _batchesPerEpoch,
+    uint32 _genesisBlockNumber,
+    uint32 _blocksPerEpoch,
+    uint32 _headerInterval,
     uint8 _networkId
 )
 ```
@@ -62,20 +63,25 @@ constructor(
 | --- | --- |
 | `_anchorHeader` | The content serialization of the anchor election block's header |
 | `_anchorFormat` | The [header format](#header-formats) of the anchor's protocol version |
-| `_blocksPerBatch` | Blocks per batch. 60 on mainnet and testnet |
-| `_batchesPerEpoch` | Batches per epoch. 720 on mainnet and testnet |
+| `_genesisBlockNumber` | The Nimiq network's genesis block number, its first election block. Used only to check that the anchor is an election block, and not stored |
+| `_blocksPerEpoch` | Blocks per epoch. 43,200 on mainnet and testnet |
+| `_headerInterval` | Blocks from one stored header to the next. One batch, 60 blocks on mainnet and testnet, stores every macro block. One epoch stores only the election blocks. Any whole number of batches between them that divides the epoch also works |
 | `_networkId` | The Nimiq network id |
 
 The constructor reads the anchor's height, timestamp and version from its header, and records its hash as the last election hash. The anchor itself is not stored as a header. The deploying account becomes the owner.
+
+The constructor checks only that `_headerInterval` divides the epoch, because the oracle does not know the batch length. An interval that is not a whole number of batches names heights that are not macro blocks, so the oracle never advances. The relayer refuses to run with such an oracle.
 
 The anchor must be an [election block](/protocol/glossary#election-block) at or before the creation of the Nimiq bridge contract the oracle serves, because a lock in a block before the anchor can never be proven.
 
 | Message | Cause |
 | --- | --- |
 | `EvmOracle: blake2f unavailable` | The chain has no EIP-152 `blake2f` precompile |
-| `EvmOracle: zero batch length`, `EvmOracle: zero epoch length` | `_blocksPerBatch` or `_batchesPerEpoch` is 0 |
+| `EvmOracle: zero epoch length`, `EvmOracle: zero header interval` | `_blocksPerEpoch` or `_headerInterval` is 0 |
+| `EvmOracle: header interval must divide the epoch` | `_blocksPerEpoch` is not a multiple of `_headerInterval` |
 | `EvmOracle: header too short`, `EvmOracle: wrong header length` | The anchor header is not the length its format gives |
 | `EvmOracle: wrong network` | The anchor header's network id is not `_networkId` |
+| `EvmOracle: anchor is not an election block` | The anchor's height is below `_genesisBlockNumber`, or is not a whole number of epochs after it |
 | `EvmOracle: header format too short`, `EvmOracle: header field out of bounds`, `EvmOracle: header fields overlap` | `_anchorFormat` is not a valid format |
 
 ## Header formats
@@ -118,7 +124,7 @@ function submit(bytes calldata header) external;
 function submitMany(bytes[] calldata headers) external;
 ```
 
-Only the owner can call them. `submit` writes one header, the content serialization of the next Nimiq macro block header. `submitMany` writes several consecutive headers in one call, and is atomic. If any header is rejected, none is written.
+Only the owner can call them. `submit` writes one header, the content serialization of the next Nimiq macro block header the oracle stores. `submitMany` writes several consecutive headers in one call, and is atomic. If any header is rejected, none is written.
 
 Each header is checked in this order:
 
@@ -130,7 +136,7 @@ Each header is checked in this order:
 | `EvmOracle: unsupported header version` | The oracle has no format for the header's version yet |
 | `EvmOracle: wrong header length` | The header is not the length its format gives |
 | `EvmOracle: wrong network` | The header's network id is not `networkId` |
-| `EvmOracle: not the next macro block` | The height is not exactly one batch above `latestHeight` |
+| `EvmOracle: not the next macro block` | The height is not exactly `headerInterval` above `latestHeight` |
 | `EvmOracle: timestamp decreased` | The timestamp is earlier than `latestTimestamp` |
 | `EvmOracle: wrong parent election hash` | The parent election hash is not `latestElectionHash` |
 
@@ -163,7 +169,7 @@ Anyone can call these.
 | --- | --- | --- |
 | `entryAt(uint256 index)` | The current value of the slot `index` was written to, inside the window or not | `EvmOracle: index not written yet` |
 | `getEntry(uint256 index)` | The height and current slot value for an index inside the window | `EvmOracle: index too old`, `EvmOracle: index too large`, `EvmOracle: no header stored yet` |
-| `getDataForHeight(uint32 height)` | The index and current slot value for the header at `height`, inside the window | `EvmOracle: height not found`, `EvmOracle: not a macro block` |
+| `getDataForHeight(uint32 height)` | The index and current slot value for the header at `height`, inside the window | `EvmOracle: height not found`, `EvmOracle: no header stored at that height` |
 | `earliestIndex()` | The oldest index inside the window | `EvmOracle: no header stored yet` |
 | `latestData()` | The value of the slot written last | `EvmOracle: no header stored yet` |
 | `windowSize()` | 1024 | |

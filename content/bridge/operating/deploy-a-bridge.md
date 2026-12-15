@@ -22,9 +22,11 @@ Nimiq supports bridges to Polygon and to Ethereum. This guide uses their test ne
 | Gas is paid in | POL | ETH |
 | Test gas from | The [Polygon support Discord](https://discord.gg/polygon-support-635865020172861441) | The [Google Cloud Sepolia faucet](https://cloud.google.com/application/web3/faucet/ethereum/sepolia) |
 | Funding for a short test | About 3 POL in total | About 0.05 ETH in total |
+| The EVM oracle stores | Every Nimiq macro block header, about one a minute | Only election block headers, two a day |
+| A lock can be minted after | About a minute | Up to 12 hours, 6 on average |
 | A burn can be released after | About half a minute | About 15 to 20 minutes, sometimes longer |
 
-The last row is how long each network takes to make a block final, which a release waits for. You enter your choice once, when you create `bridge.env` under "Before you start". Every command after that is the same for both networks.
+The last three rows set how long each direction waits. A lock waits until the EVM oracle stores a header that covers it. Headers cost the most gas on Ethereum, so on Sepolia the oracle stores only election blocks, and a lock waits for the election block that closes its epoch. A burn waits until the EVM network makes its block final. You enter your choice once, when you create `bridge.env` under "Before you start". Every command after that is the same for both networks.
 
 ## Before you start
 
@@ -101,7 +103,7 @@ index_history = true
 ```
 
 - `sync_mode = "full"` serves every call the deployment, the relayer and the test transfer make, as long as `index_history` is on.
-- `max_epochs_stored` sets how many epochs of blocks the node keeps. The relayer submits every macro block header to the EVM oracle, so after an outage it needs the node to still hold the headers it missed. Each epoch is about 12 hours, so 4 covers an outage of about two days. The default of 1 is too short for a relayer node.
+- `max_epochs_stored` sets how many epochs of blocks the node keeps, about 12 hours each. On Amoy, the EVM oracle stores every macro block header, so after an outage the relayer needs the node to still hold the headers it missed, and 4 covers an outage of about two days. The node never drops an election block, so on Sepolia, where the oracle stores only those, the relayer catches up after an outage of any length. Keep 4 on either network, because it also sets how long a lock can still be minted, as the next point says.
 - `index_history = true` indexes transactions by hash. Minting needs a proof that the lock is in the history tree, and the node only serves that proof with the index. A full node leaves it off by default, so this line is required. The node keeps the index only for the epochs it stores, so mint within `max_epochs_stored` epochs of the lock.
 
 The JSON-RPC server needs no change. Its `[rpc-server]` section is enabled in the example file, and it listens on `127.0.0.1:8648`.
@@ -152,12 +154,13 @@ Each step produces values that later steps use, such as contract addresses. They
 cat > ~/nimiq-bridge/bridge.env <<'EOF'
 export INTEROP=$HOME/nimiq-bridge/interoperability
 export NIMIQ_NETWORK_ID=5
+export GENESIS_BLOCK_NUMBER=3032010
 export BLOCKS_PER_BATCH=60
-export BATCHES_PER_EPOCH=720
+export BLOCKS_PER_EPOCH=43200
 EOF
 ```
 
-`NIMIQ_NETWORK_ID`, `BLOCKS_PER_BATCH` and `BATCHES_PER_EPOCH` are fixed for the Nimiq testnet. `./target/release/nimiq-rpc policy-constants` shows the node's batch and epoch lengths as `blocks_per_batch` and `batches_per_epoch`.
+The four Nimiq values are fixed for the Nimiq testnet. `./target/release/nimiq-rpc policy-constants` shows the node's genesis block number, batch length and epoch length as `genesis_block_number`, `blocks_per_batch` and `blocks_per_epoch`.
 
 Now add the values of the EVM network you chose. Run the block for your network only:
 
@@ -167,6 +170,7 @@ Now add the values of the EVM network you chose. Run the block for your network 
 cat >> ~/nimiq-bridge/bridge.env <<'EOF'
 export EVM_RPC_URL=https://polygon-amoy-bor-rpc.publicnode.com
 export EVM_CHAIN_ID=80002
+export HEADER_INTERVAL=60
 export CHAIN_CONFIG_PREFIX=82f10401000000000000000000000000000000000000000000000000000000000000000001010200170000041c0f736f757263655f636f6e74726163740048051c06616d6f756e740014041c0e7461726765745f616464726573730028051c0c7461726765745f6e6f6e636500280500ffffffff0f141c116275726e5f626c6f636b5f6865696768740068051c0f7461726765745f636861696e5f6964008801041c0e6272696467655f616464726573732014
 EOF
 ```
@@ -175,6 +179,7 @@ EOF
 cat >> ~/nimiq-bridge/bridge.env <<'EOF'
 export EVM_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
 export EVM_CHAIN_ID=11155111
+export HEADER_INTERVAL=43200
 export CHAIN_CONFIG_PREFIX=a7eda80501000000000000000000000000000000000000000000000000000000000000000001010c00170000041c0f736f757263655f636f6e74726163740048051c06616d6f756e740014041c0e7461726765745f616464726573730028051c0c7461726765745f6e6f6e636500280500ffffffff0f141c116275726e5f626c6f636b5f6865696768740068051c0f7461726765745f636861696e5f6964008801041c0e6272696467655f616464726573732014
 EOF
 ```
@@ -185,6 +190,7 @@ EOF
 | --- | --- |
 | `EVM_RPC_URL` | The network's public endpoint. Another endpoint for the same network works too |
 | `EVM_CHAIN_ID` | The network's chain id: 80002 for Amoy, 11155111 for Sepolia |
+| `HEADER_INTERVAL` | The Nimiq blocks from one header the EVM oracle stores to the next. 60, one batch, stores every macro block on Amoy. 43200, one epoch, stores only election blocks on Sepolia |
 | `CHAIN_CONFIG_PREFIX` | The fixed part of the [chain configuration](/bridge/reference/nimiq/chain-config) that describes the network to Nimiq. Step 5 completes it |
 
 Check that `source ~/nimiq-bridge/bridge.env && echo "$EVM_CHAIN_ID"` prints the chain id of your network.
@@ -248,7 +254,7 @@ Check that `source ~/nimiq-bridge/bridge.env && echo "$NIMIQ_OPERATOR"` prints y
 
   [Run a relayer](/bridge/operating/run-a-relayer) adds a third EVM key for the test transfer, with its own small amount.
 
-The relayer key is the only key whose spending grows with time. It pays for a header submission to the EVM oracle at every Nimiq macro block, about one a minute, for as long as the relayer runs. On Amoy, plan on about 10 POL in total for longer testing. On either network, check the relayer key's balance from time to time, and top it up from the faucet when it runs low:
+The relayer key is the only key whose spending grows with time. It pays for every header it submits to the EVM oracle, one a minute on Amoy and two a day on Sepolia, for as long as the relayer runs. On Amoy, plan on about 10 POL in total for longer testing. On either network, check the relayer key's balance from time to time, and top it up from the faucet when it runs low:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
@@ -272,7 +278,7 @@ source ~/nimiq-bridge/bridge.env
 
 ## 1. Deploy the EVM oracle
 
-The EVM oracle starts from an **anchor**, an [election block](/protocol/glossary#election-block) whose header it trusts without proof. Every later header is checked against it. The anchor must be at or before the creation of the Nimiq bridge contract in step 5, because a lock in a block before the anchor can never be proven. Taking the latest election block now meets that rule.
+The EVM oracle starts from an **anchor**, an [election block](/protocol/glossary#election-block) whose header it trusts without proof. Every later header is checked against it. The anchor must be at or before the creation of the Nimiq bridge contract in step 5, because a lock in a block before the anchor can never be proven. Taking the latest election block now meets that rule. The oracle refuses an anchor that is not an election block.
 
 All steps run in the commands terminal. Read the current block number, then the last election block at that number, with your number in place of `3508377`:
 
@@ -320,18 +326,18 @@ Deploy the oracle with the relayer key, which makes the relayer its owner. The c
 source ~/nimiq-bridge/bridge.env
 cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_RELAYER_KEY" --json \
   --create "$(jq -r .bytecode "$INTEROP/evm/oracle/artifacts/contracts/2_EvmOracle.sol/EvmOracle.json")" \
-  "constructor(bytes,(uint16,uint16,uint16,uint16,uint16,uint16),uint32,uint16,uint8)" \
-  "$ANCHOR_HEADER" "(371,3,11,51,243,307)" "$BLOCKS_PER_BATCH" "$BATCHES_PER_EPOCH" "$NIMIQ_NETWORK_ID" \
+  "constructor(bytes,(uint16,uint16,uint16,uint16,uint16,uint16),uint32,uint32,uint32,uint8)" \
+  "$ANCHOR_HEADER" "(371,3,11,51,243,307)" "$GENESIS_BLOCK_NUMBER" "$BLOCKS_PER_EPOCH" "$HEADER_INTERVAL" "$NIMIQ_NETWORK_ID" \
   | jq -r .contractAddress
 ```
 
 Add it to `bridge.env`, for example `export EVM_ORACLE=0xb8fd24458da759ea41c41c6430ad7c6724342c05`.
 
 ::callout{icon="i-tabler-alert-triangle" color="warning"}
-From here, the relayer has to start before the node drops the macro blocks after the anchor. The relayer submits every macro block header from the anchor on, and the node keeps them for `max_epochs_stored` epochs, about two days with this configuration. If the relayer starts later, it exits with an error naming the missing block, and the bridge needs a new EVM oracle on a newer anchor, as in [recover a relayer that stopped for too long](/bridge/operating/operator-actions#recover-a-relayer-that-stopped-for-too-long).
+On Amoy, the relayer has to start before the node drops the macro blocks after the anchor. The oracle stores every macro block header from the anchor on, and the node keeps them for `max_epochs_stored` epochs, about two days with this configuration. If the relayer starts later, it exits with an error naming the missing block, and the bridge needs a new EVM oracle on a newer anchor, as in [recover a relayer that stopped for too long](/bridge/operating/operator-actions#recover-a-relayer-that-stopped-for-too-long). On Sepolia, the oracle stores only election blocks, which the node keeps, so the relayer can start later.
 ::
 
-The constructor takes the anchor header, the [header format](/bridge/reference/evm/oracle-contract#header-formats), the batch and epoch lengths, and the network id. The header format gives the header length and the byte offsets of the block number, timestamp, parent election hash, state root and history root, for the header layout from protocol version 2 on. The constructor rejects a header whose network id or length does not match. All its checks are on the [EVM oracle reference](/bridge/reference/evm/oracle-contract#deploying).
+The constructor takes the anchor header, the [header format](/bridge/reference/evm/oracle-contract#header-formats), the testnet's genesis block number and epoch length, the header interval, and the network id. The header format gives the header length and the byte offsets of the block number, timestamp, parent election hash, state root and history root, for the header layout from protocol version 2 on. The genesis block number and the epoch length tell the oracle where election blocks fall, so it can check the anchor. The header interval decides which headers the oracle stores, and it cannot be changed afterward. The constructor rejects a header whose network id or length does not match. All its checks are on the [EVM oracle reference](/bridge/reference/evm/oracle-contract#deploying).
 
 ## 2. Deploy the EVM bridge contract
 
@@ -507,6 +513,7 @@ cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "lockParsers(uint16)(address)" 
 cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "decimals()(uint8)"
 cast call --rpc-url "$EVM_RPC_URL" "$EVM_ORACLE" "owner()(address)"
 cast call --rpc-url "$EVM_RPC_URL" "$EVM_ORACLE" "anchorHeight()(uint32)"
+cast call --rpc-url "$EVM_RPC_URL" "$EVM_ORACLE" "headerInterval()(uint32)"
 ```
 
 The lines print, in order:
@@ -518,6 +525,7 @@ The lines print, in order:
 5. `5`
 6. The relayer key's address, which `cast wallet address "$EVM_RELAYER_KEY"` prints
 7. Your `ANCHOR_BLOCK`, for example `3507210 [3.507e6]`. `cast` adds the same number in scientific notation in brackets.
+8. Your `HEADER_INTERVAL`, `60` on Amoy or `43200 [4.32e4]` on Sepolia
 
 `cast` prints addresses in mixed case, so compare them without regard to case. The Nimiq contracts were checked in steps 4 and 5.
 

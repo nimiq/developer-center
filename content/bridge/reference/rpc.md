@@ -309,11 +309,11 @@ curl -s http://127.0.0.1:8648 -H 'Content-Type: application/json' \
 
 ## Prove a lock for a mint
 
-A mint on the EVM network proves that the lock is in Nimiq's history. These three methods give everything it needs from Nimiq. The other two arguments of `mint`, the index and the ring segment, come from the [EVM oracle](/bridge/reference/evm/oracle-contract). The [mint step](/bridge/operating/run-a-relayer#mint) of run a relayer builds all of them.
+A mint on the EVM network proves that the lock is in Nimiq's history. These methods give everything it needs from Nimiq. The macro block to prove the lock against is the first one after the lock that the EVM oracle stores, which depends on its [`headerInterval`](/bridge/reference/evm/oracle-contract#state). For an oracle that stores every macro block, `getMacroBlockAfter` gives it. For one that stores only election blocks, `getElectionBlockAfter` does. For another interval, it is the first block after the lock whose height is a whole number of intervals after the oracle's anchor. The other two arguments of `mint`, the index and the ring segment, come from the [EVM oracle](/bridge/reference/evm/oracle-contract). The [mint step](/bridge/operating/run-a-relayer#mint) of run a relayer builds all of them.
 
 ### `getMacroBlockAfter`
 
-Returns the next macro block after a block. For a mint, it gives the macro block to prove the lock against.
+Returns the next macro block after a block. For a mint against an EVM oracle that stores every macro block, it gives the macro block to prove the lock against.
 
 **Parameters**
 
@@ -340,14 +340,45 @@ nimiq-rpc macro-block-after 299
 { "jsonrpc": "2.0", "result": { "data": 328, "metadata": null }, "id": 1 }
 ```
 
+### `getElectionBlockAfter`
+
+Returns the next election block after a block. For a mint against an EVM oracle that stores only election blocks, it gives the election block to prove the lock against. That is the election block that closes the lock's epoch.
+
+**Parameters**
+
+- `blockNumber` (number). The lock's block number.
+
+**Returns** a number, the election block's number.
+
+**Example**
+
+::code-group
+
+```bash [curl]
+curl -s http://127.0.0.1:8648 -H 'Content-Type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"getElectionBlockAfter","params":[299]}'
+```
+
+```bash [nimiq-rpc]
+nimiq-rpc election-block-after 299
+```
+
+::
+
+```json
+{ "jsonrpc": "2.0", "result": { "data": 328, "metadata": null }, "id": 1 }
+```
+
+In this example, the next macro block after the lock is also the election block of its epoch, so both methods return 328.
+
 ### `getTransactionHistoryProof`
 
-Returns a transaction's history record and its proof against a macro block. The macro block must be in the same epoch as the transaction, and the first one after it always is. The node needs `index_history` enabled and must still hold that epoch. Once fetched, the proof stays valid, so it can be saved and used later.
+Returns a transaction's history record and its proof against a macro block. The macro block must be in the same epoch as the transaction. The next macro block after it and the next election block after it always are. The node needs `index_history` enabled and must still hold that epoch. Once fetched, the proof stays valid, so it can be saved and used later.
 
 **Parameters**
 
 - `transactionHash` (string). The lock's transaction hash.
-- `macroBlockNumber` (number). The macro block from `getMacroBlockAfter`.
+- `macroBlockNumber` (number). The macro block from `getMacroBlockAfter` or `getElectionBlockAfter`.
 
 **Returns** an object:
 
@@ -467,7 +498,7 @@ Locks NIM in a bridge contract.
 
 - `wallet` (string). The unlocked wallet that locks the NIM.
 - `bridgeAddress` (string). The Nimiq bridge contract.
-- `data` (string). The 56 bytes, hex encoded, that name the destination, as in [lock and mint](/bridge/how-it-works/lock-and-mint).
+- `data` (string). The 56 bytes, hex encoded, that name the destination, as in [lock and mint](/bridge/how-it-works/lock-and-mint). A bridge contract with the `Ethereum` address format [refuses a lock](/bridge/reference/nimiq/bridge-contract#locks) whose data could never be minted. This method still returns the transaction hash, because it sends the transaction to the network without checking it. The network refuses the lock, and it never lands in a block. To get the reason, build the transaction with `createBridgeDepositTransaction` and send it with `pushTransaction`.
 - `value` (number). The amount to lock, in luna.
 - `fee`, `validityStartHeight`. As for [every transaction method](#fee-and-validity-start-height).
 

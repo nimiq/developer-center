@@ -45,7 +45,7 @@ The bridge has a small number of trusted roles. Each one is listed here with wha
 | **EVM oracle owner** | Submitting real Nimiq macro block headers, and the header format of each protocol version | Mints NIM on the EVM network that no lock backs, with no upper limit |
 | **EVM bridge contract owner** | Pointing the bridge contract at the right oracle, Nimiq bridge account and network, and setting how locks are read for each protocol version | Points the bridge contract at an oracle it controls, which gives it the same reach as the EVM oracle owner |
 | **Creator of the Nimiq bridge and oracle contracts** | Setting the creation parameters, which can never be changed afterward | A wrong parameter can leave the bridge unable to release, or reading burns incorrectly. Creation checks reject the known mistakes |
-| **Relayer** | Liveness only | Stops, and transfers stall until it resumes. Nothing is lost |
+| **Relayer** | Liveness only | Stops, and transfers stall until it resumes. Nothing is lost while it can still catch up |
 
 ### Oracle owners
 
@@ -92,9 +92,9 @@ A fabricated header is detectable at once. Its hash is not the hash of any Nimiq
 
 ## If the relayer or an owner stops
 
-An oracle owner or relayer that stops working is a **liveness** failure. Transfers stall, but nothing is lost.
+An oracle owner or relayer that stops working is a **liveness** failure. Transfers stall, and as long as the relayer can catch up, nothing is lost.
 
-The EVM oracle accepts headers only in order, so none can be skipped. When the relayer resumes, it submits the headers it missed. The Nimiq oracle needs no backlog, because the next root the relayer commits covers every burn it has seen. Transfers made during the outage complete once the relayer catches up.
+The EVM oracle accepts headers only in order, so none can be skipped. When the relayer resumes, it submits the headers it missed, and its Nimiq node must still hold them. A node keeps every election block, but the other macro blocks only for a limited number of epochs. So an EVM oracle that stores only election blocks can always catch up, and one that stores every macro block can catch up only from a shorter stop. After a longer one, the operator [moves the relayer to a new EVM oracle](/bridge/operating/operator-actions#recover-a-relayer-that-stopped-for-too-long), and locks made before the stop that are not yet minted may never be minted. The Nimiq oracle needs no backlog, because the next root the relayer commits covers every burn it has seen. Transfers made during the outage complete once the relayer catches up.
 
 A proof that has already been obtained [does not expire](/bridge/how-it-works/oracles#proofs-grow-and-nothing-is-discarded) while the bridge waits. A signed release does expire, after the Nimiq transaction validity window of about two hours, and is then signed again against a fresh proof.
 

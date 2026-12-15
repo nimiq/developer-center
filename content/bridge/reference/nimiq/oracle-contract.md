@@ -59,7 +59,7 @@ pub struct CreationTransactionData {
 }
 ```
 
-`hash_count` must be from 1 to 500, and `value` must be at least `hash_count` times 1,000 NIM. `hash_algorithm` is one of `blake2b`, `sha256`, `sha512` or `keccak256`. A bridge contract cannot use an oracle whose algorithm is `sha512`, because the [creation checks](/bridge/reference/nimiq/chain-config#creation-checks) for a bridge reject it.
+`hash_count` must be from 1 to 500, and `value` must be at least `hash_count` times 1,000 NIM. A creation with the signaling flag is invalid. `hash_algorithm` is one of `blake2b`, `sha256`, `sha512` or `keccak256`. A bridge contract cannot use an oracle whose algorithm is `sha512`, because the [creation checks](/bridge/reference/nimiq/chain-config#creation-checks) for a bridge reject it.
 
 `createNewOracleTransaction` and `sendNewOracleTransaction` build this transaction on a node, signed by a wallet unlocked on that node.
 
