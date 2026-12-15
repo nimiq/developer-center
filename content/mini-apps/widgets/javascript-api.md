@@ -26,7 +26,7 @@ if (widgets) {
 
 Having the object doesn't mean your widgets can be added:
 
-- **While widgets are off**, because the user hasn't turned on **Settings > Experimental > My Apps widgets** or Nimiq has turned widgets off for everyone, `add`, `list`, `update(id, state)` and `setToken(id, token)` reject with `WIDGETS_DISABLED`, without asking the user or contacting your site. `update(id, null)`, `setToken(id, null)` and `remove(id)` still apply.
+- **While widgets are off**, because the user hasn't turned on **Settings > Experimental > My Apps widgets** or Nimiq has turned widgets off for everyone, `add`, `list`, `update(id, state)` and `setToken(id, token)` reject with `WIDGETS_DISABLED` (`list` resolves `[]` instead while a popup your page opened is open), without asking the user or contacting your site. `update(id, null)`, `setToken(id, null)` and `remove(id)` still apply.
 - **While Nimiq blocks your site's widgets**, `add` rejects with `WIDGETS_BLOCKED`, `update(id, state)` and `setToken(id, token)` resolve `false`, and `list` resolves `[]`. `update(id, null)`, `setToken(id, null)` and `remove(id)` still apply.
 
 Nimiq Pay doesn't tell your Mini App when either changes. Call again the next time it opens.
@@ -271,7 +271,7 @@ declare module '@nimiq/mini-app-sdk' {
 
 ::
 
-The types describe what you send. Nimiq Pay checks every state again when it arrives, with the rules in [Content and States](/mini-apps/widgets/content-and-states), such as the length limits and the patterns of `amount` and `currency`.
+The types describe what you send. Nimiq Pay checks every state again when it arrives, with the rules in [Content and States](/mini-apps/widgets/content-and-states), such as the length limits and the patterns of `amount` and `currency`. A text over its limit is cut, not refused.
 
 ## Methods
 
@@ -377,7 +377,7 @@ Removes the widget from My Apps, without asking the user.
 
 **Resolves** with the ids of your widgets in My Apps from your page's folder, the scope where Nimiq Pay found your widget file. **Resolves** `[]` when none is in My Apps, when Nimiq Pay finds no valid widget file for your page or can't reach it, when it is still starting or can't read the widgets in My Apps, when Nimiq has blocked your site's widgets, and while a popup your page opened is open.
 
-**Rejects** with `WIDGETS_DISABLED` while widgets are off.
+**Rejects** with `WIDGETS_DISABLED` while widgets are off, except while a popup your page opened is open: `list` resolves `[]` then.
 
 Use it to decide whether to offer **Add to My Apps** or to send a state.
 

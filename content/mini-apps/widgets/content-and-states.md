@@ -110,7 +110,7 @@ A widget's `sizes` list the shapes it comes in, each written `<columns>x<rows>` 
 
 - **The countdown** shows on `4x1` and on cards at least three columns wide and two rows high. Two-column cards and `3x1` have no room for it.
 - **Rows and the chart.** How many rows fit depends on the shape and the screen's height. With a chart, a card keeps room for it and shows at most as many rows as it is grid rows tall, less one: at a common phone height, `4x2` shows the chart alone, `4x3` the chart and 2 rows, and `4x4` the chart and 3. Without a chart, `4x2` shows 1 or 2 rows, depending on the screen, and `2x3` and taller show all 3. Each row can open its own page.
-- **Statuses.** "Open to reconnect" and "Not updated since …" take the place of the info, or of the progress bar where that stands in for the info, and of the label on `2x1`.
+- **Statuses.** "Open to reconnect" and "Not updated since …" show in a place that depends on the shape. On `2x1` they take the place of the label. On `3x1` and `4x1` they take the place of the info line. On `2x2`, `2x3` and `2x4` they take the place of the info line and hide the progress bar. On `3x2` and larger they sit in the header, in place of the info, and the progress bar stays.
 
 The tone's dot sits before the label. Without a label, it sits before the value:
 

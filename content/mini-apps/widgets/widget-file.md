@@ -193,7 +193,7 @@ Nimiq Pay ignores fields it doesn't know.
 ### Default widget and default shape
 
 - **The default widget** is the first widget in `widgets`. It is the one your Mini App's icon in My Apps turns into when the user drags the icon's corner. Put first the widget you most want people to see.
-- **The default shape** is the first shape in a widget's `sizes`. A widget your Mini App adds takes it, or else the largest shape it lists that fits the page. When the user drags the icon's corner, the widget takes the shape the user drags to. In the Widgets sheet the user can pick any shape you list ([The Widgets sheet](/mini-apps/widgets/widgets-sheet-and-translations#the-widgets-sheet)).
+- **The default shape** is the first shape in a widget's `sizes`. A widget your Mini App adds takes it. When your default widget turns your Mini App's icon into a card, it takes it too, or else the largest shape it lists that fits the page. When the user drags the icon's corner, the widget takes the shape the user drags to. In the Widgets sheet the user can pick any shape you list ([The Widgets sheet](/mini-apps/widgets/widgets-sheet-and-translations#the-widgets-sheet)).
 - **List only the shapes you designed for.** A widget drawn at a shape nobody designed for looks empty. [What each shape shows](/mini-apps/widgets/content-and-states#what-each-shape-shows) lists what every shape draws.
 
 ### Image object
@@ -239,6 +239,7 @@ Nimiq Pay picks the entry for the language set in Nimiq Pay, and takes each fiel
 
 - **On your Mini App's first widget call.** Nimiq Pay does not read the file when your Mini App opens.
 - **When the user presses and holds your Mini App in My Apps,** if Nimiq Pay doesn't know yet whether the Mini App has widgets. It searches from the URL My Apps holds the Mini App by. The card shows **Widgets** once the file is read, and the Widgets sheet reads it when it opens.
+- **When the user taps Try it** in the **New in My Apps** sheet. Nimiq Pay then searches for the file of the first 6 Mini App icons on the first page of My Apps, and waits up to 4 seconds for an answer.
 - **For the rest of the run,** Nimiq Pay keeps what the search found, a missing or invalid file included, until Nimiq Pay restarts. After a search that stopped, as [Where to put the file](#where-to-put-the-file) describes, your Mini App's next widget call searches again, and so does the next press and hold.
 - **For widgets in My Apps,** Nimiq Pay re-checks their widget file while My Apps shows one of them, once the last check is an hour old. It re-checks on pull to refresh once the last check is a minute old. One request serves all of a folder's widgets.
 - **`add` and the Widgets sheet use the re-checked file** too. A widget added from a copy read long ago is re-checked at the next check.

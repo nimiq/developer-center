@@ -55,7 +55,7 @@ async function showOrderInMyApps() {
 
 - `list()` resolves with the ids of your widgets in My Apps from your page's folder, the one where Nimiq Pay found your widget file ([Scope](/mini-apps/widgets/widget-file#scope)). Use it to decide whether to offer **Add to My Apps** or to send a state.
 - `update` resolves `true` when the state is applied, and `false` when it isn't, for example when the widget isn't in My Apps from your page's folder. [Methods](/mini-apps/widgets/javascript-api#methods) lists every case of both calls.
-- A state that breaks a rule is refused whole: `update` rejects with `INVALID_STATE`, the message names the field, and the card keeps its last good state. The script shows the error on the page ([Read the error](/mini-apps/widgets/testing#read-the-error)).
+- A state that breaks a rule is refused whole (a text over its length limit is only cut): `update` rejects with `INVALID_STATE`, the message names the field, and the card keeps its last good state. The script shows the error on the page ([Read the error](/mini-apps/widgets/testing#read-the-error)).
 
 `path` is the page a tap on the card opens. That page searches for the widget file again, so keep each `path`, rows' included, in your widget file's folder or at most two levels below it ([Pages a widget opens](/mini-apps/widgets/widget-file#pages-a-widget-opens)).
 

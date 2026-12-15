@@ -84,6 +84,8 @@ Nimiq Pay downloads no widget images while a Mini App is open. The images of the
 
 A refresh over budget waits until the budget allows it. Pull to refresh and a widget's first refresh, after it is added or after the user logs in again, don't wait for the budget, but they count. A preflight counts with its refresh, not on its own. [When Nimiq Pay refreshes](/mini-apps/widgets/refresh-endpoint#when-nimiq-pay-refreshes) lists every refresh.
 
+A card that asks for 60 seconds uses up the hour's 30 refreshes within 30 to 45 minutes of My Apps on screen. Its refreshes then pause until the budget frees up, and the card shows no note, because a refresh that waits is not a failed one. Pull to refresh still asks, at most once a minute, and the triggers in `next` still fire. Ask for 120 seconds or more on a card people watch for long. At 120 seconds the 3-hour limit is reached after about two hours on screen, so a card meant to stay current all day needs 600 seconds or more.
+
 ## Chain lookups
 
 Triggers on a transaction or a payment need a lookup on the chain. Times and block heights don't, but a block height trigger can't be checked until Nimiq Pay knows the chain's height.
@@ -115,6 +117,7 @@ A state with lookup triggers is checked only when all of its lookups fit in what
 | --- | --- |
 | Your Mini App's first widget call | Searches for the file. |
 | The user presses and holds your Mini App in My Apps | Searches for the file, if Nimiq Pay doesn't know yet whether the Mini App has widgets. |
+| The user taps Try it in the **New in My Apps** sheet | Searches for the file of the first 6 Mini App icons on the first page of My Apps. |
 | A network error, or a `5xx` or `429` answer | Your Mini App's next widget call, and the next press and hold, search again. |
 | Widgets in My Apps | Re-checks the file while My Apps shows one of them once the last check is an hour old; on pull to refresh once it is a minute old. |
 

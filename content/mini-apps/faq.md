@@ -4,7 +4,7 @@ description: Answers to common questions about building mini apps for Nimiq Pay
 icon: i-tabler:help
 navigation:
   title: FAQ
-  order: 7
+  order: 8
 ---
 
 # Mini Apps FAQ

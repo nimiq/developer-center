@@ -72,7 +72,7 @@ Call it wherever a signed-in user and the widget meet: after sign-in, after your
 - A new token makes the next refresh due at once. A state you send after it resets that: the state's `refresh` first runs after its interval.
 - Nimiq Pay uses the token after your Mini App has closed. [Manage the token on your server](#manage-the-token-on-your-server) says how to issue, keep and revoke it.
 
-If your endpoint answers `401` or `403` to a widget with a token, with `Access-Control-Allow-Origin` so that Nimiq Pay can read the status, the card keeps its content, adds "Open to reconnect", and Nimiq Pay pauses its refreshes until your Mini App calls `setToken` or `update`. So answer `401` only while the content on the card still belongs to the phone's user, never for a token whose user signed out.
+If your endpoint answers `401` or `403` to a widget with a token, with `Access-Control-Allow-Origin` so that Nimiq Pay can read the status, the card keeps its content, adds "Open to reconnect" (where it shows depends on the shape: [What each shape shows](/mini-apps/widgets/content-and-states#what-each-shape-shows)), and Nimiq Pay pauses its refreshes until your Mini App calls `setToken` or `update`. So answer `401` only while the content on the card still belongs to the phone's user, never for a token whose user signed out.
 
 ![4x1 Lumen Coffee widget: Order A-42, Preparing your latte, Ready in 3 min, a progress bar, and, in place of the info line, Open to reconnect](/assets/images/mini-apps/widgets/card-reconnect.webp)
 

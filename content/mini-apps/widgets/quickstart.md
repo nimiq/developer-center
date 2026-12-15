@@ -241,11 +241,11 @@ Your status line shows the error's `type`. These are the likeliest causes:
 
 - **No Add to My Apps button.** Your page has no `window.nimiqPay?.widgets`. Either the page runs in a frame (only the top frame gets the object), the launch redirected to another origin (`www.` included, as Nimiq Pay adds the object only on the origin it opened), or your Nimiq Pay has no widgets (Settings has no **Experimental** entry).
 - **`WIDGETS_DISABLED`.** Widgets are off. [Turn them on](#turn-on-widgets-in-nimiq-pay).
-- **`NO_WIDGET_FILE`.** Nimiq Pay found no widget file. The file isn't in your Mini App's folder, its answer redirects, it isn't valid JSON, or your site isn't served over https on a hostname with a dot, nor from a local host while **Allow local Mini Apps** is on.
+- **`NO_WIDGET_FILE`.** Nimiq Pay found no widget file. The file isn't in your Mini App's folder, its answer redirects, it isn't valid JSON, or your site isn't served over https on a hostname with a dot, nor from a local host while **Allow local Mini Apps** is on. Nimiq Pay may also have looked before you deployed the file: a user tapping Try it in the **New in My Apps** sheet searches the first 6 Mini App icons on the first page of My Apps, and a missing file is remembered until Nimiq Pay restarts.
 - **`WIDGET_FILE_UNREACHABLE`.** Nimiq Pay got no answer it could use. Usually the `Access-Control-Allow-Origin` header is missing, on the file or on a 404 for a deeper folder. A server error, a timeout or Nimiq Pay still starting up can also cause it; then try again.
 - **`INVALID_WIDGET_FILE`.** The file is JSON but breaks a rule. The message names the field.
 
-After you fix a missing or invalid file, close Nimiq Pay completely and open it again before you try once more: Nimiq Pay remembers a missing or invalid file until it restarts. Do the same when an earlier widget call, or a press and hold on your Mini App in My Apps, looked for the file before you deployed it.
+After you fix a missing or invalid file, close Nimiq Pay completely and open it again before you try once more: Nimiq Pay remembers a missing or invalid file until it restarts. Do the same when an earlier widget call, a press and hold on your Mini App in My Apps, or Try it in the **New in My Apps** sheet looked for the file before you deployed it.
 
 [Testing and Troubleshooting](/mini-apps/widgets/testing#fix-a-failed-call) lists every error with its fix.
 

@@ -159,6 +159,8 @@ if (widgets) {
 }
 ```
 
+Nimiq Pay resolves a relative refresh URL against the folder of your widget file, while this `fetch` resolves it against your page's address. Change the path if your page is not in that folder.
+
 The [Errors reference](/mini-apps/widgets/errors) explains every message.
 
 ## Fix a failed call
@@ -213,7 +215,7 @@ Every other failure rejects the call with an error whose `type` is in this table
 | "A Mini App can have at most 6 widgets in My Apps" under **More widgets** in the Widgets sheet, with no **Add** | Your site has reached its share of My Apps: at most 6 widgets in My Apps for one site, all its Mini Apps together. | The user must remove one of your site's widgets first. Your own `add` call rejects with `MINI_APP_LIMIT` instead. |
 | "My Apps holds at most 10 widgets" under **More widgets** in the Widgets sheet, with no **Add** | My Apps is full: at most 10 widgets in My Apps in all. | The user must remove a widget first. Your own `add` call rejects with `MY_APPS_FULL` instead. |
 
-The statuses look like this. "Open to reconnect" and "Not updated since …" take the place of the info line. On a `2x2` card they replace it, as the second shot below shows; the card shows the tone's dot, the label and the value as usual.
+The statuses look like this. "Open to reconnect" and "Not updated since …" take the place of the info line, and on some shapes of other parts of the card: [What each shape shows](/mini-apps/widgets/content-and-states#what-each-shape-shows) says which. On a `2x2` card they replace the info line, as the second shot below shows; the card shows the tone's dot, the label and the value as usual.
 
 ![4x1 Lumen Coffee widget, Order A-42, Preparing your latte, with a progress bar and, in place of the info line, Open to reconnect](/assets/images/mini-apps/widgets/card-reconnect.webp)
 

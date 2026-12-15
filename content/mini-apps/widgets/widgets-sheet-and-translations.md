@@ -77,7 +77,12 @@ A resting state often says little: "No order in progress". A `demo` shows the wi
         "value": { "text": "Preparing your latte" },
         "info": "Oat latte · Cinnamon bun",
         "progress": 0.45,
-        "countdown": { "label": "Ready in", "in": 270 }
+        "countdown": { "label": "Ready in", "in": 270 },
+        "rows": [
+          { "label": "Items", "value": { "text": "Oat latte, cinnamon bun" } },
+          { "label": "Total", "value": { "text": "185 NIM" } },
+          { "label": "Pickup code", "value": { "text": "A-42" } }
+        ]
       }
     }
   ]
@@ -131,7 +136,12 @@ Add `translations` to a widget, keyed by two-letter language code. Each entry ca
         "value": { "text": "Preparing your latte" },
         "info": "Oat latte · Cinnamon bun",
         "progress": 0.45,
-        "countdown": { "label": "Ready in", "in": 270 }
+        "countdown": { "label": "Ready in", "in": 270 },
+        "rows": [
+          { "label": "Items", "value": { "text": "Oat latte, cinnamon bun" } },
+          { "label": "Total", "value": { "text": "185 NIM" } },
+          { "label": "Pickup code", "value": { "text": "A-42" } }
+        ]
       },
       "translations": {
         "de": {
@@ -148,7 +158,12 @@ Add `translations` to a widget, keyed by two-letter language code. Each entry ca
             "value": { "text": "Dein Latte entsteht" },
             "info": "Hafer-Latte · Zimtschnecke",
             "progress": 0.45,
-            "countdown": { "label": "Fertig in", "in": 270 }
+            "countdown": { "label": "Fertig in", "in": 270 },
+            "rows": [
+              { "label": "Artikel", "value": { "text": "Hafer-Latte, Zimtschnecke" } },
+              { "label": "Summe", "value": { "text": "185 NIM" } },
+              { "label": "Abholcode", "value": { "text": "A-42" } }
+            ]
           }
         }
       }
