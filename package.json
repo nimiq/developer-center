@@ -93,7 +93,10 @@
       "workerd",
       "@parcel/watcher",
       "better-sqlite3"
-    ]
+    ],
+    "patchedDependencies": {
+      "@nuxt/content@3.16.1": "patches/@nuxt__content@3.16.1.patch"
+    }
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm lint-staged"
