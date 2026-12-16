@@ -11,7 +11,16 @@ const nimiqIcons = createRequire(import.meta.url)('nimiq-icons/icons.json')
 const baseURL = '/'
 const contentRoot = join(cwd(), 'content')
 const cloudflareAccountId = env.CLOUDFLARE_ACCOUNT_ID ?? 'cf9baad7d68d7ee717f3339731e81dfb'
-const cloudflareContentDbId = env.CLOUDFLARE_CONTENT_DB_ID ?? '8f747fba-1896-4e11-8081-5118f7a6f39f'
+
+// Every deployment imports its own content into the database it uses, so previews
+// must not share the production one. Workers Builds sets WORKERS_CI_BRANCH.
+const contentDatabases = {
+  production: { name: 'developer-center-dev-content', id: '8f747fba-1896-4e11-8081-5118f7a6f39f' },
+  preview: { name: 'developer-center-preview-content', id: '334b5f35-3c90-4c11-9676-f437f1369751' },
+}
+const isPreviewBuild = !!env.WORKERS_CI_BRANCH && env.WORKERS_CI_BRANCH !== 'main'
+const contentDatabase = isPreviewBuild ? contentDatabases.preview : contentDatabases.production
+const cloudflareContentDbId = env.CLOUDFLARE_CONTENT_DB_ID ?? contentDatabase.id
 
 function slugify(value: string) {
   return value.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
@@ -128,9 +137,9 @@ export default defineNuxtConfig({
         d1_databases: [
           {
             binding: 'DB',
-            database_name: 'developer-center-dev-content',
+            database_name: contentDatabase.name,
             database_id: cloudflareContentDbId,
-            preview_database_id: cloudflareContentDbId,
+            preview_database_id: contentDatabases.preview.id,
           },
         ],
         name: 'developer-center-dev-worker',
