@@ -34,7 +34,7 @@ Working with on-chain accounts and Nimiq addresses.
 | [PlainStakingContract](./interfaces/PlainStakingContract) | Shape of the staking contract account. |
 | [PlainVestingContract](./interfaces/PlainVestingContract) | Shape of a vesting contract account. |
 | [PlainHtlcContract](./interfaces/PlainHtlcContract) | Shape of an HTLC (hashed time-locked contract) account. |
-| [AccountType](./type-aliases/AccountType) | Enum of account types: basic, vesting, HTLC, staking. |
+| [AccountType](./enumerations/AccountType) | Enum of account types: basic, vesting, HTLC, staking. |
 | [PlainAccount](./type-aliases/PlainAccount) | Union type of all plain account shapes. |
 
 ## Transactions
@@ -48,8 +48,8 @@ Building, signing, and inspecting transactions.
 | [PlainTransaction](./interfaces/PlainTransaction) | Shape of a serialized transaction. |
 | [PlainTransactionDetails](./interfaces/PlainTransactionDetails) | Transaction with its state, execution result, block height, confirmations, and timestamp. |
 | [PlainTransactionReceipt](./interfaces/PlainTransactionReceipt) | Lightweight receipt (transaction hash + block height). |
-| [TransactionFlag](./type-aliases/TransactionFlag) | Transaction flags (contract creation, signaling). |
-| [TransactionFormat](./type-aliases/TransactionFormat) | Transaction format (basic, extended). |
+| [TransactionFlag](./enumerations/TransactionFlag) | Transaction flags (contract creation, signaling). |
+| [TransactionFormat](./enumerations/TransactionFormat) | Transaction format (basic, extended). |
 | [TransactionState](./type-aliases/TransactionState) | Transaction lifecycle states (pending, included, etc.). |
 
 ## Transaction Data and Proofs

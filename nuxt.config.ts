@@ -66,20 +66,15 @@ function contentFileToRoute(filePath: string) {
   return `/${normalized}`
 }
 
-const nonPrerenderedPrefixes = ['/rpc', '/web-client/reference']
-
-function shouldPrerenderRoute(route: string) {
-  return !nonPrerenderedPrefixes.some(prefix => route === prefix || route.startsWith(`${prefix}/`))
-}
-
 const contentRoutes = getFiles(contentRoot)
   .filter(isPublicDocFile)
   .map(contentFileToRoute)
 
 const openRpcDocument = JSON.parse(readFileSync(join(cwd(), 'data/openrpc-document.json'), 'utf8')) as { methods?: Array<{ name: string }> }
 const rpcMethodRoutes = (openRpcDocument.methods || []).map(method => `/rpc/methods/${slugify(method.name)}`)
+// Prerender every page: a page rendered at runtime depends on the D1 content
+// database, and 404s whenever its import is incomplete.
 const prerenderRoutes = Array.from(new Set([...contentRoutes, ...rpcMethodRoutes]))
-  .filter(shouldPrerenderRoute)
 
 export default defineNuxtConfig({
   extends: ['docus'],
@@ -150,6 +145,9 @@ export default defineNuxtConfig({
     prerender: {
       crawlLinks: true,
       failOnError: true,
+      // Nuxt defaults to 4 per CPU core. OG images render one at a time, so a
+      // larger batch of pages queues them past their 15s render timeout.
+      concurrency: 8,
       autoSubfolderIndex: false,
       // Never prerender the trailing-slash form of a route. It emits
       // <route>/index.html next to <route>.html, and both share a single
@@ -164,9 +162,6 @@ export default defineNuxtConfig({
     routeRules: {
       '/__og-image__/**': { prerender: false },
       '/api/**': { cors: true },
-      '/raw/**': { prerender: false },
-      '/rpc/**': { prerender: false },
-      '/web-client/reference/**': { prerender: false },
       // Redirects for mini-apps pages moved into tutorials/development/features sections
       '/mini-apps/build-with-ai': { redirect: '/mini-apps/development/build-with-ai' },
       '/mini-apps/load-local-mini-app': { redirect: '/mini-apps/development/load-local-mini-app' },
@@ -191,6 +186,10 @@ export default defineNuxtConfig({
   },
   robots: {
     robotsTxt: false,
+  },
+  sitemap: {
+    // Generate sitemap.xml at build time, like sitemap.md and llms.txt
+    zeroRuntime: true,
   },
   llms: {
     domain: 'https://nimiq.dev',
@@ -226,7 +225,7 @@ export default defineNuxtConfig({
         highlight: {
           langs: ['bash', 'diff', 'json', 'js', 'jsx', 'ts', 'tsx', 'html', 'css', 'vue', 'svelte', 'shell', 'sh', 'md', 'yaml', 'rust', 'toml', 'python'],
         },
-        remarkPlugins: { 'remark-math': {}, [join(cwd(), 'remark-extract-title.mjs')]: {} },
+        remarkPlugins: { 'remark-math': {}, [join(cwd(), 'remark-extract-title.mjs')]: {}, [join(cwd(), 'remark-reference-links.mjs')]: {} },
         rehypePlugins: { 'rehype-katex': {} },
       },
     },
