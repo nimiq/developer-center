@@ -112,7 +112,7 @@ const sidebarNavigation = computed<SidebarNavigationItem[]>(() => {
           path: '/rpc/methods/',
           icon: 'i-tabler:grid-dots',
         },
-        ...(rpcMethodGroups.value || []).map(group => ({
+        ...(rpcMethodGroups.value || []).filter(group => group.methods.length > 0).map(group => ({
           title: group.text,
           icon: group.icon,
           path: `/rpc/methods/_group/${group.text.toLowerCase().replace(/\s+/g, '-')}`,
