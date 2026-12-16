@@ -33,10 +33,10 @@ This set is stored in a binary tree map that efficiently organizes active valida
 
 The slots marked as punished. Depending on the nature of their misbehavior, validators may have either one slot or all slots marked as punished. The `punished_slots` set keeps track of these punished slots for both the current and previous batch.
 
-In the reward distribution phase, the staking contract cross-verifies slots from the previous batch's `punished_slots` to identify and burn rewards linked to those specific slots. Additionally, at every macro block, the staking contract determines the block producers for the next batch. Slots marked as punished are excluded from consideration in the selection of block producers for subsequent batches.
+In the reward distribution phase, the staking contract cross-verifies slots from the previous batch's `punished_slots` to identify and burn rewards linked to those specific slots. Additionally, at every macro block, the staking contract determines the set of punished slots that the next batch starts with. For every block, the producer is drawn from the slots that are not in that set.
 
 ## Staking Contract Account
 
-The staking contract is part of the AccountsTrie and serves as a subtrie containing different account types, each responsible for storing specific staking-related data. The distinct path to each account simplifies navigation within the staking contract subtrie, enabling easy access to various pieces of information. The subtrie follows the outlined format:
+The staking contract is part of the AccountsTrie and serves as a subtrie containing different account types, each responsible for storing specific staking-related data. The distinct path to each account simplifies navigation within the staking contract subtrie, enabling access to various pieces of information. The subtrie follows the outlined format:
 
 ![Alt Text](/assets/images/protocol/staking-contract-path.png)
