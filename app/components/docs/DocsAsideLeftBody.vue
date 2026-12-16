@@ -89,6 +89,7 @@ const bridgeNavigationOrder = [
   'security-and-trust',
   'reference',
   'operating',
+  'faq',
 ] as const
 
 const bridgeNavigationRank = new Map<string, number>(

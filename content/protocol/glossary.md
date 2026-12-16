@@ -181,7 +181,7 @@ A seed is present in every block. Random seeds are used in the validator selecti
 
 ## Relayer
 
-The off-chain program that carries data between Nimiq and another network for the bridge by writing to the oracle contracts. It holds no funds and never submits a bridge transaction.
+The off-chain program that carries data between Nimiq and another network for the bridge by writing to the oracle contracts. It holds no bridged NIM, only the gas its key pays for oracle writes, and never submits a bridge transaction.
 
 ## Signature
 

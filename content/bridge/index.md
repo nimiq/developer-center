@@ -82,3 +82,4 @@ More than one bridge can exist at the same time. There can be bridges to several
 
 - [The round trip](/bridge/how-it-works/the-round-trip): how the parts connect, what a proof is here, and how a transfer travels in each direction.
 - [Security and trust model](/bridge/security-and-trust): what the bridge assumes, who is trusted for what, and what anyone can check independently.
+- [FAQ](/bridge/faq): short answers about the bridge devnet, transfers and trust.
