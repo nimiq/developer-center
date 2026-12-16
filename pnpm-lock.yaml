@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@nuxt/content@3.16.1':
+    hash: f54cc89fe35e9c755d857f82ed4ddba2844445394196379fbd687fd6a6cb5b1f
+    path: patches/@nuxt__content@3.16.1.patch
+
 importers:
 
   .:
@@ -11622,7 +11627,7 @@ snapshots:
       - magicast
       - supports-color
 
-  '@nuxt/content@3.16.1(@oxc-project/types@0.151.0)(better-sqlite3@12.6.2)(bufferutil@4.0.9)(esbuild@0.27.3)(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(rollup@4.59.0)(utf-8-validate@5.0.10)(valibot@1.1.0(typescript@5.9.3))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))':
+  '@nuxt/content@3.16.1(patch_hash=f54cc89fe35e9c755d857f82ed4ddba2844445394196379fbd687fd6a6cb5b1f)(@oxc-project/types@0.151.0)(better-sqlite3@12.6.2)(bufferutil@4.0.9)(esbuild@0.27.3)(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(rollup@4.59.0)(utf-8-validate@5.0.10)(valibot@1.1.0(typescript@5.9.3))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))':
     dependencies:
       '@nuxt/kit': 4.5.2(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))
       '@nuxtjs/mdc': 0.23.1(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))
@@ -11716,6 +11721,18 @@ snapshots:
     dependencies:
       '@nuxt/kit': 4.5.2(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))
       execa: 8.0.1
+      vite: 7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)
+    transitivePeerDependencies:
+      - magic-string
+      - magicast
+      - oxc-parser
+      - rolldown
+      - unplugin
+
+  '@nuxt/devtools-kit@4.0.0-alpha.7(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))':
+    dependencies:
+      '@nuxt/kit': 4.5.2(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))
+      tinyexec: 1.3.1
       vite: 7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)
     transitivePeerDependencies:
       - magic-string
@@ -12259,7 +12276,7 @@ snapshots:
       rc9: 3.0.0
       std-env: 3.10.0
 
-  '@nuxt/ui@4.11.3(f9004ab17fbb0fc2bba53669b8713371)':
+  '@nuxt/ui@4.11.3(f066cd99d42ff9442f83cce6479493b8)':
     dependencies:
       '@floating-ui/dom': 1.8.0
       '@iconify/vue': 5.0.3(vue@3.5.30(typescript@5.9.3))
@@ -12328,7 +12345,7 @@ snapshots:
     optionalDependencies:
       '@internationalized/date': 3.12.0
       '@internationalized/number': 3.6.5
-      '@nuxt/content': 3.16.1(@oxc-project/types@0.151.0)(better-sqlite3@12.6.2)(bufferutil@4.0.9)(esbuild@0.27.3)(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(rollup@4.59.0)(utf-8-validate@5.0.10)(valibot@1.1.0(typescript@5.9.3))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))
+      '@nuxt/content': 3.16.1(patch_hash=f54cc89fe35e9c755d857f82ed4ddba2844445394196379fbd687fd6a6cb5b1f)(@oxc-project/types@0.151.0)(better-sqlite3@12.6.2)(bufferutil@4.0.9)(esbuild@0.27.3)(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(rollup@4.59.0)(utf-8-validate@5.0.10)(valibot@1.1.0(typescript@5.9.3))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))
       ai: 7.0.128(zod@4.6.5)
       valibot: 1.1.0(typescript@5.9.3)
       vue-router: 4.6.4(vue@3.5.30(typescript@5.9.3))
@@ -12613,7 +12630,7 @@ snapshots:
       defu: 6.1.7
       h3: 1.15.11
       nuxt-site-config: 4.2.3(@nuxt/schema@4.5.2)(magic-string@1.4.3)(magicast@0.5.4)(nuxt@4.3.1(@parcel/watcher@2.5.6)(@types/node@24.9.2)(@vue/compiler-sfc@3.5.43)(better-sqlite3@12.6.2)(bufferutil@4.0.9)(cac@6.7.14)(commander@13.1.0)(db0@0.3.4(better-sqlite3@12.6.2))(eslint@9.38.0(jiti@2.6.1))(ioredis@5.10.0)(less@4.4.2)(lightningcss@1.33.0)(magicast@0.5.4)(optionator@0.9.4)(rollup@4.59.0)(terser@5.44.0)(tsx@4.20.6)(typescript@5.9.3)(utf-8-validate@5.0.10)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue-tsc@3.1.2(typescript@5.9.3))(yaml@2.9.1))(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue@3.5.30(typescript@5.9.3))(zod@4.6.5)
-      nuxtseo-shared: 5.3.16(d0d1b2244614cf454a6fd4a59c25248f)
+      nuxtseo-shared: 5.3.16(60f7fa8f348c35ef16cdd67cf37f99c7)
       pathe: 2.0.3
       pkg-types: 2.3.3
       ufo: 1.6.4
@@ -12636,7 +12653,7 @@ snapshots:
       consola: 3.4.2
       defu: 6.1.7
       nuxt-site-config: 4.2.3(@nuxt/schema@4.5.2)(magic-string@1.4.3)(magicast@0.5.4)(nuxt@4.3.1(@parcel/watcher@2.5.6)(@types/node@24.9.2)(@vue/compiler-sfc@3.5.43)(better-sqlite3@12.6.2)(bufferutil@4.0.9)(cac@6.7.14)(commander@13.1.0)(db0@0.3.4(better-sqlite3@12.6.2))(eslint@9.38.0(jiti@2.6.1))(ioredis@5.10.0)(less@4.4.2)(lightningcss@1.33.0)(magicast@0.5.4)(optionator@0.9.4)(rollup@4.59.0)(terser@5.44.0)(tsx@4.20.6)(typescript@5.9.3)(utf-8-validate@5.0.10)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue-tsc@3.1.2(typescript@5.9.3))(yaml@2.9.1))(oxc-parser@0.141.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue@3.5.30(typescript@5.9.3))(zod@4.6.5)
-      nuxtseo-shared: 5.3.16(ce0d794fab73d1d7d954a1c5a48eee01)
+      nuxtseo-shared: 5.3.16(5e45257eb5d83ca1e8de6725a4fce63e)
       ofetch: 1.5.1
       oxc-parser: 0.141.0
       oxc-walker: 1.1.1(@oxc-project/types@0.151.0)(oxc-parser@0.141.0)
@@ -15632,10 +15649,10 @@ snapshots:
       '@iconify-json/lucide': 1.2.140
       '@iconify-json/simple-icons': 1.2.99
       '@iconify-json/vscode-icons': 1.2.85
-      '@nuxt/content': 3.16.1(@oxc-project/types@0.151.0)(better-sqlite3@12.6.2)(bufferutil@4.0.9)(esbuild@0.27.3)(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(rollup@4.59.0)(utf-8-validate@5.0.10)(valibot@1.1.0(typescript@5.9.3))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))
+      '@nuxt/content': 3.16.1(patch_hash=f54cc89fe35e9c755d857f82ed4ddba2844445394196379fbd687fd6a6cb5b1f)(@oxc-project/types@0.151.0)(better-sqlite3@12.6.2)(bufferutil@4.0.9)(esbuild@0.27.3)(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(rollup@4.59.0)(utf-8-validate@5.0.10)(valibot@1.1.0(typescript@5.9.3))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))
       '@nuxt/image': 2.1.0(@types/node@24.9.2)(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(unstorage@2.0.0-alpha.3(chokidar@4.0.3)(db0@0.3.4(better-sqlite3@12.6.2))(ioredis@5.10.0)(lru-cache@11.5.2)(ofetch@1.5.0))
       '@nuxt/kit': 4.5.2(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))
-      '@nuxt/ui': 4.11.3(f9004ab17fbb0fc2bba53669b8713371)
+      '@nuxt/ui': 4.11.3(f066cd99d42ff9442f83cce6479493b8)
       '@nuxtjs/i18n': 10.6.0(@vue/compiler-dom@3.5.43)(db0@0.3.4(better-sqlite3@12.6.2))(esbuild@0.27.3)(eslint@9.38.0(jiti@2.6.1))(ioredis@5.10.0)(magicast@0.5.4)(rollup@4.59.0)(typescript@5.9.3)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue@3.5.30(typescript@5.9.3))
       '@nuxtjs/mcp-toolkit': 0.22.0(@cfworker/json-schema@4.1.1)(@vue/compiler-sfc@3.5.43)(agents@0.7.5(@cloudflare/workers-types@4.20260310.1)(ai@7.0.128(zod@4.6.5))(react@19.2.4)(zod@4.6.5))(h3@1.15.11)(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(rollup@4.59.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue@3.5.30(typescript@5.9.3))(zod@4.6.5)
       '@nuxtjs/mdc': 0.23.1(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))
@@ -15656,7 +15673,7 @@ snapshots:
       h3: 1.15.11
       motion-v: 2.6.0(@vueuse/core@15.0.0(vue@3.5.30(typescript@5.9.3)))(react@19.2.4)(vue@3.5.30(typescript@5.9.3))
       nuxt: 4.3.1(@parcel/watcher@2.5.6)(@types/node@24.9.2)(@vue/compiler-sfc@3.5.43)(better-sqlite3@12.6.2)(bufferutil@4.0.9)(cac@6.7.14)(commander@13.1.0)(db0@0.3.4(better-sqlite3@12.6.2))(eslint@9.38.0(jiti@2.6.1))(ioredis@5.10.0)(less@4.4.2)(lightningcss@1.33.0)(magicast@0.5.4)(optionator@0.9.4)(rollup@4.59.0)(terser@5.44.0)(tsx@4.20.6)(typescript@5.9.3)(utf-8-validate@5.0.10)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue-tsc@3.1.2(typescript@5.9.3))(yaml@2.9.1)
-      nuxt-agent-discovery: 0.7.0(1f0a089187d86493a24f7deb82717f83)
+      nuxt-agent-discovery: 0.7.0(316aa958879960c140aeb544d466633c)
       nuxt-llms: 0.2.0(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))
       nuxt-og-image: 6.9.1(9c81c2085f573ff9e3b9b4ba79cd9684)
       nuxt-schema-org: 6.4.3(558034d10b8c11ee755e0bd615eec501)
@@ -18531,7 +18548,7 @@ snapshots:
     dependencies:
       boolbase: 1.0.0
 
-  nuxt-agent-discovery@0.7.0(1f0a089187d86493a24f7deb82717f83):
+  nuxt-agent-discovery@0.7.0(316aa958879960c140aeb544d466633c):
     dependencies:
       '@nuxt/kit': 4.5.2(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))
       defu: 6.1.7
@@ -18539,7 +18556,7 @@ snapshots:
       ufo: 1.6.4
       yaml: 2.9.1
     optionalDependencies:
-      '@nuxt/content': 3.16.1(@oxc-project/types@0.151.0)(better-sqlite3@12.6.2)(bufferutil@4.0.9)(esbuild@0.27.3)(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(rollup@4.59.0)(utf-8-validate@5.0.10)(valibot@1.1.0(typescript@5.9.3))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))
+      '@nuxt/content': 3.16.1(patch_hash=f54cc89fe35e9c755d857f82ed4ddba2844445394196379fbd687fd6a6cb5b1f)(@oxc-project/types@0.151.0)(better-sqlite3@12.6.2)(bufferutil@4.0.9)(esbuild@0.27.3)(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(rollup@4.59.0)(utf-8-validate@5.0.10)(valibot@1.1.0(typescript@5.9.3))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))
       '@nuxtjs/mcp-toolkit': 0.22.0(@cfworker/json-schema@4.1.1)(@vue/compiler-sfc@3.5.43)(agents@0.7.5(@cloudflare/workers-types@4.20260310.1)(ai@7.0.128(zod@4.6.5))(react@19.2.4)(zod@4.6.5))(h3@1.15.11)(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(rollup@4.59.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue@3.5.30(typescript@5.9.3))(zod@4.6.5)
       '@nuxtjs/robots': 6.2.4(@nuxt/schema@4.5.2)(magic-string@1.4.3)(magicast@0.5.4)(nuxt@4.3.1(@parcel/watcher@2.5.6)(@types/node@24.9.2)(@vue/compiler-sfc@3.5.43)(better-sqlite3@12.6.2)(bufferutil@4.0.9)(cac@6.7.14)(commander@13.1.0)(db0@0.3.4(better-sqlite3@12.6.2))(eslint@9.38.0(jiti@2.6.1))(ioredis@5.10.0)(less@4.4.2)(lightningcss@1.33.0)(magicast@0.5.4)(optionator@0.9.4)(rollup@4.59.0)(terser@5.44.0)(tsx@4.20.6)(typescript@5.9.3)(utf-8-validate@5.0.10)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue-tsc@3.1.2(typescript@5.9.3))(yaml@2.9.1))(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue@3.5.30(typescript@5.9.3))(zod@4.6.5)
       '@nuxtjs/sitemap': 8.6.1(@nuxt/schema@4.5.2)(@oxc-project/types@0.151.0)(magic-string@1.4.3)(magicast@0.5.4)(nuxt@4.3.1(@parcel/watcher@2.5.6)(@types/node@24.9.2)(@vue/compiler-sfc@3.5.43)(better-sqlite3@12.6.2)(bufferutil@4.0.9)(cac@6.7.14)(commander@13.1.0)(db0@0.3.4(better-sqlite3@12.6.2))(eslint@9.38.0(jiti@2.6.1))(ioredis@5.10.0)(less@4.4.2)(lightningcss@1.33.0)(magicast@0.5.4)(optionator@0.9.4)(rollup@4.59.0)(terser@5.44.0)(tsx@4.20.6)(typescript@5.9.3)(utf-8-validate@5.0.10)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue-tsc@3.1.2(typescript@5.9.3))(yaml@2.9.1))(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue@3.5.30(typescript@5.9.3))(zod@4.6.5)
@@ -18602,8 +18619,8 @@ snapshots:
       magic-string: 1.4.3
       magicast: 0.5.5
       mocked-exports: 0.1.1
-      nuxt-site-config: 4.2.3(@nuxt/schema@4.5.2)(magic-string@1.4.3)(magicast@0.5.4)(nuxt@4.3.1(@parcel/watcher@2.5.6)(@types/node@24.9.2)(@vue/compiler-sfc@3.5.43)(better-sqlite3@12.6.2)(bufferutil@4.0.9)(cac@6.7.14)(commander@13.1.0)(db0@0.3.4(better-sqlite3@12.6.2))(eslint@9.38.0(jiti@2.6.1))(ioredis@5.10.0)(less@4.4.2)(lightningcss@1.33.0)(magicast@0.5.4)(optionator@0.9.4)(rollup@4.59.0)(terser@5.44.0)(tsx@4.20.6)(typescript@5.9.3)(utf-8-validate@5.0.10)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue-tsc@3.1.2(typescript@5.9.3))(yaml@2.9.1))(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue@3.5.30(typescript@5.9.3))(zod@4.6.5)
-      nuxtseo-shared: 5.3.16(566446106fd986375e8fd3ed2b99c682)
+      nuxt-site-config: 4.2.3(@nuxt/schema@4.5.2)(magic-string@1.4.3)(magicast@0.5.5)(nuxt@4.3.1(@parcel/watcher@2.5.6)(@types/node@24.9.2)(@vue/compiler-sfc@3.5.43)(better-sqlite3@12.6.2)(bufferutil@4.0.9)(cac@6.7.14)(commander@13.1.0)(db0@0.3.4(better-sqlite3@12.6.2))(eslint@9.38.0(jiti@2.6.1))(ioredis@5.10.0)(less@4.4.2)(lightningcss@1.33.0)(magicast@0.5.4)(optionator@0.9.4)(rollup@4.59.0)(terser@5.44.0)(tsx@4.20.6)(typescript@5.9.3)(utf-8-validate@5.0.10)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue-tsc@3.1.2(typescript@5.9.3))(yaml@2.9.1))(oxc-parser@0.151.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue@3.5.30(typescript@5.9.3))(zod@4.6.5)
+      nuxtseo-shared: 5.3.16(bd9c5fdec9c467d2c61bbc1e2ff88d17)
       nypm: 0.6.10
       object-identity: 0.2.3
       ofetch: 1.5.1
@@ -18652,7 +18669,7 @@ snapshots:
       '@nuxt/kit': 4.5.2(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))
       defu: 6.1.7
       nuxt-site-config: 4.2.3(@nuxt/schema@4.5.2)(magic-string@1.4.3)(magicast@0.5.4)(nuxt@4.3.1(@parcel/watcher@2.5.6)(@types/node@24.9.2)(@vue/compiler-sfc@3.5.43)(better-sqlite3@12.6.2)(bufferutil@4.0.9)(cac@6.7.14)(commander@13.1.0)(db0@0.3.4(better-sqlite3@12.6.2))(eslint@9.38.0(jiti@2.6.1))(ioredis@5.10.0)(less@4.4.2)(lightningcss@1.33.0)(magicast@0.5.4)(optionator@0.9.4)(rollup@4.59.0)(terser@5.44.0)(tsx@4.20.6)(typescript@5.9.3)(utf-8-validate@5.0.10)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue-tsc@3.1.2(typescript@5.9.3))(yaml@2.9.1))(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue@3.5.30(typescript@5.9.3))(zod@4.6.5)
-      nuxtseo-shared: 5.3.16(d0d1b2244614cf454a6fd4a59c25248f)
+      nuxtseo-shared: 5.3.16(60f7fa8f348c35ef16cdd67cf37f99c7)
       pkg-types: 2.3.3
       ufo: 1.6.4
     optionalDependencies:
@@ -18668,6 +18685,20 @@ snapshots:
       - rolldown
       - unplugin
       - vite
+      - vue
+
+  nuxt-site-config-kit@4.2.3(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vue@3.5.30(typescript@5.9.3)):
+    dependencies:
+      '@nuxt/kit': 4.5.2(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))
+      site-config-stack: 4.2.3(vue@3.5.30(typescript@5.9.3))
+      std-env: 4.2.0
+      ufo: 1.6.4
+    transitivePeerDependencies:
+      - magic-string
+      - magicast
+      - oxc-parser
+      - rolldown
+      - unplugin
       - vue
 
   nuxt-site-config-kit@4.2.3(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.141.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vue@3.5.30(typescript@5.9.3)):
@@ -18701,12 +18732,12 @@ snapshots:
   nuxt-site-config@4.2.3(@nuxt/schema@4.5.2)(magic-string@1.4.3)(magicast@0.5.4)(nuxt@4.3.1(@parcel/watcher@2.5.6)(@types/node@24.9.2)(@vue/compiler-sfc@3.5.43)(better-sqlite3@12.6.2)(bufferutil@4.0.9)(cac@6.7.14)(commander@13.1.0)(db0@0.3.4(better-sqlite3@12.6.2))(eslint@9.38.0(jiti@2.6.1))(ioredis@5.10.0)(less@4.4.2)(lightningcss@1.33.0)(magicast@0.5.4)(optionator@0.9.4)(rollup@4.59.0)(terser@5.44.0)(tsx@4.20.6)(typescript@5.9.3)(utf-8-validate@5.0.10)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue-tsc@3.1.2(typescript@5.9.3))(yaml@2.9.1))(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue@3.5.30(typescript@5.9.3))(zod@4.6.5):
     dependencies:
       '@nuxt/devalue': 2.0.2
-      '@nuxt/kit': 4.5.2(magic-string@1.4.3)(magicast@0.5.5)(oxc-parser@0.151.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))
+      '@nuxt/kit': 4.5.2(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))
       consola: 3.4.2
       defu: 6.1.7
       h3: 1.15.11
-      nuxt-site-config-kit: 4.2.3(magic-string@1.4.3)(magicast@0.5.5)(oxc-parser@0.151.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vue@3.5.30(typescript@5.9.3))
-      nuxtseo-shared: 5.3.16(566446106fd986375e8fd3ed2b99c682)
+      nuxt-site-config-kit: 4.2.3(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vue@3.5.30(typescript@5.9.3))
+      nuxtseo-shared: 5.3.16(60f7fa8f348c35ef16cdd67cf37f99c7)
       pathe: 2.0.3
       pkg-types: 2.3.3
       site-config-stack: 4.2.3(vue@3.5.30(typescript@5.9.3))
@@ -18731,7 +18762,32 @@ snapshots:
       defu: 6.1.7
       h3: 1.15.11
       nuxt-site-config-kit: 4.2.3(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.141.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vue@3.5.30(typescript@5.9.3))
-      nuxtseo-shared: 5.3.16(ce0d794fab73d1d7d954a1c5a48eee01)
+      nuxtseo-shared: 5.3.16(5e45257eb5d83ca1e8de6725a4fce63e)
+      pathe: 2.0.3
+      pkg-types: 2.3.3
+      site-config-stack: 4.2.3(vue@3.5.30(typescript@5.9.3))
+      ufo: 1.6.4
+      vue: 3.5.30(typescript@5.9.3)
+    transitivePeerDependencies:
+      - '@nuxt/schema'
+      - magic-string
+      - magicast
+      - nuxt
+      - oxc-parser
+      - rolldown
+      - unplugin
+      - vite
+      - zod
+
+  nuxt-site-config@4.2.3(@nuxt/schema@4.5.2)(magic-string@1.4.3)(magicast@0.5.5)(nuxt@4.3.1(@parcel/watcher@2.5.6)(@types/node@24.9.2)(@vue/compiler-sfc@3.5.43)(better-sqlite3@12.6.2)(bufferutil@4.0.9)(cac@6.7.14)(commander@13.1.0)(db0@0.3.4(better-sqlite3@12.6.2))(eslint@9.38.0(jiti@2.6.1))(ioredis@5.10.0)(less@4.4.2)(lightningcss@1.33.0)(magicast@0.5.4)(optionator@0.9.4)(rollup@4.59.0)(terser@5.44.0)(tsx@4.20.6)(typescript@5.9.3)(utf-8-validate@5.0.10)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue-tsc@3.1.2(typescript@5.9.3))(yaml@2.9.1))(oxc-parser@0.151.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue@3.5.30(typescript@5.9.3))(zod@4.6.5):
+    dependencies:
+      '@nuxt/devalue': 2.0.2
+      '@nuxt/kit': 4.5.2(magic-string@1.4.3)(magicast@0.5.5)(oxc-parser@0.151.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))
+      consola: 3.4.2
+      defu: 6.1.7
+      h3: 1.15.11
+      nuxt-site-config-kit: 4.2.3(magic-string@1.4.3)(magicast@0.5.5)(oxc-parser@0.151.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vue@3.5.30(typescript@5.9.3))
+      nuxtseo-shared: 5.3.16(bd9c5fdec9c467d2c61bbc1e2ff88d17)
       pathe: 2.0.3
       pkg-types: 2.3.3
       site-config-stack: 4.2.3(vue@3.5.30(typescript@5.9.3))
@@ -18872,37 +18928,7 @@ snapshots:
       - xml2js
       - yaml
 
-  nuxtseo-shared@5.3.16(566446106fd986375e8fd3ed2b99c682):
-    dependencies:
-      '@clack/prompts': 1.8.1
-      '@nuxt/devtools-kit': 4.0.0-alpha.7(magic-string@1.4.3)(magicast@0.5.5)(oxc-parser@0.151.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))
-      '@nuxt/kit': 4.5.2(magic-string@1.4.3)(magicast@0.5.5)(oxc-parser@0.151.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))
-      '@nuxt/schema': 4.5.2
-      birpc: 4.0.0
-      consola: 3.4.2
-      defu: 6.1.7
-      nuxt: 4.3.1(@parcel/watcher@2.5.6)(@types/node@24.9.2)(@vue/compiler-sfc@3.5.43)(better-sqlite3@12.6.2)(bufferutil@4.0.9)(cac@6.7.14)(commander@13.1.0)(db0@0.3.4(better-sqlite3@12.6.2))(eslint@9.38.0(jiti@2.6.1))(ioredis@5.10.0)(less@4.4.2)(lightningcss@1.33.0)(magicast@0.5.4)(optionator@0.9.4)(rollup@4.59.0)(terser@5.44.0)(tsx@4.20.6)(typescript@5.9.3)(utf-8-validate@5.0.10)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue-tsc@3.1.2(typescript@5.9.3))(yaml@2.9.1)
-      nypm: 0.6.10
-      ofetch: 1.5.1
-      pathe: 2.0.3
-      pkg-types: 2.3.3
-      radix3: 1.1.2
-      sirv: 3.0.2
-      std-env: 4.2.0
-      ufo: 1.6.4
-      vue: 3.5.30(typescript@5.9.3)
-    optionalDependencies:
-      nuxt-site-config: 4.2.3(@nuxt/schema@4.5.2)(magic-string@1.4.3)(magicast@0.5.4)(nuxt@4.3.1(@parcel/watcher@2.5.6)(@types/node@24.9.2)(@vue/compiler-sfc@3.5.43)(better-sqlite3@12.6.2)(bufferutil@4.0.9)(cac@6.7.14)(commander@13.1.0)(db0@0.3.4(better-sqlite3@12.6.2))(eslint@9.38.0(jiti@2.6.1))(ioredis@5.10.0)(less@4.4.2)(lightningcss@1.33.0)(magicast@0.5.4)(optionator@0.9.4)(rollup@4.59.0)(terser@5.44.0)(tsx@4.20.6)(typescript@5.9.3)(utf-8-validate@5.0.10)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue-tsc@3.1.2(typescript@5.9.3))(yaml@2.9.1))(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue@3.5.30(typescript@5.9.3))(zod@4.6.5)
-      zod: 4.6.5
-    transitivePeerDependencies:
-      - magic-string
-      - magicast
-      - oxc-parser
-      - rolldown
-      - unplugin
-      - vite
-
-  nuxtseo-shared@5.3.16(ce0d794fab73d1d7d954a1c5a48eee01):
+  nuxtseo-shared@5.3.16(5e45257eb5d83ca1e8de6725a4fce63e):
     dependencies:
       '@clack/prompts': 1.8.1
       '@nuxt/devtools-kit': 4.0.0-alpha.7(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.141.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))
@@ -18932,7 +18958,37 @@ snapshots:
       - unplugin
       - vite
 
-  nuxtseo-shared@5.3.16(d0d1b2244614cf454a6fd4a59c25248f):
+  nuxtseo-shared@5.3.16(60f7fa8f348c35ef16cdd67cf37f99c7):
+    dependencies:
+      '@clack/prompts': 1.8.1
+      '@nuxt/devtools-kit': 4.0.0-alpha.7(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))
+      '@nuxt/kit': 4.5.2(magic-string@1.4.3)(magicast@0.5.4)(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))
+      '@nuxt/schema': 4.5.2
+      birpc: 4.0.0
+      consola: 3.4.2
+      defu: 6.1.7
+      nuxt: 4.3.1(@parcel/watcher@2.5.6)(@types/node@24.9.2)(@vue/compiler-sfc@3.5.43)(better-sqlite3@12.6.2)(bufferutil@4.0.9)(cac@6.7.14)(commander@13.1.0)(db0@0.3.4(better-sqlite3@12.6.2))(eslint@9.38.0(jiti@2.6.1))(ioredis@5.10.0)(less@4.4.2)(lightningcss@1.33.0)(magicast@0.5.4)(optionator@0.9.4)(rollup@4.59.0)(terser@5.44.0)(tsx@4.20.6)(typescript@5.9.3)(utf-8-validate@5.0.10)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue-tsc@3.1.2(typescript@5.9.3))(yaml@2.9.1)
+      nypm: 0.6.10
+      ofetch: 1.5.1
+      pathe: 2.0.3
+      pkg-types: 2.3.3
+      radix3: 1.1.2
+      sirv: 3.0.2
+      std-env: 4.2.0
+      ufo: 1.6.4
+      vue: 3.5.30(typescript@5.9.3)
+    optionalDependencies:
+      nuxt-site-config: 4.2.3(@nuxt/schema@4.5.2)(magic-string@1.4.3)(magicast@0.5.4)(nuxt@4.3.1(@parcel/watcher@2.5.6)(@types/node@24.9.2)(@vue/compiler-sfc@3.5.43)(better-sqlite3@12.6.2)(bufferutil@4.0.9)(cac@6.7.14)(commander@13.1.0)(db0@0.3.4(better-sqlite3@12.6.2))(eslint@9.38.0(jiti@2.6.1))(ioredis@5.10.0)(less@4.4.2)(lightningcss@1.33.0)(magicast@0.5.4)(optionator@0.9.4)(rollup@4.59.0)(terser@5.44.0)(tsx@4.20.6)(typescript@5.9.3)(utf-8-validate@5.0.10)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue-tsc@3.1.2(typescript@5.9.3))(yaml@2.9.1))(oxc-parser@0.112.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))(vue@3.5.30(typescript@5.9.3))(zod@4.6.5)
+      zod: 4.6.5
+    transitivePeerDependencies:
+      - magic-string
+      - magicast
+      - oxc-parser
+      - rolldown
+      - unplugin
+      - vite
+
+  nuxtseo-shared@5.3.16(bd9c5fdec9c467d2c61bbc1e2ff88d17):
     dependencies:
       '@clack/prompts': 1.8.1
       '@nuxt/devtools-kit': 4.0.0-alpha.7(magic-string@1.4.3)(magicast@0.5.5)(oxc-parser@0.151.0)(unplugin@3.4.0(esbuild@0.27.3)(rollup@4.59.0)(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1)))(vite@7.3.1(@types/node@24.9.2)(jiti@2.6.1)(less@4.4.2)(lightningcss@1.33.0)(terser@5.44.0)(tsx@4.20.6)(yaml@2.9.1))

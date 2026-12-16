@@ -1,0 +1,201 @@
+diff --git a/dist/runtime/internal/database.server.js b/dist/runtime/internal/database.server.js
+index 3a3282dffeb84b0fc1abf83c59250938965c17c8..a0e215421b53a81cb56ee3eaa7148b89b4edfe23 100644
+--- a/dist/runtime/internal/database.server.js
++++ b/dist/runtime/internal/database.server.js
+@@ -1,3 +1,4 @@
++import { createError } from "h3";
+ import { isAbsolute } from "pathe";
+ import { decompressSQLDump } from "./dump.js";
+ import { fetchDatabase } from "./api.js";
+@@ -47,24 +48,64 @@ export default async function loadDatabaseAdapter(config) {
+     }
+   };
+ }
+-const checkDatabaseIntegrity = /* @__PURE__ */ new Map();
+-const integrityCheckPromise = /* @__PURE__ */ new Map();
++const readyCollections = /* @__PURE__ */ new Set();
++const integrityChecks = /* @__PURE__ */ new Map();
++const SHARED_CHECK_TIMEOUT = 1e4;
++const MAX_CHECK_ATTEMPTS = 3;
+ export async function checkAndImportDatabaseIntegrity(event, collection, config) {
+-  if (checkDatabaseIntegrity.get(collection) !== false) {
+-    checkDatabaseIntegrity.set(collection, false);
+-    if (!integrityCheckPromise.has(collection)) {
+-      const _integrityCheck = _checkAndImportDatabaseIntegrity(event, collection, checksums[collection], checksumsStructure[collection], config).then((isValid) => {
+-        checkDatabaseIntegrity.set(collection, !isValid);
+-      }).catch((error) => {
+-        console.error("Database integrity check failed", error);
+-        checkDatabaseIntegrity.set(collection, true);
+-        integrityCheckPromise.delete(collection);
+-      });
+-      integrityCheckPromise.set(collection, _integrityCheck);
++  for (let attempt = 0; attempt < MAX_CHECK_ATTEMPTS; attempt++) {
++    if (readyCollections.has(collection)) {
++      return;
+     }
++    const shared = integrityChecks.get(collection);
++    if (!shared) {
++      if (await startIntegrityCheck(event, collection, config)) {
++        return;
++      }
++      continue;
++    }
++    // The request that started this check may be gone. Its promise then rejects or never settles,
++    // depending on the Workers runtime version, so never wait for it without a limit.
++    if (await settlesWithin(shared, SHARED_CHECK_TIMEOUT)) {
++      return;
++    }
++    if (integrityChecks.get(collection) === shared) {
++      integrityChecks.delete(collection);
++    }
++  }
++  if (!readyCollections.has(collection)) {
++    throw createError({ statusCode: 503, statusMessage: `Content of "${collection}" is not available yet` });
+   }
+-  if (integrityCheckPromise.has(collection)) {
+-    await integrityCheckPromise.get(collection);
++}
++function startIntegrityCheck(event, collection, config) {
++  const check = _checkAndImportDatabaseIntegrity(event, collection, checksums[collection], checksumsStructure[collection], config).catch((error) => {
++    console.error("Database integrity check failed", error);
++    return false;
++  }).then((isValid) => {
++    if (isValid) {
++      readyCollections.add(collection);
++    }
++    if (integrityChecks.get(collection) === check) {
++      integrityChecks.delete(collection);
++    }
++    return isValid;
++  });
++  integrityChecks.set(collection, check);
++  // Finish the import when the client disconnects
++  event?.waitUntil?.(check);
++  return check;
++}
++async function settlesWithin(check, timeout) {
++  let timer;
++  const expired = new Promise((resolve) => {
++    timer = setTimeout(resolve, timeout, false);
++  });
++  try {
++    return await Promise.race([check, expired]);
++  } catch {
++    return false;
++  } finally {
++    clearTimeout(timer);
+   }
+ }
+ async function _checkAndImportDatabaseIntegrity(event, collection, integrityVersion, structureIntegrityVersion, config) {
+@@ -74,19 +115,20 @@ async function _checkAndImportDatabaseIntegrity(event, collection, integrityVers
+     await db2.exec(`DROP TABLE IF EXISTS ${tables.info}`);
+     before.version = "";
+   }
+-  const unchangedStructure = before?.structureVersion === structureIntegrityVersion;
++  let unchangedStructure = before?.structureVersion === structureIntegrityVersion;
+   if (before?.version) {
+     if (before.version === integrityVersion) {
+       if (before.ready) {
+         return true;
+       }
+-      await waitUntilDatabaseIsReady(db2, collection);
+-      return true;
+-    }
+-    await db2.exec(`DELETE FROM ${tables.info} WHERE id = ?`, [`checksum_${collection}`]);
+-    if (!unchangedStructure) {
+-      await db2.exec(`DROP TABLE IF EXISTS ${tables[collection]}`);
++      if (await waitUntilDatabaseIsReady(db2, collection, integrityVersion)) {
++        return true;
++      }
++      // The import was interrupted: take over, and rebuild the table because its state is unknown
++      unchangedStructure = false;
+     }
++    // Match the version, so that this cannot remove the row of a request that already started the same import
++    await db2.exec(`DELETE FROM ${tables.info} WHERE id = ? AND version = ?`, [`checksum_${collection}`, before.version]);
+   }
+   const dump = await loadDatabaseDump(event, collection).then(decompressSQLDump);
+   const dumpLinesHash = dump.map((row) => row.split(" -- ").pop());
+@@ -96,12 +138,18 @@ async function _checkAndImportDatabaseIntegrity(event, collection, integrityVers
+     const hashesInDbRecords = await db2.all(`SELECT __hash__ FROM ${tables[collection]}`).catch(() => []);
+     hashesInDb = new Set(hashesInDbRecords.map((r) => r.__hash__));
+     const hashesToDelete = hashesInDb.difference(hashListFromTheDump);
+-    if (hashesToDelete.size) {
+-      await db2.exec(`DELETE FROM ${tables[collection]} WHERE __hash__ IN (${Array(hashesToDelete.size).fill("?").join(",")})`, Array.from(hashesToDelete));
++    const staleHashes = Array.from(hashesToDelete);
++    for (let i = 0; i < staleHashes.length; i += MAX_BOUND_PARAMETERS) {
++      const batch = staleHashes.slice(i, i + MAX_BOUND_PARAMETERS);
++      await db2.exec(`DELETE FROM ${tables[collection]} WHERE __hash__ IN (${batch.map(() => "?").join(",")})`, batch);
+     }
+   }
++  let isImporting = true;
+   await dump.reduce(async (prev, sql, index) => {
+     await prev;
++    if (!isImporting) {
++      return;
++    }
+     const hash = dumpLinesHash[index];
+     const statement = sql.substring(0, sql.length - hash.length - 4);
+     if (unchangedStructure) {
+@@ -113,36 +161,40 @@ async function _checkAndImportDatabaseIntegrity(event, collection, integrityVers
+       }
+     }
+     await db2.exec(statement).catch((err) => {
++      if (statement.startsWith(`INSERT INTO ${tables.info} `)) {
++        // The row exists, so another request is already importing this collection
++        isImporting = false;
++        return;
++      }
+       const message = err.message || "Unknown error";
+       console.error(`Failed to execute SQL ${sql}: ${message}`);
+     });
+   }, Promise.resolve());
++  if (!isImporting) {
++    return waitUntilDatabaseIsReady(db2, collection, integrityVersion);
++  }
+   const after = await db2.first(`SELECT version FROM ${tables.info} WHERE id = ?`, [`checksum_${collection}`]).catch(() => ({ version: "" }));
+   return after?.version === integrityVersion;
+ }
+-const REQUEST_TIMEOUT = 90;
+-async function waitUntilDatabaseIsReady(db2, collection) {
+-  let iterationCount = 0;
+-  let interval;
+-  await new Promise((resolve, reject) => {
+-    interval = setInterval(async () => {
+-      const row = await db2.first(`SELECT ready FROM ${tables.info} WHERE id = ?`, [`checksum_${collection}`]).catch(() => ({ ready: true }));
+-      if (row?.ready) {
+-        clearInterval(interval);
+-        resolve(0);
+-      }
+-      if (iterationCount++ > REQUEST_TIMEOUT) {
+-        clearInterval(interval);
+-        reject(new Error("Waiting for another database initialization timed out"));
+-      }
+-    }, 1e3);
+-  }).catch((e) => {
+-    throw e;
+-  }).finally(() => {
+-    if (interval) {
+-      clearInterval(interval);
++const MAX_BOUND_PARAMETERS = 100;
++const IMPORT_STALL_TIMEOUT = 1e4;
++// Resolves `true` once the import that another request started is complete, `false` when it stopped making progress
++async function waitUntilDatabaseIsReady(db2, collection, integrityVersion) {
++  let lastCount;
++  let lastProgress = Date.now();
++  while (Date.now() - lastProgress < IMPORT_STALL_TIMEOUT) {
++    const row = await db2.first(`SELECT version, ready FROM ${tables.info} WHERE id = ?`, [`checksum_${collection}`]).catch(() => null);
++    if (row?.ready && row.version === integrityVersion) {
++      return true;
+     }
+-  });
++    const count = await db2.first(`SELECT COUNT(*) as count FROM ${tables[collection]}`).then((result) => result?.count).catch(() => void 0);
++    if (count !== lastCount) {
++      lastCount = count;
++      lastProgress = Date.now();
++    }
++    await new Promise((resolve) => setTimeout(resolve, 1e3));
++  }
++  return false;
+ }
+ async function loadDatabaseDump(event, collection) {
+   return await fetchDatabase(event, collection).catch((e) => {

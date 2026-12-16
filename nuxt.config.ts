@@ -11,7 +11,16 @@ const nimiqIcons = createRequire(import.meta.url)('nimiq-icons/icons.json')
 const baseURL = '/'
 const contentRoot = join(cwd(), 'content')
 const cloudflareAccountId = env.CLOUDFLARE_ACCOUNT_ID ?? 'cf9baad7d68d7ee717f3339731e81dfb'
-const cloudflareContentDbId = env.CLOUDFLARE_CONTENT_DB_ID ?? '8f747fba-1896-4e11-8081-5118f7a6f39f'
+
+// Every deployment imports its own content into the database it uses, so previews
+// must not share the production one. Workers Builds sets WORKERS_CI_BRANCH.
+const contentDatabases = {
+  production: { name: 'developer-center-dev-content', id: '8f747fba-1896-4e11-8081-5118f7a6f39f' },
+  preview: { name: 'developer-center-preview-content', id: '334b5f35-3c90-4c11-9676-f437f1369751' },
+}
+const isPreviewBuild = !!env.WORKERS_CI_BRANCH && env.WORKERS_CI_BRANCH !== 'main'
+const contentDatabase = isPreviewBuild ? contentDatabases.preview : contentDatabases.production
+const cloudflareContentDbId = env.CLOUDFLARE_CONTENT_DB_ID ?? contentDatabase.id
 
 function slugify(value: string) {
   return value.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
@@ -57,20 +66,15 @@ function contentFileToRoute(filePath: string) {
   return `/${normalized}`
 }
 
-const nonPrerenderedPrefixes = ['/rpc', '/web-client/reference']
-
-function shouldPrerenderRoute(route: string) {
-  return !nonPrerenderedPrefixes.some(prefix => route === prefix || route.startsWith(`${prefix}/`))
-}
-
 const contentRoutes = getFiles(contentRoot)
   .filter(isPublicDocFile)
   .map(contentFileToRoute)
 
 const openRpcDocument = JSON.parse(readFileSync(join(cwd(), 'data/openrpc-document.json'), 'utf8')) as { methods?: Array<{ name: string }> }
 const rpcMethodRoutes = (openRpcDocument.methods || []).map(method => `/rpc/methods/${slugify(method.name)}`)
+// Prerender every page: a page rendered at runtime depends on the D1 content
+// database, and 404s whenever its import is incomplete.
 const prerenderRoutes = Array.from(new Set([...contentRoutes, ...rpcMethodRoutes]))
-  .filter(shouldPrerenderRoute)
 
 export default defineNuxtConfig({
   extends: ['docus'],
@@ -128,9 +132,9 @@ export default defineNuxtConfig({
         d1_databases: [
           {
             binding: 'DB',
-            database_name: 'developer-center-dev-content',
+            database_name: contentDatabase.name,
             database_id: cloudflareContentDbId,
-            preview_database_id: cloudflareContentDbId,
+            preview_database_id: contentDatabases.preview.id,
           },
         ],
         name: 'developer-center-dev-worker',
@@ -141,6 +145,9 @@ export default defineNuxtConfig({
     prerender: {
       crawlLinks: true,
       failOnError: true,
+      // Nuxt defaults to 4 per CPU core. OG images render one at a time, so a
+      // larger batch of pages queues them past their 15s render timeout.
+      concurrency: 8,
       autoSubfolderIndex: false,
       // Never prerender the trailing-slash form of a route. It emits
       // <route>/index.html next to <route>.html, and both share a single
@@ -155,9 +162,6 @@ export default defineNuxtConfig({
     routeRules: {
       '/__og-image__/**': { prerender: false },
       '/api/**': { cors: true },
-      '/raw/**': { prerender: false },
-      '/rpc/**': { prerender: false },
-      '/web-client/reference/**': { prerender: false },
       // Redirects for mini-apps pages moved into tutorials/development/features sections
       '/mini-apps/build-with-ai': { redirect: '/mini-apps/development/build-with-ai' },
       '/mini-apps/load-local-mini-app': { redirect: '/mini-apps/development/load-local-mini-app' },
@@ -182,6 +186,10 @@ export default defineNuxtConfig({
   },
   robots: {
     robotsTxt: false,
+  },
+  sitemap: {
+    // Generate sitemap.xml at build time, like sitemap.md and llms.txt
+    zeroRuntime: true,
   },
   llms: {
     domain: 'https://nimiq.dev',
@@ -217,7 +225,7 @@ export default defineNuxtConfig({
         highlight: {
           langs: ['bash', 'diff', 'json', 'js', 'jsx', 'ts', 'tsx', 'html', 'css', 'vue', 'svelte', 'shell', 'sh', 'md', 'yaml', 'rust', 'toml', 'python', 'solidity'],
         },
-        remarkPlugins: { 'remark-math': {}, [join(cwd(), 'remark-extract-title.mjs')]: {} },
+        remarkPlugins: { 'remark-math': {}, [join(cwd(), 'remark-extract-title.mjs')]: {}, [join(cwd(), 'remark-reference-links.mjs')]: {} },
         rehypePlugins: { 'rehype-katex': {} },
       },
     },
