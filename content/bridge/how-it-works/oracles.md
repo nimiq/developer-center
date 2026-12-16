@@ -33,6 +33,8 @@ A slot therefore commits to every value ever written to it, not only the most re
 
 Because a slot keeps a commitment to its whole history, a proof against an old write still resolves. It has to account for what came after it. The proof ends at the value the slot holds now, so it carries one additional node for each time the slot was written since.
 
+![Oracle slots in a ring, where the writes at index 3, 11 and 19 all go to slot 3](/assets/images/bridge/bridge-oracle-ring.png)
+
 Nothing is ever thrown away, so a delay makes a proof longer rather than worthless. A fixed number of slots usually means eviction, where old entries are dropped and a proof built against one becomes worthless.
 
 What grows instead is the cost, and it grows at a steady rate. A proof picks up one extra node each time the buffer rotates. The EVM oracle has 1024 slots, so how long a rotation takes depends on how often it stores a header. An oracle that stores every macro block gets a header about every minute and rotates in roughly 17 hours. One that stores only election blocks, as on Ethereum, gets one about every 12 hours and rotates in about 1.4 years. Each extra node is 32 more bytes the mint has to send, and on Polygon a transaction's size sets its cost.
@@ -58,8 +60,6 @@ Both contracts report the oldest index that can still be read back directly, and
 That range is where a slot holds exactly the value written at its index, with nothing folded in on top. Inside it, reading an index gives back the value written at that index. Outside it, the index still names its slot and the slot still holds a value, but that value now commits to later writes as well.
 
 So the window describes how much can be read back directly, not how long a proof remains usable.
-
-[IMAGE PLACEHOLDER: bridge-oracle-in-context.png. One oracle at close range, with the relayer writing in, the bridge contract and the public reading out, and a stored block hash matched against the same hash on a block explorer.]
 
 ## The Nimiq oracle
 

@@ -13,7 +13,7 @@ NIM does not move between networks. It is locked on one side and represented on 
 
 This section covers how these operations work: how the parts connect, what a proof is here, and how a transfer travels in each direction.
 
-[IMAGE PLACEHOLDER: bridge-components.png. Both networks with their two contracts and the relayer between them, drawn so that the continuous header feed in one direction and the single triggered hop in the other are visibly different.]
+![The relayer copies Nimiq macro block headers to the EVM network and, after a burn, writes a root to Nimiq](/assets/images/bridge/bridge-components.png)
 
 ## How the parts connect
 

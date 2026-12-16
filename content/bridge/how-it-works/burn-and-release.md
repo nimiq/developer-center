@@ -13,7 +13,7 @@ Moving NIM back to Nimiq takes four steps: [NIM on the EVM network](/bridge#the-
 
 This is the same shape as [lock and mint](/bridge/how-it-works/lock-and-mint) read backwards, but it is not the same process in reverse. Three things differ in ways that matter: what the wait is based on, what the relayer commits, and where the fee comes from.
 
-[IMAGE PLACEHOLDER: bridge-burn-and-release.png. The four steps in sequence, visibly unlike the lock and mint image rather than it reversed, with the target's signature shown as a required input to the release.]
+![Burn and release in four steps, with the release signed by the target](/assets/images/bridge/bridge-burn-and-release.png)
 
 ## 1. Burn NIM on the EVM network
 

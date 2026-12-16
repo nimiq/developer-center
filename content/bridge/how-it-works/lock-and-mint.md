@@ -17,7 +17,7 @@ The header feed runs continuously. The relayer submits Nimiq macro block headers
 
 If the relayer goes offline, locks are still accepted on Nimiq, but they cannot be minted until a macro block header covering them reaches the oracle. The oracle accepts only the next header in its sequence, so missed headers cannot be skipped. When the relayer returns, it submits the missed headers in order, several per transaction. Its Nimiq node must still hold them. A node keeps every election block, but the other macro blocks only for a limited number of epochs. So after a longer outage, an oracle that stores every macro block advances only with headers from a node that kept them.
 
-[IMAGE PLACEHOLDER: bridge-lock-and-mint.png. The four steps in sequence, with the wait for finality as its own step and the header feed drawn as an ambient process that the user's path crosses rather than causes.]
+![Lock and mint in four steps, with the header feed running throughout](/assets/images/bridge/bridge-lock-and-mint.png)
 
 ## 1. Lock NIM on Nimiq
 

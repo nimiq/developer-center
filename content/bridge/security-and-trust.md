@@ -31,6 +31,8 @@ These hold as long as the assumptions above do. Beyond them, they don't depend o
 
 **Value is conserved.** A release debits the bridge contract on Nimiq by exactly the burned amount, and the total released can never exceed the total burned. A mint requires proof of a finalized lock addressed to the Nimiq bridge contract. As a result, NIM in circulation on the EVM network never exceeds the NIM locked behind it. The two are not always equal. While a transfer is in flight, NIM can be locked on Nimiq before it is minted on the EVM network, and burned on the EVM network before it is released on Nimiq.
 
+![NIM locked on Nimiq and NIM on the EVM network at each step of Alice's round trip](/assets/images/bridge/bridge-backing.png)
+
 **A release succeeds or is invalid.** A release that does not pass every check is never [included as a failed transaction](/bridge/how-it-works/burn-and-release#a-release-either-succeeds-or-is-invalid), so the bridge contract is never debited for it and nobody pays a fee for it.
 
 **The forwarder is neutral.** Any contract can send data through the EVM oracle's forwarder, and the relayer commits all of it. The bridge contract on Nimiq accepts a record only if it comes from the one source contract that bridge was created to accept, so nothing else forwarded can be released as a burn.
