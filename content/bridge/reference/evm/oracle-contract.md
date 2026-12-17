@@ -9,7 +9,7 @@ navigation:
 
 # Oracle contract (EVM)
 
-`EvmOracle` is the oracle contract on the EVM network. It records Nimiq macro block headers at a fixed interval, every macro block or only the election blocks, in order, after checking that each one follows from the one before it, and the [bridge contract](/bridge/reference/evm/bridge-contract) checks every mint proof against it. It also forwards data from the EVM network to Nimiq. It is deployed separately from the bridge contract, which reads it through the `IOracle` interface. To understand how the oracle works and why it is built this way, read [oracles](/bridge/how-it-works/oracles#the-evm-oracle).
+`EvmOracle` is the oracle contract on the EVM network. It records Nimiq macro block headers at the header interval set at deployment, in order, after checking that each one follows from the one before it, and the [bridge contract](/bridge/reference/evm/bridge-contract) checks every mint proof against it. It also forwards data from the EVM network to Nimiq. It is deployed separately from the bridge contract, which reads it through the `IOracle` interface. To understand how the oracle works and why it is built this way, read [oracles](/bridge/how-it-works/oracles#the-evm-oracle).
 
 ## State
 
@@ -64,8 +64,8 @@ constructor(
 | `_anchorHeader` | The content serialization of the anchor election block's header |
 | `_anchorFormat` | The [header format](#header-formats) of the anchor's protocol version |
 | `_genesisBlockNumber` | The Nimiq network's genesis block number, its first election block. Used only to check that the anchor is an election block, and not stored |
-| `_blocksPerEpoch` | Blocks per epoch. 43,200 on mainnet and testnet |
-| `_headerInterval` | Blocks from one stored header to the next. One batch, 60 blocks on mainnet and testnet, stores every macro block. One epoch stores only the election blocks. Any whole number of batches between them that divides the epoch also works |
+| `_blocksPerEpoch` | Blocks per epoch. 43,200 on mainnet, testnet and the bridge devnet |
+| `_headerInterval` | Blocks from one stored header to the next. Any whole number of batches that divides the epoch works, from one batch, which stores every macro block, to one epoch, which stores only the election blocks. The constructor checks only that it divides the epoch, and the relayer refuses an interval that is not a whole number of batches |
 | `_networkId` | The Nimiq network id |
 
 The constructor reads the anchor's height, timestamp and version from its header, and records its hash as the last election hash. The anchor itself is not stored as a header. The deploying account becomes the owner.

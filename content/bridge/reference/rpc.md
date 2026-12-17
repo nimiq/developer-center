@@ -309,7 +309,7 @@ curl -s http://127.0.0.1:8648 -H 'Content-Type: application/json' \
 
 ## Prove a lock for a mint
 
-A mint on the EVM network proves that the lock is in Nimiq's history. These methods give everything it needs from Nimiq. The macro block to prove the lock against is the first one after the lock that the EVM oracle stores, which depends on its [`headerInterval`](/bridge/reference/evm/oracle-contract#state). For an oracle that stores every macro block, `getMacroBlockAfter` gives it. For one that stores only election blocks, `getElectionBlockAfter` does. For another interval, it is the first block after the lock whose height is a whole number of intervals after the oracle's anchor. The other two arguments of `mint`, the index and the ring segment, come from the [EVM oracle](/bridge/reference/evm/oracle-contract). The [mint step](/bridge/operating/run-a-relayer#mint) of run a relayer builds all of them.
+A mint on the EVM network proves that the lock is in Nimiq's history. These methods give everything it needs from Nimiq. The macro block to prove the lock against is the first one after the lock that the EVM oracle stores, which depends on its [`headerInterval`](/bridge/reference/evm/oracle-contract#state). For an oracle that stores every macro block, `getMacroBlockAfter` gives it. For one that stores only election blocks, `getElectionBlockAfter` does. For another interval, it is the first block after the lock whose height is a whole number of intervals after the oracle's anchor. The other two arguments of `mint`, the index and the ring segment, come from the [EVM oracle](/bridge/reference/evm/oracle-contract). The [mint step](/bridge/operating/send-a-transfer#_6-mint) of send a transfer builds all of them.
 
 ### `getMacroBlockAfter`
 
@@ -463,7 +463,7 @@ Creates a [bridge contract](/bridge/reference/nimiq/bridge-contract#creating-a-b
 - `wallet` (string). The unlocked wallet that sends the transaction and pays the deposit.
 - `owner` (string). The contract's owner.
 - `oracleAddress` (string). The Nimiq oracle every release is proven against.
-- `sourceChainId` (number). The EVM chain id, 80002 for Amoy.
+- `sourceChainId` (number). The EVM chain id, for example 80002 for Polygon Amoy.
 - `chainConfig` (string). The [chain configuration](/bridge/reference/nimiq/chain-config), hex encoded.
 - `value` (number). The deposit in luna.
 - `fee`, `validityStartHeight`. As for [every transaction method](#fee-and-validity-start-height).
@@ -581,7 +581,7 @@ The relayer serves the proof of a burn at its `/proof/:tx_hash` endpoint, descri
 | 1 | The number of hashes, equal to the number of nodes |
 | 32 per hash | The node hashes, in order |
 
-The counts take one byte each for paths of up to 127 nodes. The [release step](/bridge/operating/run-a-relayer#release) of run a relayer converts the relayer's answer with `jq`.
+The counts take one byte each for paths of up to 127 nodes. The [release step](/bridge/operating/send-a-transfer#_8-release) of send a transfer converts the relayer's answer with `jq`.
 
 ## Send oracle transactions
 

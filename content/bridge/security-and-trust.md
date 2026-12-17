@@ -21,7 +21,7 @@ The guarantees below hold as long as the following are true:
 
 ## Guarantees
 
-These hold as long as the assumptions above do. Beyond them, they don't depend on trusting anyone, the bridge operator included.
+Given those assumptions, these guarantees do not depend on trusting anyone, the bridge operator included.
 
 **Verification is enforced by each network.** The checks on a Nimiq release are consensus rules at the account layer. Validators cannot skip them, and a block that contains a release failing any of them is invalid. The checks on an EVM mint are contract code, enforced the same way for every caller.
 
@@ -39,7 +39,7 @@ These hold as long as the assumptions above do. Beyond them, they don't depend o
 
 ## Trusted roles
 
-The bridge has a small number of trusted roles. Each one is listed here with what it is trusted for and the worst it could do.
+Each trusted role, what it is trusted for, and the worst it could do:
 
 | Role | Trusted for | Worst case if dishonest or compromised |
 | --- | --- | --- |
@@ -47,15 +47,15 @@ The bridge has a small number of trusted roles. Each one is listed here with wha
 | **EVM oracle owner** | Submitting real Nimiq macro block headers, and the header format of each protocol version | Mints NIM on the EVM network that no lock backs, with no upper limit |
 | **EVM bridge contract owner** | Pointing the bridge contract at the right oracle, Nimiq bridge account and network, and setting how locks are read for each protocol version | Points the bridge contract at an oracle it controls, which gives it the same reach as the EVM oracle owner |
 | **Creator of the Nimiq bridge and oracle contracts** | Setting the creation parameters, which can never be changed afterward | A wrong parameter can leave the bridge unable to release, or reading burns incorrectly. Creation checks reject the known mistakes |
-| **Relayer** | Liveness only | Stops, and transfers stall until it resumes. Nothing is lost while it can still catch up |
+| **Relayer** | Liveness only | Stops, and transfers wait until it resumes. After a long stop, some transfers can be left behind, as in [if the relayer or an owner stops](#if-the-relayer-or-an-owner-stops) |
 
 ### Oracle owners
 
 There is one owner key per direction, and both can belong to the same operator. The relayer holds both keys, because writing to the oracles is its job.
 
-The owners are the point of trust because neither oracle can fully check what it is given. The EVM oracle [checks that each header follows from the one before it](/bridge/how-it-works/oracles#what-it-stores-and-what-it-checks), but it does not verify the validators' signatures, so a header it accepts is not proof that the block exists. The Nimiq oracle cannot check that a root reflects real burns at all, because the record tree behind it is built by the relayer rather than published by the EVM network.
+The owners are the point of trust because neither oracle can fully check what it is given. The EVM oracle [checks that each header follows from the one before it](/bridge/how-it-works/oracles#what-it-stores-and-what-it-checks), but it does not verify the validators' signatures, so a header it accepts is not proof that the block exists. The Nimiq oracle cannot check that a root reflects real burns at all, because the record tree behind it is built by the relayer, not published by the EVM network.
 
-The interfaces on both networks allow an oracle to be owned by a threshold or multisig arrangement rather than a single key.
+The interfaces on both networks allow an oracle to be owned by a threshold or multisig arrangement instead of a single key.
 
 Ownership of an oracle can be transferred to another key. The new owner has the same powers as the old one, including over transfers already in progress, because no lock or burn is tied to an owner. Users trust whoever owns the oracle at the time.
 
@@ -94,9 +94,11 @@ A fabricated header is detectable at once. Its hash is not the hash of any Nimiq
 
 ## If the relayer or an owner stops
 
-An oracle owner or relayer that stops working is a **liveness** failure. Transfers stall, and as long as the relayer can catch up, nothing is lost.
+An oracle owner or relayer that stops working is a **liveness** failure. Locks and burns are still accepted, and they complete once the relayer catches up.
 
-The EVM oracle accepts headers only in order, so none can be skipped. When the relayer resumes, it submits the headers it missed, and its Nimiq node must still hold them. A node keeps every election block, but the other macro blocks only for a limited number of epochs. So an EVM oracle that stores only election blocks can always catch up, and one that stores every macro block can catch up only from a shorter stop. After a longer one, the operator [moves the relayer to a new EVM oracle](/bridge/operating/operator-actions#recover-a-relayer-that-stopped-for-too-long), and locks made before the stop that are not yet minted may never be minted. The Nimiq oracle needs no backlog, because the next root the relayer commits covers every burn it has seen. Transfers made during the outage complete once the relayer catches up.
+The EVM oracle accepts headers only in order, so when the relayer resumes, it submits the headers it missed, and its Nimiq node must still hold them. A node keeps every election block, but the macro blocks between them only for `max_epochs_stored` epochs, and only those of the time it was running. An EVM oracle that stores only election blocks can therefore always catch up. One whose header interval is shorter than an epoch catches up only from a stop shorter than that window. After a longer stop, the operator [moves the relayer to a new EVM oracle](/bridge/operating/operator-actions#recover-a-relayer-that-stopped-for-too-long). Locks made before the new oracle's anchor that are not yet minted can then no longer be minted, and burns forwarded to the old oracle that the relayer had not read may never be released.
+
+The Nimiq oracle needs no backlog, because the next root the relayer commits covers every burn it has seen.
 
 A proof that has already been obtained [does not expire](/bridge/how-it-works/oracles#proofs-grow-and-nothing-is-discarded) while the bridge waits. A signed release does expire, after the Nimiq transaction validity window of about two hours, and is then signed again against a fresh proof.
 
@@ -117,7 +119,7 @@ Every attestation can be recomputed from public data. None of these checks needs
 
 ### Oracle verifier
 
-[`oracle-verifier`](/bridge/operating/oracle-verifier) is a program that runs these checks, once or repeatedly at a set interval. It recomputes every value the oracle owners attest, and it pairs every mint with the lock behind it, so it raises an alarm for a mint that no lock backs even when the bridge still holds enough NIM to cover it. It also raises an alarm on every change to the EVM contracts' settings and owners, and to the Nimiq oracle's owner, until someone has reviewed it. It reads only public data, so anyone can run it, not only the bridge operator, and independent parties are encouraged to.
+[`oracle-verifier`](/bridge/operating/oracle-verifier) runs these checks, once or at a set interval. It pairs every mint with the lock behind it, so it raises an alarm for a mint that no lock backs even when the bridge still holds enough NIM to cover it. It also raises an alarm on every change to the EVM contracts' settings and owners, and to the Nimiq oracle's owner, until someone has reviewed it. It reads only public data, so anyone can run it, and independent parties are encouraged to.
 
 ## What the user is responsible for
 
@@ -134,4 +136,4 @@ The bridge checks every transfer, but four things are up to the user.
 
 **A compromised oracle owner.** The loss is [bounded on Nimiq and unbounded on the EVM network](#if-an-owner-attests-falsely). Every attested value can be [recomputed by anyone](#what-anyone-can-verify), so a false attestation is visible to whoever checks.
 
-**A withdrawn oracle.** The Nimiq oracle owner can [withdraw the oracle's deposit](#if-the-nimiq-oracle-is-withdrawn), which closes the oracle. The NIM locked in its bridge contract then stays there and cannot be released, including NIM locked after the oracle closed.
+**A withdrawn oracle.** Once the Nimiq oracle owner [withdraws the oracle](#if-the-nimiq-oracle-is-withdrawn), the NIM in its bridge contract can never be released.

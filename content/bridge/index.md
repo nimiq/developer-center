@@ -9,6 +9,10 @@ navigation:
 
 # Bridge
 
+::callout{icon="i-tabler-flask" color="warning"}
+The bridge runs on the bridge devnet, a Nimiq test network connected to Ethereum Sepolia and Polygon Amoy. Use test funds only. The code is not audited, and steps and values can still change.
+::
+
 A bridge connects two blockchain networks that have no way of communicating with each other, so that an asset held on one can be used on the other. The Nimiq bridge does this for NIM, connecting Nimiq to any EVM-compatible network.
 
 A network is EVM-compatible when it runs the Ethereum Virtual Machine, the environment Ethereum uses to execute contracts. Ethereum defines it and other networks have adopted it, so a contract written for one of them generally runs on the others without being rewritten. The same bridge contracts can therefore be deployed on any EVM-compatible network.

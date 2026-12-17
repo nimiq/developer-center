@@ -13,14 +13,9 @@ Each bridge contract on Nimiq connects Nimiq to a single other network, and ever
 
 ## Why a bridge needs one
 
-Releasing NIM means accepting a record that another network produced, in that network's format. The Nimiq protocol has no smart contracts, so a bridge contract cannot run code written for that network. Instead, the other network is described to Nimiq once, at creation, with the hash function its record tree uses, the format of its addresses, the contract whose records the bridge accepts, and a small program that reads a burn record. With that description, one account type can serve any network.
+Nimiq has no smart contracts, so a bridge contract cannot run code written for the other network. The chain configuration describes that network instead: the hash function of its record tree, its address format, the one contract whose records the bridge accepts, and a small program that reads a burn record. Consensus uses it on every release, so a mistake in it affects every release the bridge makes.
 
-Consensus uses the configuration on every release. It reads the burn record with the validation program, and checks the record's source contract and chain id, the hash of the proof and its depth. A mistake in any of these affects every release the bridge makes.
-
-The configuration also matters to anyone who creates or checks a bridge:
-
-- **The creator of a bridge contract** writes it, and has to get it right the first time.
-- **Anyone checking an existing bridge** reads it. A bridge account on Nimiq shows its oracle and source chain id, but not its program or the contract it accepts records from. Those are only in the transaction that created it.
+Whoever creates a bridge contract writes it once. Anyone checking a bridge reads it from the creation transaction, because the bridge account shows its oracle and source chain id, but not its program or source contract.
 
 ## Where it lives
 

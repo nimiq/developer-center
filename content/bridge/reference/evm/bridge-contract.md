@@ -9,11 +9,11 @@ navigation:
 
 # Bridge contract (EVM)
 
-`EvmBridge` is the bridge contract on the EVM network. It is also the wNIM token itself. wNIM balances are kept in this contract, and its address is the token's address. It mints wNIM when a lock on Nimiq is proven against the [EVM oracle](/bridge/reference/evm/oracle-contract), and it burns wNIM and forwards each burn through that oracle to Nimiq. It works on any EVM network that supports Blake2b hashing. To understand how a transfer works end to end, read [lock and mint](/bridge/how-it-works/lock-and-mint) and [burn and release](/bridge/how-it-works/burn-and-release).
+`EvmBridge` is the bridge contract on the EVM network. It is also the `wNIM` token itself. `wNIM` balances are kept in this contract, and its address is the token's address. It mints `wNIM` when a lock on Nimiq is proven against the [EVM oracle](/bridge/reference/evm/oracle-contract), and it burns `wNIM` and forwards each burn through that oracle to Nimiq. It works on any EVM network that supports Blake2b hashing. To understand how a transfer works end to end, read [lock and mint](/bridge/how-it-works/lock-and-mint) and [burn and release](/bridge/how-it-works/burn-and-release).
 
 ## Token
 
-The contract is an OpenZeppelin ERC-20 named `WrappedNIM`, with the symbol `wNIM`. `decimals()` returns 5, the same as NIM, so one base unit of wNIM is one luna and amounts move between the networks [without conversion](/bridge/how-it-works/lock-and-mint#units). The standard ERC-20 functions and events apply unchanged.
+The contract is an OpenZeppelin ERC-20 named `WrappedNIM`, with the symbol `wNIM`. `decimals()` returns 5, the same as NIM, so one base unit of `wNIM` is one luna and amounts move between the networks [without conversion](/bridge/how-it-works/lock-and-mint#units). The standard ERC-20 functions and events apply unchanged.
 
 ## State
 
@@ -109,7 +109,7 @@ struct MmrProof {
 }
 ```
 
-`mint` must be called by the lock's destination. `mintWithSignature` can be called by anyone, with the destination's authorization in `signature`. Either way, the wNIM goes to the destination.
+`mint` must be called by the lock's destination. `mintWithSignature` can be called by anyone, with the destination's authorization in `signature`. Either way, the `wNIM` goes to the destination.
 
 ### The mint authorization
 
@@ -163,9 +163,9 @@ function burn(bytes memory target, uint256 nimiq_nonce, uint256 amount) external
 | --- | --- |
 | `target` | The 20-byte Nimiq address that receives the NIM and signs the release |
 | `nimiq_nonce` | The target's [next release nonce](/bridge/how-it-works/burn-and-release#the-nonce-has-to-be-right) on Nimiq. Only its range is checked here. Whether it is the right one is checked on Nimiq, at release |
-| `amount` | The wNIM to burn, in luna |
+| `amount` | The `wNIM` to burn, in luna |
 
-`burn` destroys `amount` of the caller's wNIM, [forwards the burn](/bridge/how-it-works/burn-and-release#_1-burn-nim-on-the-evm-network) to the oracle's `forward`, and emits `TokensBurned`.
+`burn` destroys `amount` of the caller's `wNIM`, [forwards the burn](/bridge/how-it-works/burn-and-release#_1-burn-nim-on-the-evm-network) to the oracle's `forward`, and emits `TokensBurned`.
 
 The forwarded data is 136 bytes, packed in this order:
 
