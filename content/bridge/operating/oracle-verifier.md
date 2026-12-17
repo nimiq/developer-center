@@ -4,16 +4,16 @@ description: Check both oracles and the wNIM supply against public chain data.
 icon: i-tabler-shield-check
 navigation:
   title: Oracle verifier
-  order: 5
+  order: 6
 ---
 
 # Oracle verifier
 
 ::callout{icon="i-tabler-flask" color="warning"}
-The bridge runs on the bridge devnet, a Nimiq test network connected to Ethereum Sepolia and Polygon Amoy. Use test funds only. The code is not audited, and steps and values can still change.
+The bridge runs on the bridge devnet, a Nimiq test network where Nimiq runs bridges to Ethereum Sepolia and Polygon Amoy. Use test funds only. The bridge is still in development and can change significantly.
 ::
 
-`oracle-verifier` recomputes every value the [trusted](/bridge/how-it-works/oracles#who-can-write) oracle owners write from public chain data, and raises an alarm when one does not match. It reads a Nimiq node and an EVM node, never the relayer, holds no keys and sends no transactions. [What anyone can verify](/bridge/security-and-trust#what-anyone-can-verify) explains what it can catch.
+`oracle-verifier` recomputes every value the [trusted](/bridge/how-it-works/oracles#who-can-write) oracle owners write from public chain data, and raises an alarm when one does not match. It reads a Nimiq node and an EVM node, never the relayer, holds no keys and sends no transactions.
 
 The operator runs it to watch their own bridge. Anyone else can run it with the same steps to check a bridge they do not operate.
 
@@ -23,7 +23,7 @@ Each round runs every check below. A check that cannot complete does not stop th
 
 | Check | What it compares | Alarm when |
 | --- | --- | --- |
-| Nimiq oracle | Every value written to the Nimiq oracle, read from its update transactions, with the record tree rebuilt from the EVM oracle's `DataForwarded` logs | A written root is the root of no prefix of the real records, or the updates do not add up to the slots the oracle holds |
+| Nimiq oracle | Every value written to the Nimiq oracle, read from its update transactions, with the record tree rebuilt from the EVM oracle's `DataForwarded` logs | A written root is the root of no run of whole blocks of the real records, or the updates do not add up to the slots the oracle holds |
 | EVM oracle headers | Every block hash the EVM oracle stores with the Nimiq block at that height | A stored hash is not the Nimiq block's hash, a stored height is past the Nimiq chain, or the oracle's network, epoch length or header interval does not fit the node's. With a wrong interval, no header is compared |
 | EVM oracle slots | The slots the EVM oracle holds with its `Submitted` logs, folded again | They differ |
 | Bridge wiring | The oracle, Nimiq bridge, network id and decimals `EvmBridge` is set to | `EvmBridge` mints against another oracle, another Nimiq bridge or another network, or `wNIM` does not have 5 decimals |
@@ -47,14 +47,14 @@ These findings are warnings, without an alarm:
 
 ### A Nimiq history node
 
-The verifier needs a Nimiq node with these two lines in the `[consensus]` section of its `client.toml`:
+The verifier needs a Nimiq node set up as in [set up](/bridge/operating/set-up), with these two lines in the `[consensus]` section of its `client.toml`:
 
 ```toml
 sync_mode = "history"
 index_history = true
 ```
 
-A history node keeps every transaction, which the verifier reads from the bridge's creation on. A full node, such as the one in [deploy a bridge](/bridge/operating/deploy-a-bridge), drops older ones, and the Nimiq oracle and mint checks then cannot complete.
+A history node keeps every transaction, which the verifier reads from the bridge's creation on. A full node, such as the one in [set up](/bridge/operating/set-up), drops older ones, and the Nimiq oracle and mint checks then cannot complete.
 
 The verifier compares a stored header only with a block the node holds. Every node keeps the election blocks, but the other macro blocks only for `max_epochs_stored` epochs, 1 by default, and not those of a time it was offline. For an EVM oracle that stores headers between election blocks, a higher `max_epochs_stored` lets it compare more of them, at the cost of disk space.
 
@@ -74,19 +74,16 @@ The operator has all of them in `~/nimiq-bridge/bridge.env` from [deploy a bridg
 
 ### Build the verifier
 
-The relayer's build in [run a relayer](/bridge/operating/run-a-relayer#_1-build-the-relayer) already builds the verifier. Without it, install [Rust](https://rustup.rs) and [Git](https://git-scm.com/downloads), then clone the [interoperability repository](https://github.com/nimiq/interoperability) and build it:
+The relayer's build in [run a relayer](/bridge/operating/run-a-relayer#_1-build-the-relayer) already builds the verifier. Without it, build it from the bridge repository that [set up](/bridge/operating/set-up#_4-install-bridge-tool) cloned:
 
 ```bash
-mkdir -p ~/nimiq-bridge
-cd ~/nimiq-bridge
-git clone https://github.com/nimiq/interoperability.git
-cd interoperability/evm-relayer
+cd ~/nimiq-bridge/bridge/evm-relayer
 cargo build --release --bin oracle-verifier
 ```
 
 ## 1. Write the configuration
 
-The verifier reads its own TOML file, with endpoints and addresses and no keys. The operator adds the history node's WebSocket endpoint to `bridge.env`, for example `export NIMIQ_HISTORY_WS=ws://192.168.1.20:8648/ws`, then writes the file from it:
+The verifier reads its own TOML file, with endpoints and addresses and no keys. The operator adds the history node's WebSocket endpoint to `bridge.env`, for example `export NIMIQ_HISTORY_WS=ws://127.0.0.1:8648/ws` for the node from set up, then writes the file from it:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
@@ -106,14 +103,12 @@ cat ~/nimiq-bridge/verifier.toml
 
 Every value must be filled in. Anyone else writes the same file in a text editor, with the values of the bridge they check. `burns_from_block` must be at or before the deployment of both EVM contracts. A later block makes the verifier miss logs and raise alarms on honest values.
 
-The optional settings `watch_interval` and the `reviewed_` settings are in [run it regularly](#_3-run-it-regularly) and [reviewed findings](#reviewed-findings).
-
 ## 2. Run it
 
 Run one round:
 
 ```bash
-~/nimiq-bridge/interoperability/evm-relayer/target/release/oracle-verifier --config ~/nimiq-bridge/verifier.toml
+~/nimiq-bridge/bridge/evm-relayer/target/release/oracle-verifier --config ~/nimiq-bridge/verifier.toml
 ```
 
 It logs each check, and exits with one of these codes:
@@ -145,7 +140,7 @@ INFO oracle_verifier: All checks passed
 Each alarm is an `ERROR` line that starts with `ALARM:`, says what does not match, and ends with the index, height or transaction it is about. The round ends with `Verification found something that needs a human`. For a root at Nimiq oracle index 1 that no burn produced:
 
 ```
-ERROR oracle_verifier: ALARM: no prefix of the observed records reproduces this attested root. Either it was fabricated, this observer is missing records, or the relayer committed to an order other than the source chain's. index=1
+ERROR oracle_verifier: ALARM: no run of whole blocks of the observed records reproduces this attested root. Either it was fabricated, this observer is missing records, or the relayer committed to an order other than the source chain's, or to part of a block. index=1
 ```
 
 ### Reviewed findings

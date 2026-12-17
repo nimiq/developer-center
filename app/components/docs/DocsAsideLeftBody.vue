@@ -41,6 +41,7 @@ type SidebarNavigationItem = ContentNavigationItem & {
   class?: string
   defaultOpen?: boolean
   icon?: string
+  target?: string
 }
 
 const protocolNavigationOrder = [
@@ -87,14 +88,22 @@ const bridgeNavigationOrder = [
   '',
   'how-it-works',
   'security-and-trust',
-  'reference',
   'operating',
+  'reference',
   'faq',
 ] as const
 
 const bridgeNavigationRank = new Map<string, number>(
   bridgeNavigationOrder.map((segment, index) => [segment, index]),
 )
+
+// The bridge app, listed after the bridge overview. It opens in a new tab.
+const bridgeAppLink: SidebarNavigationItem = {
+  title: 'Bridge app',
+  path: 'https://lets.bridge.nimiq-devnet.com',
+  target: '_blank',
+  icon: 'i-tabler-world',
+}
 
 // Within-folder order for bridge sections, same reason as mini-apps above.
 // Nested folders are keyed by their path below /bridge, e.g. 'reference/nimiq'.
@@ -103,7 +112,28 @@ const bridgeChildOrder: Record<string, readonly string[]> = {
   'reference': ['nimiq', 'evm', 'relayer', 'rpc'],
   'reference/nimiq': ['bridge-contract', 'oracle-contract', 'chain-config'],
   'reference/evm': ['bridge-contract', 'oracle-contract'],
-  'operating': ['deploy-a-bridge', 'run-a-relayer'],
+  'operating': ['set-up', 'send-a-transfer', 'deploy-a-bridge', 'run-a-relayer', 'operator-actions', 'oracle-verifier'],
+}
+
+// Folders without an index page are labeled from their folder name, which turns 'evm' into
+// 'Evm'. These labels replace it.
+const bridgeFolderTitles: Record<string, string> = {
+  '/bridge/reference/evm': 'EVM',
+}
+
+// Fixes bridge folder labels, and keeps the Reference section collapsed unless the current
+// page is in it.
+function adjustBridgeItem(item: SidebarNavigationItem): SidebarNavigationItem {
+  const path = normalizePath(item.path || '')
+  const adjusted: SidebarNavigationItem = {
+    ...item,
+    title: bridgeFolderTitles[path] ?? item.title,
+    children: item.children?.map(adjustBridgeItem),
+  }
+  if (path === '/bridge/reference') {
+    adjusted.defaultOpen = normalizePath(route.path).startsWith('/bridge/reference/')
+  }
+  return adjusted
 }
 
 const sidebarNavigation = computed<SidebarNavigationItem[]>(() => {
@@ -117,7 +147,8 @@ const sidebarNavigation = computed<SidebarNavigationItem[]>(() => {
     }
 
     if (currentModule.value === 'bridge') {
-      return sortBridgeNavigation(filteredNavigation.value)
+      const [overview, ...rest] = sortBridgeNavigation(filteredNavigation.value).map(adjustBridgeItem)
+      return overview ? [overview, bridgeAppLink, ...rest] : rest
     }
 
     return filteredNavigation.value

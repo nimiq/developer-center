@@ -9,7 +9,9 @@ navigation:
 
 # Bridge contract (EVM)
 
-`EvmBridge` is the bridge contract on the EVM network. It is also the `wNIM` token itself. `wNIM` balances are kept in this contract, and its address is the token's address. It mints `wNIM` when a lock on Nimiq is proven against the [EVM oracle](/bridge/reference/evm/oracle-contract), and it burns `wNIM` and forwards each burn through that oracle to Nimiq. It works on any EVM network that supports Blake2b hashing. To understand how a transfer works end to end, read [lock and mint](/bridge/how-it-works/lock-and-mint) and [burn and release](/bridge/how-it-works/burn-and-release).
+`EvmBridge` is the bridge contract on the EVM network. It is also the `wNIM` token itself. `wNIM` balances are kept in this contract, and its address is the token's address. It mints `wNIM` when a lock on Nimiq is proven against the [EVM oracle](/bridge/reference/evm/oracle-contract), and it burns `wNIM` and forwards each burn through that oracle to Nimiq. It needs an EVM network with the Blake2b precompile (EIP-152) and the Cancun instruction set. To understand how a transfer works end to end, read [lock and mint](/bridge/how-it-works/lock-and-mint) and [burn and release](/bridge/how-it-works/burn-and-release).
+
+The code is in the bridge repository: [`evm/bridge/contracts/1_EvmBridge.sol`](https://github.com/nimiq/bridge/blob/main/evm/bridge/contracts/1_EvmBridge.sol), and [`evm/bridge/contracts/5_LockParser.sol`](https://github.com/nimiq/bridge/blob/main/evm/bridge/contracts/5_LockParser.sol) for the lock parser.
 
 ## Token
 
@@ -146,7 +148,6 @@ A mint is accepted only if it passes every check in [what the contract checks](/
 | `Header is not in the oracle` | The ring segment does not lead to the oracle's current value for that slot |
 | `No lock parser for the protocol version` | The owner has not set a parser for the version the lock was written under |
 | A message starting with `NimiqUtils:` | The record is not a successful lock to this bridge. `LockParser` names the reason, for example `NimiqUtils: recipient data is not 56 bytes` |
-| `Recipient is not the bridge`, `Sender is the bridge` | The transaction was not sent to the Nimiq bridge, or was sent by it |
 | `Wrong Nimiq network` | The header, the record or the transaction is from a different Nimiq network |
 | `Lock names another chain`, `Lock names another bridge` | The lock is for a different EVM network or a different bridge contract |
 | `Caller is not the destination` | `mint` was called by an account other than the destination |

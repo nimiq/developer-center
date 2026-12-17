@@ -71,7 +71,7 @@ The lock is included in a micro block, but the transfer waits for the next [macr
 The relayer submits each header with `submit`, at the oracle's header interval, so this step needs nothing from the user. The oracle [checks each header against the one before it](/bridge/how-it-works/oracles#what-it-stores-and-what-it-checks) and stores its block hash. Only the oracle's owner can submit, so this step is performed by whoever operates the bridge, and anyone can verify it.
 
 ::callout{icon="i-tabler-info-circle" color="info"}
-A header commits the history of its own epoch up to its own block. A lock can therefore be proved against any header from its epoch at or after the lock's block, and a proof can be rebuilt against a later one. Whatever its interval, the oracle stores the election block that closes every epoch, so every lock has a header to be proved against.
+A header commits the history of its own epoch up to its own block. A lock can therefore be proved against any header from its epoch at or after the lock's block, and a proof can be rebuilt against a later one. Whatever its interval, the oracle stores the election block that closes every epoch, so every lock made after the oracle's anchor has a header to be proved against.
 ::
 
 ## 4. Mint on the EVM network
@@ -132,10 +132,10 @@ The lock's value is then minted to the destination, and the contract emits a `Mi
 
 ### Locks are read by protocol version
 
-How Nimiq serializes a history record can change with a protocol version, so the bridge contract does not fix one layout. Its owner registers a lock parser for each version with `setLockParser`, and the contract picks one with `lockParserFor`, by the version of the header the lock is proved against.
+How Nimiq serializes a history record can change with a protocol version, so the bridge contract does not fix one layout. Its owner registers a lock parser for each version with `setLockParser`, and the contract picks one with `lockParserFor`, by the protocol version the lock was written under. That is the version of the header the lock is proved against, except on the election block that activated a version, which closes an epoch of the previous one.
 
 A Nimiq upgrade therefore needs a parser registered for its version, not a new bridge. An upgrade that keeps the encoding registers the same parser again, and one that changes it registers a new one. Locks made under older versions stay mintable, because their parsers stay registered.
 
 ## Units
 
-Both sides count in luna, and NIM has five decimals on both, so 1 NIM is 100,000 luna on Nimiq and on the EVM network. A lock mints exactly its value, and a burn releases exactly its amount, with no conversion.
+Both sides count in luna, and NIM has five decimals on both, so 1 NIM is 100,000 luna on Nimiq and on the EVM network. A lock mints exactly its value, and a burn releases its amount minus the release fee, with no conversion.

@@ -11,6 +11,8 @@ navigation:
 
 `EvmOracle` is the oracle contract on the EVM network. It records Nimiq macro block headers at the header interval set at deployment, in order, after checking that each one follows from the one before it, and the [bridge contract](/bridge/reference/evm/bridge-contract) checks every mint proof against it. It also forwards data from the EVM network to Nimiq. It is deployed separately from the bridge contract, which reads it through the `IOracle` interface. To understand how the oracle works and why it is built this way, read [oracles](/bridge/how-it-works/oracles#the-evm-oracle).
 
+The code is in [`evm/oracle/contracts/2_EvmOracle.sol`](https://github.com/nimiq/bridge/blob/main/evm/oracle/contracts/2_EvmOracle.sol) in the bridge repository.
+
 ## State
 
 | Variable | Type | Description |
@@ -64,8 +66,8 @@ constructor(
 | `_anchorHeader` | The content serialization of the anchor election block's header |
 | `_anchorFormat` | The [header format](#header-formats) of the anchor's protocol version |
 | `_genesisBlockNumber` | The Nimiq network's genesis block number, its first election block. Used only to check that the anchor is an election block, and not stored |
-| `_blocksPerEpoch` | Blocks per epoch. 43,200 on mainnet, testnet and the bridge devnet |
-| `_headerInterval` | Blocks from one stored header to the next. Any whole number of batches that divides the epoch works, from one batch, which stores every macro block, to one epoch, which stores only the election blocks. The constructor checks only that it divides the epoch, and the relayer refuses an interval that is not a whole number of batches |
+| `_blocksPerEpoch` | Blocks per epoch |
+| `_headerInterval` | Blocks from one stored header to the next. Any whole number of batches that divides the epoch works, from one batch, which stores every macro block, to one epoch, which stores only the election blocks |
 | `_networkId` | The Nimiq network id |
 
 The constructor reads the anchor's height, timestamp and version from its header, and records its hash as the last election hash. The anchor itself is not stored as a header. The deploying account becomes the owner.
@@ -184,7 +186,7 @@ function forward(bytes calldata data) external;
 
 `forward` emits `data` in a `DataForwarded` event, tagged with the caller's address. Anyone can call it, it stores nothing, and it never reads `data`. It reverts with `EvmOracle: forward data too long` if `data` is longer than 3,584 bytes, so that a record and its longest proof still fit a Nimiq release.
 
-The relayer commits every `DataForwarded` event to Nimiq. The Nimiq bridge contract accepts only records whose source is the contract it was [configured](/bridge/reference/nimiq/chain-config) to accept.
+The relayer commits every `DataForwarded` event to Nimiq. The Nimiq bridge contract accepts only records whose source is the contract it was [configured](/bridge/reference/nimiq/chain-config#where-it-lives) to accept.
 
 ## Events
 

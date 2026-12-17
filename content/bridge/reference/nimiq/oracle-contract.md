@@ -11,6 +11,8 @@ navigation:
 
 The oracle contract is the Nimiq account type that stores the values its owner writes to it. On the bridge, its owner writes roots of the relayer's record tree, and [bridge contracts](/bridge/reference/nimiq/bridge-contract) check every release proof against them. The contract does not interpret what it stores. How its slots are written, and why a proof never expires, is explained in [oracles](/bridge/how-it-works/oracles).
 
+The code is in core-rs-albatross: [`primitives/account/src/account/oracle_contract.rs`](https://github.com/nimiq/core-rs-albatross/blob/albatross-next-devnet/primitives/account/src/account/oracle_contract.rs) for the account, and [`primitives/transaction/src/account/oracle_contract.rs`](https://github.com/nimiq/core-rs-albatross/blob/albatross-next-devnet/primitives/transaction/src/account/oracle_contract.rs) for its transactions.
+
 ## Account state
 
 ```rust
@@ -90,12 +92,12 @@ Writes `hashes` to the next indices, in order.
 
 - Every hash must use the contract's `hash_algorithm`.
 - An update can carry at most `hash_count` hashes.
-- An oracle that has been [withdrawn](#withdrawing-an-oracle-contract) from takes no update.
+- An oracle that is no longer [open](#withdrawing-an-oracle-contract) takes no update.
 - An update with no hashes is accepted and changes nothing.
 
 If the block is reverted, the slots the update wrote get back their previous values.
 
-`createUpdateOracleTransaction` and `sendUpdateOracleTransaction` build an update on a node. They take two wallets, the owner that signs the update and the sender that pays the fee.
+`createUpdateOracleTransaction` and [`sendUpdateOracleTransaction`](/bridge/reference/rpc#sendupdateoracletransaction) build an update on a node. They take two wallets, the sender that pays the fee and the owner that signs the update.
 
 ### `ChangeOwner`
 
@@ -113,23 +115,11 @@ The owner withdraws the deposit with transactions from the contract, signed by t
 
 The oracle is **open** while its balance pays for every slot. A withdrawal that leaves less closes it for good. It takes no more updates, and a bridge contract that reads it [can no longer release any NIM](/bridge/security-and-trust#if-the-nimiq-oracle-is-withdrawn). The withdrawal that takes the last of the balance removes the contract.
 
-`createDeleteOracleTransaction` and `sendDeleteOracleTransaction` build a withdrawal.
+`createDeleteOracleTransaction` and [`sendDeleteOracleTransaction`](/bridge/reference/rpc#senddeleteoracletransaction) build a withdrawal.
 
 ## Read methods
 
-Anyone can read an oracle contract through these RPC methods. They are answered by full nodes only.
-
-| Method | Parameters | Returns |
-| --- | --- | --- |
-| `getOwner` | `contractAddress` | The current owner |
-| `getWindowSize` | `contractAddress` | `hash_count` |
-| `getLatestIndex` | `contractAddress` | The latest index |
-| `getEarliestIndex` | `contractAddress` | The earliest index |
-| `getLatestData` | `contractAddress` | The entry at the latest index |
-| `getEntry` | `contractAddress`, `index` | The entry at `index` |
-| `getSlots` | `contractAddress`, `start`, `count` | The current values of `count` slots from slot `start` on |
-
-Before the first write, `getLatestIndex`, `getEarliestIndex` and `getLatestData` return an error saying the oracle contract has no data. `getEntry` returns an error for an index that has not been written yet.
+Anyone can read an oracle contract through the [oracle read methods](/bridge/reference/rpc#read-an-oracle). Full nodes answer them.
 
 ## Logs
 

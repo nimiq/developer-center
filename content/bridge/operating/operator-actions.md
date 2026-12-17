@@ -4,13 +4,13 @@ description: What the operator does after the bridge is running, from oracle cha
 icon: i-tabler-adjustments
 navigation:
   title: Operator actions
-  order: 4
+  order: 5
 ---
 
 # Operator actions
 
 ::callout{icon="i-tabler-flask" color="warning"}
-The bridge runs on the bridge devnet, a Nimiq test network connected to Ethereum Sepolia and Polygon Amoy. Use test funds only. The code is not audited, and steps and values can still change.
+The bridge runs on the bridge devnet, a Nimiq test network where Nimiq runs bridges to Ethereum Sepolia and Polygon Amoy. Use test funds only. The bridge is still in development and can change significantly.
 ::
 
 Once the bridge is running, the relayer keeps it moving. Four actions are left to the operator, each with an owner key:
@@ -22,22 +22,27 @@ Once the bridge is running, the relayer keeps it moving. Four actions are left t
 
 ## Before you start
 
-This guide continues from [deploy a bridge](/bridge/operating/deploy-a-bridge) and [run a relayer](/bridge/operating/run-a-relayer), with the same terminals and the values in `~/nimiq-bridge/bridge.env`. The commands run in the commands terminal, in `~/nimiq-bridge/core-rs-albatross`, with the node running and the operator key unlocked. After a node restart, unlock it again:
+This guide continues from [deploy a bridge](/bridge/operating/deploy-a-bridge) and [run a relayer](/bridge/operating/run-a-relayer), with the same terminals and the values in `~/nimiq-bridge/bridge.env`. The commands run in the commands terminal, in `~/nimiq-bridge/core-rs-albatross`, with the node running.
+
+The Nimiq actions are signed by the node, so it needs the operator key. Import and unlock it once, and after a node restart, run `unlock` again:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
+./target/release/nimiq-rpc import "$NIMIQ_OPERATOR_KEY"
 ./target/release/nimiq-rpc unlock "$NIMIQ_OPERATOR"
 ```
+
+A public EVM endpoint can briefly lag behind. If a `cast send` prints `status 0 (failed)` or fails with `nonce too low` right after another command, send the same command again.
 
 ## Where the keys are
 
 | Key | Owns | Stored in |
 | --- | --- | --- |
-| Nimiq operator key | The Nimiq oracle | `bridge.env`, `relayer.toml` and the node's wallet |
+| Nimiq operator key | The Nimiq oracle | `bridge.env`, `deploy.toml`, `relayer.toml`, `transfer.toml` if you send transfers on your bridge and, once imported, the node's wallet |
 | EVM relayer key | The EVM oracle | `bridge.env` and `relayer.toml` |
-| EVM deployer key | `EvmBridge` | `bridge.env` |
+| EVM deployer key | `EvmBridge` | `bridge.env` and `deploy.toml` |
 
-The keys are stored in plain text, so keep both files readable only by you. The relayer never uses the deployer key, which can be kept on another machine. What each owner can do is listed in [security and trust](/bridge/security-and-trust#trusted-roles).
+The keys are stored in plain text, so keep these files readable only by you. The relayer never uses the deployer key, which can be kept on another machine. What each owner can do is listed in [security and trust](/bridge/security-and-trust#trusted-roles).
 
 ## Change the Nimiq oracle owner
 
@@ -47,6 +52,8 @@ The relayer signs its updates to the Nimiq oracle with the owner's key, so after
 cargo run --release --bin nimiq-address
 ```
 
+It prints the same four lines as in [deploy a bridge](/bridge/operating/deploy-a-bridge#create-the-keys). The `Address` goes in `NIMIQ_NEW_OWNER` and the `Private Key` in `NIMIQ_NEW_OWNER_KEY`.
+
 Stop the relayer with `Ctrl+C` in the relayer terminal. Add the new key to `bridge.env`, with quotes around the address, for example:
 
 ```bash
@@ -54,7 +61,7 @@ export NIMIQ_NEW_OWNER="NQ75 9CUV 43EX TJC3 SXH9 XT7T 822L 9A41 FLB2"
 export NIMIQ_NEW_OWNER_KEY=4f2e...
 ```
 
-The change takes effect at once, with no confirmation from the new owner, so check the address first. A mistyped address loses the oracle for good. Transfer the oracle, signed by the current owner:
+The change takes effect at once, with no confirmation from the new owner, so check the address first. A wrong address loses the oracle for good. Transfer the oracle, signed by the current owner:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
@@ -74,7 +81,7 @@ In `~/nimiq-bridge/relayer.toml`, replace the value of `nimiq_oracle_private_key
 grep nimiq_oracle_private_key ~/nimiq-bridge/relayer.toml
 ```
 
-Start the relayer again with the command from [run a relayer](/bridge/operating/run-a-relayer#_3-start-the-relayer). It resumes where it stopped.
+Start the relayer again with the command from [run a relayer](/bridge/operating/run-a-relayer#_3-start-the-relayer).
 
 Import and unlock the new key in the node. The commands on the rest of this page then take `$NIMIQ_NEW_OWNER` in place of `$NIMIQ_OPERATOR`:
 
@@ -87,7 +94,7 @@ source ~/nimiq-bridge/bridge.env
 ## Withdraw the Nimiq oracle
 
 ::callout{icon="i-tabler-alert-triangle" color="warning"}
-Withdrawing the oracle cannot be undone. The first withdrawal closes it, and a Nimiq bridge contract cannot switch to another oracle, so the NIM locked in it can never be released again, including NIM locked later. [Security and trust](/bridge/security-and-trust#if-the-nimiq-oracle-is-withdrawn) explains what this means for users.
+Withdrawing the oracle cannot be undone. A withdrawal that leaves less than the oracle's slots need closes it, and a Nimiq bridge contract cannot switch to another oracle, so the NIM locked in it can never be released again, including NIM locked later. [Security and trust](/bridge/security-and-trust#if-the-nimiq-oracle-is-withdrawn) explains what this means for users.
 ::
 
 The owner withdraws the oracle's deposit, with no fee. One withdrawal deletes at most 50 slots, so the 10-slot oracle from the deployment takes one.
@@ -114,7 +121,7 @@ A few seconds after the last withdrawal, the same `get` command shows a `Basic` 
 
 After a short stop, a [restart](/bridge/operating/run-a-relayer#restarts) is enough. The relayer submits the headers it missed and catches up. A relayer key without gas also stops the headers. The relayer logs `Failed to submit Nimiq macro headers to the EVM oracle` at every attempt, and continues once the key is topped up.
 
-With a header interval shorter than an epoch, catching up needs every macro block the oracle has not received yet. The node keeps them for `max_epochs_stored` epochs, and only while it runs. A node that was offline does not fetch the macro blocks it missed. An oracle that stores only election blocks never needs the recovery below, because every node keeps every election block.
+Catching up needs every macro block the oracle has not received yet. The node keeps them for `max_epochs_stored` epochs, and only while it runs. A node that was offline does not fetch the macro blocks it missed. An oracle that stores only election blocks never needs the recovery below, because every node keeps every election block.
 
 To prevent it, raise `max_epochs_stored`, keep the node running, and use a supervisor that restarts the relayer and reports when it stops.
 
@@ -124,7 +131,9 @@ When the node no longer has a block the oracle needs, the relayer exits with an 
 ERROR evm_relayer: Error error="The Nimiq->EVM worker stopped: The Nimiq node no longer has macro block 198000, the next header the EVM oracle accepts. ..."
 ```
 
-The EVM oracle cannot advance past that block. The bridge needs a new EVM oracle, anchored where the node holds every macro block, with `EvmBridge` pointed at it.
+The EVM oracle cannot advance past that block. First look for another node on the bridge devnet that still holds it, for example one with a larger `max_epochs_stored` that kept running. Set `nimiq_rpc_url` in `relayer.toml` to that node and [restart the relayer](/bridge/operating/run-a-relayer#restarts). It catches up, and no transfer is left behind.
+
+If no node holds the block, the bridge needs a new EVM oracle, anchored where the node holds every macro block, with `EvmBridge` pointed at it.
 
 ::callout{icon="i-tabler-alert-triangle" color="warning"}
 The recovery leaves two kinds of transfers behind:
@@ -155,13 +164,14 @@ If the new anchor is above the current block, the node has no election block wit
 
 ### 2. Deploy the new EVM oracle
 
-Deploy it as in step 1 of [deploy a bridge](/bridge/operating/deploy-a-bridge#_1-deploy-the-evm-oracle), on the new anchor. The last command prints its address:
+Deploy it with the relayer key, on the new anchor and with the old oracle's header interval. The [EVM oracle reference](/bridge/reference/evm/oracle-contract#deploying) describes the constructor's arguments. The last command prints its address:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
 NEW_ANCHOR_HEADER=0x$(./target/release/nimiq-rpc raw-macro-header "$NEW_ANCHOR" | tr -d '[:space:]')
+HEADER_INTERVAL=$(cast call --rpc-url "$EVM_RPC_URL" "$EVM_ORACLE" "headerInterval()" | cast to-dec)
 cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_RELAYER_KEY" --json \
-  --create "$(jq -r .bytecode "$INTEROP/evm/oracle/artifacts/contracts/2_EvmOracle.sol/EvmOracle.json")" \
+  --create "$(jq -r .bytecode "$BRIDGE_REPO/evm/oracle/artifacts/contracts/2_EvmOracle.sol/EvmOracle.json")" \
   "constructor(bytes,(uint16,uint16,uint16,uint16,uint16,uint16),uint32,uint32,uint32,uint8)" \
   "$NEW_ANCHOR_HEADER" "(371,3,11,51,243,307)" "$GENESIS_BLOCK_NUMBER" "$BLOCKS_PER_EPOCH" "$HEADER_INTERVAL" "$NIMIQ_NETWORK_ID" \
   | jq -r .contractAddress
@@ -192,7 +202,7 @@ mv ~/nimiq-bridge/relayer.toml.new ~/nimiq-bridge/relayer.toml
 grep -E 'evm_oracle_address|database_path' ~/nimiq-bridge/relayer.toml
 ```
 
-Add `export EVM_ORACLE=` followed by the new address to `bridge.env`, so later commands use the new oracle. Then start the relayer:
+Add `export EVM_ORACLE=` followed by the new address to `bridge.env`, so later commands use the new oracle. Replace the old address in `transfer.toml` and `verifier.toml` too, if you use them. Then start the relayer:
 
 ```bash
 cargo run --release --bin evm-relayer -- --config ~/nimiq-bridge/relayer.toml
@@ -235,6 +245,6 @@ cast call --rpc-url "$EVM_RPC_URL" "$EVM_BRIDGE" "lockParsers(uint16)(address)" 
 0x81b98E7F8c29A136230183bAC3412F6BCAA99fAf
 ```
 
-Both must be the current version's, not an error and not the zero address. Run the check before the fork: once the EVM oracle stores the fork's first header, `latestVersion` moves on, and the commands would point at the version after it.
+Both must be the current version's, not an error and not the zero address. Run the check before the fork. Once the EVM oracle stores the fork's first header, `latestVersion` moves on, and the commands would point at the version after it.
 
 If the fork comes first, the bridge pauses but does not break. The EVM oracle keeps rejecting the fork's first header, so `latestVersion` stays the same, and the same commands still register the right version. The relayer then continues, and locks under the new version can be minted once their parser is set.

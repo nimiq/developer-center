@@ -17,9 +17,11 @@ The shape is the same as [lock and mint](/bridge/how-it-works/lock-and-mint), bu
 
 ## 1. Burn NIM on the EVM network
 
-The user calls `burn` with three arguments: the 20-byte Nimiq address that receives the NIM, the **target**, the target's nonce on Nimiq, and the amount to destroy, which must be greater than zero. The contract destroys the caller's own tokens, so no approval is involved.
+The user calls `burn` with three arguments: the **target**, the 20-byte Nimiq address that receives the NIM; the target's nonce on Nimiq; and the amount to destroy, which must be greater than zero. The contract destroys the caller's own tokens, so no approval is involved.
 
-`burn` does not check the nonce. The counter it has to match lives on Nimiq, which the EVM network cannot read, so the check happens at release.
+Only the target can sign the release, so the target has to be a Nimiq address the user holds the key for. A burn to any other address, such as an exchange deposit address or a mistyped one, is lost to the user.
+
+`burn` checks only that the nonce is between 1 and 2^64 - 1. The counter it has to match lives on Nimiq, which the EVM network cannot read, so the rest of the check happens at release.
 
 A burn emits three events:
 
@@ -39,7 +41,7 @@ The stored nonce advances when a release is processed, not when a burn is made, 
 
 ## 2. Wait for finality
 
-The relayer treats a burn as settled once the EVM node marks the burn's block as `finalized`. The wait is not a setting. It follows the network's own finality, which takes seconds on Polygon and usually a quarter of an hour or more on Ethereum. If the network stops finalizing blocks, burns wait until it starts again, and nothing is lost.
+The relayer treats a burn as settled once the EVM node marks the burn's block as `finalized`. The wait is not a setting. It follows the network's own finality, which takes seconds on Polygon and about 15 to 20 minutes on Ethereum. If the network stops finalizing blocks, burns wait until it starts again, and can then be released.
 
 The wait prevents one failure. If a burn were released and then removed by a reorganization, the NIM on the EVM network would exist again while the NIM behind it was already paid out. Waiting for finality means only a failure of the network's finality can cause this.
 
@@ -69,7 +71,7 @@ Anyone can submit a signed release, because it is an ordinary transaction. The t
 
 ### The fee comes out of the burned amount
 
-The target does not need to hold any NIM to receive a release, which is an advantage of this bridge's design. Even an address never used on Nimiq can receive one. The fee is subtracted from the burned amount, and the target chooses the split when signing. The amount received plus the fee must equal the burned amount exactly, so the fee is always smaller than the amount burned.
+The target does not need to hold any NIM to receive a release. Even an address never used on Nimiq can receive one. The fee is subtracted from the burned amount, and the target chooses the split when signing. The amount received plus the fee must equal the burned amount exactly, so the fee is always smaller than the amount burned.
 
 ### What the contract checks
 
@@ -85,7 +87,8 @@ The contract rejects the transaction if any of these checks fails:
 | The burn came from the chain this bridge serves | Releasing a burn made on another network |
 | The record names this bridge account | A second bridge with the same source contract, whose nonce counters start empty, releasing every past burn again |
 | The nonce is exactly one above the last one released to the target | Replaying a burn, or releasing a target's burns out of order |
-| The proof is no deeper than the configured maximum, counting the record tree and the rotation levels together | Forcing unbounded verification work with an artificially deep proof |
+| The bridge's oracle exists and has not been withdrawn | Releasing against an oracle its owner has closed |
+| The record-tree part of the proof is no deeper than the configured maximum. Levels added as the oracle reuses its slots do not count | Forcing unbounded verification work with an artificially deep proof |
 | The proof rebuilds the current value of the oracle slot the root was written to | Releasing a burn the oracle never committed to |
 | The contract's balance covers the burned amount | Releasing more NIM than the contract holds |
 
@@ -101,8 +104,8 @@ Either alternative could be exploited. If the bridge paid the fee of an included
 
 ## Proofs, and how long one lasts
 
-A release proof runs from the leaf up through the relayer's record tree to the committed root, then through each value written to that oracle slot since, as described in [oracles](/bridge/how-it-works/oracles#proofs-grow-and-nothing-is-discarded). The contract caps the depth of the tree levels and the rotation levels together.
+A release proof runs from the leaf up through the relayer's record tree to the committed root, then through each value written to that oracle slot since, as described in [oracles](/bridge/how-it-works/oracles#proofs-grow-and-nothing-is-discarded). The contract caps only the record-tree levels. The levels added as the oracle reuses its slots do not count, so the cap does not make a proof expire.
 
 A built proof goes out of date once its slot is written again, but the burn stays provable. Each new root commits to every earlier record, so a release should be built against the newest root.
 
-In practice, a shorter limit applies first. A signed release is an ordinary Nimiq transaction, so it expires with the transaction validity window, after about two hours, long before its slot is written again. A release that misses the window is rebuilt and signed again, which refreshes the proof as well.
+In practice, a shorter limit applies first. A signed release is an ordinary Nimiq transaction, so it expires with the transaction validity window, after about two hours. Its proof also goes out of date if the slot is written again first. Either way, the release is rebuilt and signed again, which refreshes the proof as well.

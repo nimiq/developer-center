@@ -11,9 +11,11 @@ navigation:
 
 Each bridge contract on Nimiq connects Nimiq to a single other network, and everything it knows about that network comes from its **chain configuration**. The configuration is part of the data a bridge contract is created with. It cannot be changed afterward, so the only way to fix a mistake in it is a new bridge contract.
 
+The code is in [`primitives/transaction/src/account/bridge_contract/core.rs`](https://github.com/nimiq/core-rs-albatross/blob/albatross-next-devnet/primitives/transaction/src/account/bridge_contract/core.rs) in core-rs-albatross.
+
 ## Why a bridge needs one
 
-Nimiq has no smart contracts, so a bridge contract cannot run code written for the other network. The chain configuration describes that network instead: the hash function of its record tree, its address format, the one contract whose records the bridge accepts, and a small program that reads a burn record. Consensus uses it on every release, so a mistake in it affects every release the bridge makes.
+Nimiq has no general-purpose smart contracts, so a bridge contract cannot run code written for the other network. The chain configuration describes that network instead: the hash function of its record tree, its address format, the one contract whose records the bridge accepts, and a small program that reads a burn record. Consensus uses it on every release, so a mistake in it affects every release the bridge makes.
 
 Whoever creates a bridge contract writes it once. Anyone checking a bridge reads it from the creation transaction, because the bridge account shows its oracle and source chain id, but not its program or source contract.
 
@@ -61,7 +63,7 @@ The program only **extracts**. It reads values and stores them under fixed names
 | `amount` | integer, in luna | Must not be zero and must be a valid NIM amount. The release's value and fee must add up to exactly this amount |
 | `target_address` | 20 bytes | The release must be signed by this address and pay it |
 | `target_nonce` | integer | Must be exactly one higher than the last nonce released to `target_address` |
-| `burn_block_height` | integer | Required, but not used by any check |
+| `burn_block_height` | integer | Must not be zero. No other check uses it |
 | `target_chain_id` | integer | Must equal `source_chain_id` |
 | `bridge_address` | 20 bytes | Must be the address of the bridge contract executing the release |
 
@@ -104,7 +106,7 @@ Stack effects are written as before and after, with the top of the stack on the 
 | `LoadU32(byte order)` | `[offset] → [integer]` | Reads a 4-byte integer in the given byte order |
 | `LoadAddress` | `[offset] → [bytes]` | Reads 20 bytes |
 | `LoadEvmU64` | `[offset] → [integer]` | Reads a 32-byte big-endian EVM word. Fails if the value does not fit in 64 bits |
-| `LoadEvmU64Scaled(divisor)` | `[offset] → [integer]` | Reads a 32-byte big-endian EVM word and divides it by `divisor` at full width, dropping any remainder. Fails if the result does not fit in 64 bits |
+| `LoadEvmU64Scaled(divisor)` | `[offset] → [integer]` | Reads a 32-byte big-endian EVM word and divides it by `divisor` at full width, dropping any remainder. Fails if the result does not fit in 64 bits. A divisor of 0 is rejected at creation |
 
 `LoadEvmU64Scaled` is for a token with more decimals than NIM. Dividing before narrowing to 64 bits keeps large amounts readable, where narrowing first would cap them.
 
@@ -169,8 +171,9 @@ Consensus rejects a bridge contract at creation if its configuration could accep
 | `source_chain_id` is not zero, and `chain_id` equals it | Records that can never name the right chain |
 | `source_contract` is a valid address in `address_format`, and not all zero bytes | A bridge that accepts records from no real contract |
 | `hash_function` is `Blake2b`, `Sha256` or `Keccak256` | A hash function the release path does not support. `Sha512` is rejected |
-| The oracle exists, is an oracle contract, has not been withdrawn from, and uses the same hash function | Proofs that can never match what the oracle stores, or an oracle that releases nothing |
+| The oracle exists, is an oracle contract, is open, and uses the same hash function | Proofs that can never match what the oracle stores, or an oracle that releases nothing |
 | The program contains no `Assert` and no `PushExpected` operation | Operations that exist for a validation mode releases never use, and that make every release invalid |
+| The program has no `LoadEvmU64Scaled` with a divisor of 0 | A program that fails on every release |
 | The program has at most 64 operations | A program too costly to run on every release |
 
 The checks catch the mistakes that are visible in the configuration itself. They cannot catch a program that reads the wrong offsets, or a `source_contract` that is a real address but the wrong one. Such a bridge can leave burns unreleasable, or read them incorrectly, and its configuration can never be corrected.

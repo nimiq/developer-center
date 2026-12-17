@@ -39,32 +39,19 @@ For example, on a bridge to Polygon whose oracle stores every macro block, a tra
 
 - Alice mints right after her lock. Her proof carries no extra nodes.
 - Bob mints three days after his lock. The buffer has rotated four times since, so his proof carries four extra nodes, which costs little.
-- Charlie mints a year after his lock. His proof carries about 513 extra nodes and costs about 720,000 gas.
+- Charlie mints a year after his lock. His proof carries about 513 extra nodes.
 
 After about 7.9 years, a proof no longer fits in Polygon's 128 KB transaction limit. This affects only locks left unminted, and minting promptly avoids it.
 
 ### What the window bounds
 
-Both contracts report the oldest index that can still be read back directly, and how far the writing has got. The range between them is the window. Inside it, a slot holds exactly the value written at that index. Outside it, the slot still commits to that value, but folded together with later writes. The window describes how much can be read back directly, not how long a proof stays usable. The two contracts count its upper end differently, as the sections below show.
+Both contracts report the oldest index that can still be read back directly, and how far the writing has got. The range between them is the window. Inside it, a slot holds exactly the value written at that index. Outside it, the slot still commits to that value, but folded together with later writes. The window describes how much can be read back directly, not how long a proof stays usable. The two contracts count its upper end differently.
 
 ## The Nimiq oracle
 
-`OracleContract` is an account type on Nimiq, alongside the basic, HTLC, vesting and staking types. Its own code calls it "essentially a hash storage". It stores the values the relayer gives it and does not interpret them.
+`OracleContract` is an account type on Nimiq, alongside the basic, HTLC, vesting, staking and bridge types. Its own code calls it "essentially a hash storage". It stores the values the relayer gives it and does not interpret them.
 
-```rust
-pub struct OracleContract {
-    /// The owner of the contract, the only address that can interact with it.
-    pub owner: Address,
-    /// The creation deposit, at least `hash_count` times `Policy::ORACLE_SLOT_DEPOSIT`.
-    pub balance: Coin,
-    /// The number of slots, fixed at creation.
-    pub hash_count: u16,
-    /// The hash algorithm of every stored value, fixed at creation.
-    pub hash_algorithm: HashType,
-    /// The latest written global index. It never wraps.
-    pub latest_index: Option<u64>,
-}
-```
+Its [account state](/bridge/reference/nimiq/oracle-contract#account-state) holds the owner, the deposit, the number of slots, the hash algorithm and the index of the last value written.
 
 The balance is the deposit, at least 1,000 NIM per slot. The oracle accepts no transfers and its updates carry no value, so the balance changes only when the owner withdraws. A withdrawal that leaves less than 1,000 NIM per slot closes the oracle for good, and the one that takes the rest removes it.
 
@@ -78,16 +65,7 @@ The window starts at `latest_index - hash_count + 1`, or at 0 while some slots h
 
 **Writing** is done with a signaling transaction carrying an `Update`, which is rejected unless the owner signs it. An update may carry several values, up to `hash_count`, and one carrying none is accepted and changes nothing. A second operation, `ChangeOwner`, transfers ownership in a single step.
 
-**Reading** is open to anyone, through RPC methods that each have a matching `nimiq-client` subcommand:
-
-| Method | Returns |
-| --- | --- |
-| `getOwner` | The address currently allowed to write |
-| `getLatestIndex` | The index of the last value written |
-| `getEarliestIndex` | The oldest index still read back directly |
-| `getWindowSize` | The number of slots, `hash_count` |
-| `getLatestData` | The value of the slot written last |
-| `getEntry` | The value of the slot a given index was written to |
+**Reading** is open to anyone, through the [read methods](/bridge/reference/nimiq/oracle-contract#read-methods).
 
 ## The EVM oracle
 
@@ -118,7 +96,7 @@ A Nimiq macro header's layout can change with a protocol version, and the oracle
 
 The owner sets the next version's format before that version activates on Nimiq, even when the layout does not change, because the oracle rejects a header of a version without one. Once the oracle has stored a header of a version, the fields it checked itself are fixed. The state root and the history root, which only consumers read, stay correctable.
 
-`versionStart` gives the height of the first stored header of a version, so a consumer knows which format applies to a given block.
+`versionStart` gives the height of the first stored header of a version, or 0 for the anchor's version and for one not reached yet, so a consumer knows which format applies to a given block.
 
 ### Writing and reading
 
@@ -128,29 +106,15 @@ Ownership moves in two steps. The current owner nominates a successor with `tran
 
 The number of slots is a constant, `WINDOW_SIZE`, 1024. `nextIndex` is **the index the next header will be written at**, which is also the number of headers written so far, so the last index is `nextIndex - 1`. The Nimiq oracle uses the opposite convention.
 
-**Reading** is open to anyone, through view functions callable directly or from a block explorer:
-
-| Function | Returns |
-| --- | --- |
-| `nextIndex` | The index the next header goes to, and the number written so far |
-| `earliestIndex` | The oldest index still read back directly |
-| `windowSize` | The number of slots, 1024 |
-| `latestData` | The value of the slot written last |
-| `latestHeight` | The height of the last header stored |
-| `getEntry` | The height and current slot value for an index inside the window |
-| `entryAt` | The current value of the slot an index was written to |
-| `headerFormat` | The field layout of a protocol version |
-| `versionStart` | The height a protocol version's first stored header had |
+**Reading** is open to anyone, through [read functions](/bridge/reference/evm/oracle-contract#read-functions) callable directly or from a block explorer.
 
 `getEntry` is bounded to the window and reverts with `EvmOracle: index too old` below it. `entryAt` reverts only for an index that has not been written yet, which makes it the one a mint proof resolves against.
-
-`getDataForHeight`, which is on `EvmOracle` but not in `IOracle`, returns the index and slot value for a Nimiq height. Stored headers are exactly one header interval apart, so the index is computed from the height.
 
 ### The outbound forwarder
 
 `forward` takes a byte string, emits it as a `DataForwarded` event tagged with the caller's address, and stores nothing. This is how the EVM network sends data toward Nimiq. The relayer reads these events and commits them to the Nimiq oracle.
 
-The forwarder is **permissionless**. Any contract can call it, the owner is not involved, and only the length is capped. Neither the oracle nor the relayer inspects the data, so the filtering happens on Nimiq. The bridge contract there accepts a record only if its source address is the one contract that bridge was configured to accept. [Burn and release](/bridge/how-it-works/burn-and-release) covers how a burn travels this path.
+The forwarder is **permissionless**. Any address can call it, the owner is not involved, and only the length is capped. Neither the oracle nor the relayer inspects the data, so the filtering happens on Nimiq. The bridge contract there accepts a record only if its source address is the one contract that bridge was configured to accept. [Burn and release](/bridge/how-it-works/burn-and-release) covers how a burn travels this path.
 
 ### Beyond the bridge
 

@@ -49,7 +49,7 @@ A system that moves NIM between Nimiq and another network. NIM is locked on Nimi
 
 ## Bridge Contract
 
-An account type that holds the NIM locked by the bridge and releases it against a proof of a matching burn on the other network. Each bridge has one, and several bridges can serve the same network.
+An account type that holds the NIM locked by the bridge and releases it against a proof of a matching burn on the other network. Each bridge has one, and several bridges can serve the same network. See [Bridge contract](/bridge/reference/nimiq/bridge-contract).
 
 ## Checkpoint Block
 
@@ -161,7 +161,7 @@ Nimiq's native cryptocurrency.
 
 ## Oracle Contract
 
-An account type that stores commitments to another network's state. Only its owner can write to it. A bridge contract checks transfer proofs against the oracle contract on its own network.
+An account type that stores commitments to another network's state. Only its owner can write to it. A bridge contract checks transfer proofs against the oracle contract on its own network. See [Oracle contract](/bridge/reference/nimiq/oracle-contract).
 
 ## Pinned Election Block
 
@@ -181,7 +181,7 @@ A seed is present in every block. Random seeds are used in the validator selecti
 
 ## Relayer
 
-The off-chain program that carries data between Nimiq and another network for the bridge by writing to the oracle contracts. It holds no bridged NIM, only the gas its key pays for oracle writes, and never submits a bridge transaction.
+The off-chain program that carries data between Nimiq and another network for the bridge by writing to the oracle contracts. It holds no bridged NIM and never submits a bridge transaction, but it writes to both oracles with their owners' keys, so whoever runs it is a [trusted role](/bridge/security-and-trust#trusted-roles). See [Relayer](/bridge/reference/relayer).
 
 ## Signature
 
@@ -253,4 +253,4 @@ List of all the active and potential validators.
 
 ## wNIM
 
-NIM on an EVM network, such as NIM on Polygon. `wNIM` is the name the code uses. It is the symbol the bridge contract declares, so wallets and block explorers show it too. Both names refer to the same token, and it is not a second coin. Each wNIM is backed by NIM locked in the bridge contract on Nimiq. See [The wrapped token](/bridge#the-wrapped-token).
+NIM on an EVM network, such as NIM on Polygon. `wNIM` is the name the code uses. It is the symbol the bridge contract declares, so wallets and block explorers show it too. Both names refer to the same token, and it is not a second coin. Each wNIM is backed by NIM locked in the bridge contract on Nimiq, as long as the bridge's [owners are honest](/bridge/security-and-trust#trusted-roles). See [The wrapped token](/bridge#the-wrapped-token).

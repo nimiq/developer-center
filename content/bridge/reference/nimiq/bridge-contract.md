@@ -11,6 +11,8 @@ navigation:
 
 The bridge contract is the Nimiq account type that holds [locked](/bridge/how-it-works/lock-and-mint) NIM and pays it out when a [burn](/bridge/how-it-works/burn-and-release) on the other network is proven. Each bridge contract serves one other network, described by its [chain configuration](/bridge/reference/nimiq/chain-config), and checks every release against one [oracle contract](/bridge/reference/nimiq/oracle-contract) on Nimiq.
 
+The code is in core-rs-albatross: [`primitives/account/src/account/bridge_contract`](https://github.com/nimiq/core-rs-albatross/tree/albatross-next-devnet/primitives/account/src/account/bridge_contract) for the account, and [`primitives/transaction/src/account/bridge_contract`](https://github.com/nimiq/core-rs-albatross/tree/albatross-next-devnet/primitives/transaction/src/account/bridge_contract) for its transactions.
+
 ## Account state
 
 ```rust
@@ -41,7 +43,7 @@ For every address it has released NIM to, the contract stores the last nonce rel
 
 An address with no stored value counts as 0, so the first release to it carries nonce 1. A release must carry exactly one more than the stored value, and on success it replaces it. Reverting the block restores the previous value.
 
-`getBridgeNonce(bridgeAddress, address)` returns the stored value. It is answered by full nodes only. A node that is still syncing its accounts tree, and has not yet synced the contract's nonces, returns a no-consensus error rather than a value.
+[`getBridgeNonce(bridgeAddress, address)`](/bridge/reference/rpc#getbridgenonce) returns the stored value. It is answered by full nodes only. A node that is still syncing its accounts tree, and has not yet synced the contract's nonces, returns a no-consensus error rather than a value.
 
 ## Creating a bridge contract
 
@@ -116,7 +118,7 @@ pub struct OutgoingTransaction {
 | `oracle_state_index` | The oracle index the root of the record tree was written at |
 | `proof` | The target's signature over the transaction, made with `proof` left empty |
 
-A release is accepted only if it passes every check in [what the contract checks](/bridge/how-it-works/burn-and-release#what-the-contract-checks). If one fails, the release is [invalid rather than failed](/bridge/how-it-works/burn-and-release#a-release-either-succeeds-or-is-invalid). A block containing it is invalid, and nobody pays for it.
+A release is accepted only if it passes the checks in [what the contract checks](/bridge/how-it-works/burn-and-release#what-the-contract-checks). If one fails, the release is [invalid rather than failed](/bridge/how-it-works/burn-and-release#a-release-either-succeeds-or-is-invalid). A block containing it is invalid, and nobody pays for it.
 
 When a release succeeds:
 

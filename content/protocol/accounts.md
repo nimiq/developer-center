@@ -65,8 +65,8 @@ The staking contract is a specific type of contract designed to track and manage
 
 ## Bridge Contract
 
-The bridge contract holds NIM that is locked for use on another network, and releases it against a proof that the matching tokens were burned there. For details, see the [bridge documentation](/bridge).
+The bridge contract holds NIM that is locked for use on another network, and releases it against a proof that the matching tokens were burned there. For details, see the [bridge contract reference](/bridge/reference/nimiq/bridge-contract). The code is in [`primitives/account/src/account/bridge_contract`](https://github.com/nimiq/core-rs-albatross/tree/albatross-next-devnet/primitives/account/src/account/bridge_contract).
 
 ## Oracle Contract
 
-The oracle contract stores, on Nimiq, commitments to what happened on another network. Only its owner can write to it. Bridge contracts check proofs against it. For details, see [Oracles](/bridge/how-it-works/oracles).
+The oracle contract stores, on Nimiq, commitments to what happened on another network. Only its owner can write to it. Bridge contracts check proofs against it. For details, see the [oracle contract reference](/bridge/reference/nimiq/oracle-contract). The code is in [`primitives/account/src/account/oracle_contract.rs`](https://github.com/nimiq/core-rs-albatross/blob/albatross-next-devnet/primitives/account/src/account/oracle_contract.rs).
