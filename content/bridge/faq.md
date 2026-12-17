@@ -41,7 +41,7 @@ Not to use the [bridge app](https://lets.bridge.nimiq-devnet.com). The command-l
 
 ### How long does a transfer take?
 
-Toward the EVM network, a transfer waits for the next Nimiq block header the bridge stores there. How often that happens is set for each bridge: [TODO:the header interval of each bridge devnet bridge, read with headerInterval() once the addresses arrive]. Back to Nimiq, a transfer waits until the EVM network makes the burn final, which takes seconds on Polygon Amoy and about 15 to 20 minutes on Ethereum Sepolia.
+Toward the EVM network, a transfer waits for the next Nimiq block header the bridge stores there. How often that happens is set for each bridge: about once an hour on the Polygon Amoy bridge, and about every 12 hours, at each election block, on the Ethereum Sepolia bridge. Back to Nimiq, a transfer waits until the EVM network makes the burn final, which takes about half a minute on Polygon Amoy and about 15 to 20 minutes on Ethereum Sepolia.
 
 ### Can I bridge to someone else's address or to an exchange?
 

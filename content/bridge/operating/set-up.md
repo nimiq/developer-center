@@ -29,14 +29,14 @@ The node runs in the **node terminal** for as long as you use it. Every other co
 
 ## 1. Build the Nimiq tools
 
-The guides keep everything in `~/nimiq-bridge`. In the node terminal, create the folder, clone [core-rs-albatross](https://github.com/nimiq/core-rs-albatross) into it, and build the node, the RPC client and the address tool from the `albatross-next-devnet` branch, which the bridge devnet runs:
+The guides keep everything in `~/nimiq-bridge`. In the node terminal, create the folder, clone [core-rs-albatross](https://github.com/nimiq/core-rs-albatross) into it, and build the node, the RPC client and the address tool from `v3.0.0-devnet.0`, the version the bridge devnet runs:
 
 ```bash
 mkdir -p ~/nimiq-bridge
 cd ~/nimiq-bridge
 git clone https://github.com/nimiq/core-rs-albatross.git
 cd core-rs-albatross
-git checkout albatross-next-devnet
+git checkout v3.0.0-devnet.0
 cargo build --release --bin nimiq-client --bin nimiq-rpc --bin nimiq-address
 ```
 
@@ -105,7 +105,9 @@ While it shows `false`, the node is still syncing, which can take a while the fi
 ```bash
 cd ~/nimiq-bridge
 git clone https://github.com/nimiq/bridge.git
+cd bridge
+git checkout v0.1.0
 cd ~/nimiq-bridge/core-rs-albatross
 ```
 
-The bridge devnet runs [TODO:bridge repository commit or tag the bridge devnet runs].
+`v0.1.0` is the version the bridge devnet runs.

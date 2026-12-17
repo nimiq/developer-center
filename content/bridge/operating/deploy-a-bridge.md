@@ -171,7 +171,7 @@ Check that `source ~/nimiq-bridge/bridge.env && echo "$NIMIQ_OPERATOR"` prints y
 
   | Key | Polygon Amoy | Ethereum Sepolia |
   | --- | --- | --- |
-  | EVM relayer key | About 1 POL | About 0.03 ETH [TODO:recheck the Sepolia relayer key funding] |
+  | EVM relayer key | About 1 POL | About 0.03 ETH |
   | EVM deployer key | About 1 POL | About 0.01 ETH |
 
 The relayer key keeps spending for as long as the relayer runs, and more when the EVM oracle stores more headers. With every macro block stored on Amoy, plan on about 10 POL in total for longer testing. Check its balance from time to time, and top it up when it runs low:

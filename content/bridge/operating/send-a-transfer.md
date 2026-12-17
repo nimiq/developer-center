@@ -13,7 +13,7 @@ navigation:
 The bridge runs on the bridge devnet, a Nimiq test network where Nimiq runs bridges to Ethereum Sepolia and Polygon Amoy. Use test funds only. The bridge is still in development and can change significantly.
 ::
 
-This guide locks 1 NIM on Nimiq and mints it as `wNIM` on the EVM network, then burns 0.5 `wNIM` and releases 0.5 NIM on Nimiq. It works on the bridges Nimiq runs on the bridge devnet, and on a bridge you deployed with [deploy a bridge](/bridge/operating/deploy-a-bridge) and [run a relayer](/bridge/operating/run-a-relayer). [Lock and mint](/bridge/how-it-works/lock-and-mint) and [burn and release](/bridge/how-it-works/burn-and-release) explain each step.
+This guide locks 1 NIM on Nimiq and mints it as `wNIM` on the EVM network, then burns 0.5 `wNIM` and releases 0.5 NIM on Nimiq. The lock and the mint work on the bridges Nimiq runs on the bridge devnet, and on a bridge you deployed with [deploy a bridge](/bridge/operating/deploy-a-bridge) and [run a relayer](/bridge/operating/run-a-relayer). The burn and the release work only on your own bridge, because the release's proof comes from your relayer's API. [Lock and mint](/bridge/how-it-works/lock-and-mint) and [burn and release](/bridge/how-it-works/burn-and-release) explain each step.
 
 To bridge on the bridges Nimiq runs without the command line, use the [bridge app](https://lets.bridge.nimiq-devnet.com).
 
@@ -32,12 +32,11 @@ On the bridge devnet, Nimiq runs these bridges:
 
 | | Ethereum Sepolia bridge | Polygon Amoy bridge |
 | --- | --- | --- |
-| Nimiq bridge contract | [TODO:Nimiq bridge contract address, Sepolia bridge] | [TODO:Nimiq bridge contract address, Amoy bridge] |
-| Nimiq oracle contract | [TODO:Nimiq oracle address, Sepolia bridge] | [TODO:Nimiq oracle address, Amoy bridge] |
-| `EvmBridge`, the `wNIM` token | [TODO:EvmBridge address on Sepolia] | [TODO:EvmBridge address on Amoy] |
-| `EvmOracle` | [TODO:EvmOracle address on Sepolia] | [TODO:EvmOracle address on Amoy] |
-| EVM block the contracts were deployed at | [TODO:Sepolia deployment block] | [TODO:Amoy deployment block] |
-| Relayer API | [TODO:Sepolia relayer API URL] | [TODO:Amoy relayer API URL] |
+| Nimiq bridge contract | NQ50 S75K 84KN VT94 6MHK 7Q5M YC18 482T TMXE | NQ25 4XGL RHUK PCMS PJJS EJMF P8VM 9Q7K Q33N |
+| Nimiq oracle contract | NQ60 3GH8 EBXF JT2B ET04 NFHG 42M3 M74B M2G3 | NQ60 H8JC HNS6 MHY5 3VFE A1HU KH9C RBXD Y770 |
+| `EvmBridge`, the `wNIM` token | 0x27Df6696D9FB20Bf2dA3946f2AFbDd98E9E9e575 | 0x32A593473F0EFB6077B421244839f82c33CEd3Ca |
+| `EvmOracle` | 0xbfA21F3602fE78f55Aa84be81C62584a15aE7c5F | 0x7bD8397FD504B1F94f5C977Ae03957bcA7D08d7C |
+| EVM block the contracts were deployed at | 12357566 | 55706975 |
 
 With these values, anyone can also check both bridges with the [oracle verifier](/bridge/operating/oracle-verifier). Create `transfer.env` for the network you bridge to:
 
@@ -47,11 +46,10 @@ With these values, anyone can also check both bridges with the [oracle verifier]
 cat > ~/nimiq-bridge/transfer.env <<'EOF'
 export EVM_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
 export EVM_CHAIN_ID=11155111
-export EVM_BRIDGE=[TODO:EvmBridge address on Sepolia]
-export EVM_ORACLE=[TODO:EvmOracle address on Sepolia]
-export EVM_START_BLOCK=[TODO:Sepolia deployment block]
-export NIMIQ_BRIDGE="[TODO:Nimiq bridge contract address, Sepolia bridge]"
-export RELAYER_API=[TODO:Sepolia relayer API URL]
+export EVM_BRIDGE=0x27Df6696D9FB20Bf2dA3946f2AFbDd98E9E9e575
+export EVM_ORACLE=0xbfA21F3602fE78f55Aa84be81C62584a15aE7c5F
+export EVM_START_BLOCK=12357566
+export NIMIQ_BRIDGE="NQ50 S75K 84KN VT94 6MHK 7Q5M YC18 482T TMXE"
 EOF
 ```
 
@@ -59,11 +57,10 @@ EOF
 cat > ~/nimiq-bridge/transfer.env <<'EOF'
 export EVM_RPC_URL=https://polygon-amoy-bor-rpc.publicnode.com
 export EVM_CHAIN_ID=80002
-export EVM_BRIDGE=[TODO:EvmBridge address on Amoy]
-export EVM_ORACLE=[TODO:EvmOracle address on Amoy]
-export EVM_START_BLOCK=[TODO:Amoy deployment block]
-export NIMIQ_BRIDGE="[TODO:Nimiq bridge contract address, Amoy bridge]"
-export RELAYER_API=[TODO:Amoy relayer API URL]
+export EVM_BRIDGE=0x32A593473F0EFB6077B421244839f82c33CEd3Ca
+export EVM_ORACLE=0x7bD8397FD504B1F94f5C977Ae03957bcA7D08d7C
+export EVM_START_BLOCK=55706975
+export NIMIQ_BRIDGE="NQ25 4XGL RHUK PCMS PJJS EJMF P8VM 9Q7K Q33N"
 EOF
 ```
 
@@ -263,6 +260,8 @@ cast send --rpc-url "$EVM_RPC_URL" --private-key "$EVM_DESTINATION_KEY" "$EVM_BR
 
 ## 7. Burn
 
+The burn and the release work only on your own bridge. On the bridges Nimiq runs, the guide ends with the mint.
+
 The burn names the Nimiq account that receives the NIM, as its raw address, and that account's next release nonce on the Nimiq bridge contract. Read the nonce, then burn 0.5 `wNIM`, 50,000 luna:
 
 ```bash
@@ -333,7 +332,7 @@ The node checks the release before sending it and names the check that failed, i
 
 ## Check the result
 
-Run each check after `source ~/nimiq-bridge/transfer.env`, in the terminal where `rpc`, `LOCK_NONCE` and `BURN_NONCE` are defined:
+Run each check after `source ~/nimiq-bridge/transfer.env`, in the terminal where `rpc`, `LOCK_NONCE` and `BURN_NONCE` are defined. On the bridges Nimiq runs, only the first two checks apply, and the first one shows `100000 [1e5]`, the 1 `wNIM` minted:
 
 | Check | Command | Expected |
 | --- | --- | --- |
