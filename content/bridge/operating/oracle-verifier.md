@@ -74,7 +74,7 @@ The operator has all of them in `~/nimiq-bridge/bridge.env` from [deploy a bridg
 
 ### Build the verifier
 
-The relayer's build in [run a relayer](/bridge/operating/run-a-relayer#_1-build-the-relayer) already builds the verifier. Without it, build it from the bridge repository that [set up](/bridge/operating/set-up#_4-install-bridge-tool) cloned:
+The relayer's build in [run a relayer](/bridge/operating/run-a-relayer#_1-build-the-relayer) already builds the verifier. Without it, build it from the bridge repository that [set up](/bridge/operating/set-up#_4-clone-the-bridge-repository) cloned:
 
 ```bash
 cd ~/nimiq-bridge/bridge/evm-relayer

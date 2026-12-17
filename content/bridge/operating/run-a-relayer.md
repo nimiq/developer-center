@@ -19,7 +19,7 @@ The relayer submits Nimiq block headers to the EVM oracle and writes the root of
 
 - **The contracts are deployed.** Every step of [deploy a bridge](/bridge/operating/deploy-a-bridge) is done, and `~/nimiq-bridge/bridge.env` holds their values.
 - **The node is running** in the node terminal. The relayer uses the same node as the deployment.
-- **The relayer starts in time.** Start it while the node still holds every macro block after the anchor, as the [callout at the end of the deployment](/bridge/operating/deploy-a-bridge#_3-deploy-the-contracts) explains.
+- **The relayer starts in time.** With a header interval shorter than an epoch, start it while the node still holds every macro block after the anchor, as the [callout in step 2 of the deployment](/bridge/operating/deploy-a-bridge#_2-deploy-the-evm-oracle) explains.
 - **The EVM relayer key has gas.** It pays for every header the relayer submits, for as long as it runs. [Fund the keys](/bridge/operating/deploy-a-bridge#fund-the-keys) shows how to check its balance.
 
 ## 1. Build the relayer

@@ -22,13 +22,10 @@ Once the bridge is running, the relayer keeps it moving. Four actions are left t
 
 ## Before you start
 
-This guide continues from [deploy a bridge](/bridge/operating/deploy-a-bridge) and [run a relayer](/bridge/operating/run-a-relayer), with the same terminals and the values in `~/nimiq-bridge/bridge.env`. The commands run in the commands terminal, in `~/nimiq-bridge/core-rs-albatross`, with the node running.
-
-The Nimiq actions are signed by the node, so it needs the operator key. Import and unlock it once, and after a node restart, run `unlock` again:
+This guide continues from [deploy a bridge](/bridge/operating/deploy-a-bridge) and [run a relayer](/bridge/operating/run-a-relayer), with the same terminals and the values in `~/nimiq-bridge/bridge.env`. The commands run in the commands terminal, in `~/nimiq-bridge/core-rs-albatross`, with the node running and the operator key unlocked. After a node restart, unlock it again:
 
 ```bash
 source ~/nimiq-bridge/bridge.env
-./target/release/nimiq-rpc import "$NIMIQ_OPERATOR_KEY"
 ./target/release/nimiq-rpc unlock "$NIMIQ_OPERATOR"
 ```
 
@@ -38,9 +35,9 @@ A public EVM endpoint can briefly lag behind. If a `cast send` prints `status 0 
 
 | Key | Owns | Stored in |
 | --- | --- | --- |
-| Nimiq operator key | The Nimiq oracle | `bridge.env`, `deploy.toml`, `relayer.toml`, `transfer.toml` if you send transfers on your bridge and, once imported, the node's wallet |
+| Nimiq operator key | The Nimiq oracle | `bridge.env`, `relayer.toml` and the node's wallet |
 | EVM relayer key | The EVM oracle | `bridge.env` and `relayer.toml` |
-| EVM deployer key | `EvmBridge` | `bridge.env` and `deploy.toml` |
+| EVM deployer key | `EvmBridge` | `bridge.env` |
 
 The keys are stored in plain text, so keep these files readable only by you. The relayer never uses the deployer key, which can be kept on another machine. What each owner can do is listed in [security and trust](/bridge/security-and-trust#trusted-roles).
 
@@ -202,7 +199,7 @@ mv ~/nimiq-bridge/relayer.toml.new ~/nimiq-bridge/relayer.toml
 grep -E 'evm_oracle_address|database_path' ~/nimiq-bridge/relayer.toml
 ```
 
-Add `export EVM_ORACLE=` followed by the new address to `bridge.env`, so later commands use the new oracle. Replace the old address in `transfer.toml` and `verifier.toml` too, if you use them. Then start the relayer:
+Add `export EVM_ORACLE=` followed by the new address to `bridge.env`, so later commands use the new oracle. Replace the old address in `verifier.toml` too, if you use it. Then start the relayer:
 
 ```bash
 cargo run --release --bin evm-relayer -- --config ~/nimiq-bridge/relayer.toml

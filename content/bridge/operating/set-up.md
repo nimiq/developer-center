@@ -1,6 +1,6 @@
 ---
 title: Set up
-description: Install the tools, run a Nimiq node on the bridge devnet, and install bridge-tool. The other guides start from here.
+description: Install the tools, run a Nimiq node on the bridge devnet, and clone the bridge repository. The other guides start from here.
 icon: i-tabler-tool
 navigation:
   title: Set up
@@ -13,7 +13,7 @@ navigation:
 The bridge runs on the bridge devnet, a Nimiq test network where Nimiq runs bridges to Ethereum Sepolia and Polygon Amoy. Use test funds only. The bridge is still in development and can change significantly.
 ::
 
-[Send a transfer](/bridge/operating/send-a-transfer), [deploy a bridge](/bridge/operating/deploy-a-bridge) and the [oracle verifier](/bridge/operating/oracle-verifier) all need your own Nimiq node on the bridge devnet, and the first two need [bridge-tool](https://github.com/nimiq/bridge/tree/main/python-bridge-tool). Set them up once, then continue with the guide you came from.
+[Send a transfer](/bridge/operating/send-a-transfer), [deploy a bridge](/bridge/operating/deploy-a-bridge) and the [oracle verifier](/bridge/operating/oracle-verifier) all need your own Nimiq node on the bridge devnet. Set it up once, then continue with the guide you came from.
 
 ## Before you start
 
@@ -21,7 +21,7 @@ The bridge runs on the bridge devnet, a Nimiq test network where Nimiq runs brid
 
 The commands are for bash or zsh on macOS or Linux. On Windows, run them in WSL.
 
-Make sure [Rust](https://rustup.rs), [Git](https://git-scm.com/downloads), [Python](https://www.python.org/downloads/), [Foundry](https://book.getfoundry.sh/getting-started/installation) and [jq](https://jqlang.org/download/) are installed and up to date. For Rust, `rustup update` installs the latest stable version.
+Make sure [Rust](https://rustup.rs), [Git](https://git-scm.com/downloads), [Foundry](https://book.getfoundry.sh/getting-started/installation) and [jq](https://jqlang.org/download/) are installed and up to date. For Rust, `rustup update` installs the latest stable version.
 
 ### Terminals
 
@@ -98,17 +98,14 @@ RPCData {
 
 While it shows `false`, the node is still syncing, which can take a while the first time. If it stays `false`, check that `client.toml` uses the bridge devnet's seed node, and look for errors in the node terminal.
 
-## 4. Install bridge-tool
+## 4. Clone the bridge repository
 
-In the commands terminal, clone the [bridge repository](https://github.com/nimiq/bridge) next to core-rs-albatross, and install bridge-tool in a Python virtual environment:
+[Deploy a bridge](/bridge/operating/deploy-a-bridge), [run a relayer](/bridge/operating/run-a-relayer) and the [oracle verifier](/bridge/operating/oracle-verifier) build the contracts and the relayer from the [bridge repository](https://github.com/nimiq/bridge). In the commands terminal, clone it next to core-rs-albatross:
 
 ```bash
 cd ~/nimiq-bridge
 git clone https://github.com/nimiq/bridge.git
-python3 -m venv venv
-source venv/bin/activate
-cd bridge/python-bridge-tool && ./install.sh
 cd ~/nimiq-bridge/core-rs-albatross
 ```
 
-The bridge devnet runs [TODO:bridge repository commit or tag the bridge devnet runs]. The installation prints `✓ Installation complete!`. bridge-tool runs only where the virtual environment is active, so every block that uses it starts with `source ~/nimiq-bridge/venv/bin/activate`.
+The bridge devnet runs [TODO:bridge repository commit or tag the bridge devnet runs].

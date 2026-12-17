@@ -31,7 +31,7 @@ You need test NIM on the bridge devnet, and Sepolia ETH or Amoy POL to pay gas o
 
 ### Where do I get test NIM, Sepolia ETH and Amoy POL?
 
-Test NIM for the bridge devnet comes from its faucet, 110,000 NIM per address every 24 hours. [Send a transfer](/bridge/operating/send-a-transfer#_1-create-the-keys) has the command. Sepolia ETH comes from the [Google Cloud Sepolia faucet](https://cloud.google.com/application/web3/faucet/ethereum/sepolia), and Amoy POL from the [Polygon support Discord](https://discord.gg/polygon-support-635865020172861441).
+Test NIM for the bridge devnet comes from its faucet, 110,000 NIM per address every 24 hours. [Send a transfer](/bridge/operating/send-a-transfer#_2-prepare-a-nimiq-account) has the command. Sepolia ETH comes from the [Google Cloud Sepolia faucet](https://cloud.google.com/application/web3/faucet/ethereum/sepolia), and Amoy POL from the [Polygon support Discord](https://discord.gg/polygon-support-635865020172861441).
 
 ### Do I need to run my own node?
 
