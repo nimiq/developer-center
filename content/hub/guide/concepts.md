@@ -43,12 +43,12 @@ The Nimiq Hub ecosystem consists of three main components:
 
 - **Hub**: The user-facing interface that displays transaction details, manages accounts, and coordinates between your app and the Keyguard. The Hub validates requests and presents them to users in a friendly UI.
 
-- **Keyguard**: The secure, isolated component that holds private keys and performs all cryptographic operations. It's designed with maximum security in mind and never exposes private keys to the Hub or your application.
+- **Keyguard**: The secure, isolated component that holds the private keys of Keyguard accounts and signs with them. Ledger accounts sign on the device. The Keyguard never exposes private keys to the Hub or your application.
 
 ::callout{icon="i-tabler-info-circle" color="info"}
 **Security by Design**
 
-The Keyguard runs in a separate origin and iframe with strict security policies. Private keys are encrypted with user passwords and never leave the Keyguard environment. Even if the Hub or your app is compromised, private keys remain safe.
+The Keyguard runs in a separate origin with strict security policies. Private keys are encrypted with the user's password when one is set, and never leave the Keyguard environment. Even if the Hub or your app is compromised, private keys remain safe.
 ::
 
 ## Request Behaviors
@@ -59,10 +59,10 @@ The Hub API supports three different request behaviors to accommodate different 
 |---------|-------------------|-------------|------------------------|
 | **User stays on page** | ✅ Yes | ❌ No | ✅ Yes |
 | **Works on mobile** | ✅ Yes (new tab) | ✅ Yes | ✅ Yes |
-| **Requires HTTPS** | ❌ No | ⚠️ Yes (production) | ❌ No |
+| **Requires HTTPS** | ❌ No | ⚠️ Yes (with the public Hub) | ❌ No |
 | **Popup blocker risk** | ⚠️ Possible | ✅ Never | ✅ Never |
 | **State preservation** | ✅ Automatic | ⚠️ Manual | ✅ Automatic |
-| **Third-party access** | ✅ Yes | ✅ Yes | ❌ Nimiq domains only |
+| **Third-party access** | ✅ Yes | ✅ Yes | ❌ Privileged origins only |
 | **Setup complexity** | 🟢 Low | 🟡 Medium | 🟢 Low |
 | **Best for** | Web apps, dApps | Mobile-first, PWAs | Official Nimiq apps |
 | **Recommended** | ⭐⭐⭐ | ⭐⭐ | ⭐ (restricted) |
@@ -74,12 +74,12 @@ Requests open in a centered popup window. Users stay on your page while the Hub 
 ::code-group
 
 ```ts [popup-behavior.ts]
+// Default behavior: popup
 const hubApi = new HubApi('https://hub.nimiq.com')
-// Or explicitly use popup behavior
-const popupBehavior = new HubApi.PopupRequestBehavior()
-const hubApi = new HubApi('https://hub.nimiq.com', popupBehavior)
-
 const result = await hubApi.checkout(options)
+
+// Or pass the popup behavior explicitly
+const hubApiWithPopup = new HubApi('https://hub.nimiq.com', new HubApi.PopupRequestBehavior())
 ```
 
 ::
@@ -114,28 +114,26 @@ Use Redirect for mobile-first applications, PWAs, or when you encounter popup bl
 ::callout{icon="i-tabler-alert-triangle" color="warning"}
 **HTTPS Required**
 
-Top-level redirects only work over HTTPS (except on localhost for development). Make sure your production app uses HTTPS before implementing redirect flows.
+The Hub returns its result with a redirect, and the client accepts it only when the browser passes on the referrer. Browsers drop the referrer when they go from an HTTPS page to an HTTP one, so with the public Hub your app must run on HTTPS, also during development. An app on `http://localhost` works with a Hub that also runs locally over HTTP.
 ::
 
 ### IFrame (Restricted)
 
-Some methods can be called via iframe for privileged origins (Nimiq domains only).
+Some methods can be called via iframe for privileged origins only.
 
 ::code-group
 
 ```ts [iframe-behavior.ts]
-const iframeBehavior = new HubApi.IFrameRequestBehavior()
-
-// Only available for specific methods from trusted origins
-const accounts = await hubApi.list(iframeBehavior)
+// The iframe behavior is the default for these methods
+const accounts = await hubApi.list()
 ```
 
 ::
 
 ::callout{icon="i-tabler-info-circle" color="info"}
-**Restricted to Nimiq Domains**
+**Restricted to Privileged Origins**
 
-IFrame behavior is **only available from Nimiq domains** (e.g., `*.nimiq.com`) and limited to specific methods: `list()`, `cashlinks()`, `addBtcAddresses()`. Third-party applications should use **Popup** or **Redirect** behaviors.
+IFrame behavior is **only available from the Hub's privileged origins** (on the public Hub: `safe.nimiq.com`, `wallet.nimiq.com`, `hub.nimiq.com`, `www.nimiq.com` and `nimiq.com`) and limited to specific methods: `list()`, `cashlinks()`, `addBtcAddresses()`. Third-party applications should use **Popup** or **Redirect** behaviors.
 ::
 
 #### Handling Redirect Responses
@@ -242,14 +240,14 @@ Your App          Hub              Keyguard         Blockchain
 ```
 
 - **Your App (Untrusted)**: Can request operations but never access private keys
-- **Hub (Semi-Trusted)**: Validates and presents requests but never handles raw keys
-- **Keyguard (Fully Trusted)**: Holds encrypted keys and performs signing in isolation
+- **Hub (Semi-Trusted)**: Validates and presents requests but never handles raw account keys (it does generate and store Cashlink keys)
+- **Keyguard (Fully Trusted)**: Holds the keys of Keyguard accounts and signs with them in isolation
 
 ### What the Hub Does NOT Know
 
-- Your users' private keys (only Keyguard has these, encrypted)
+- Your users' account keys (only the Keyguard has these)
 - User passwords (only Keyguard handles these)
-- Keys are never transmitted to your app or the Hub
+- Account keys are never transmitted to your app or the Hub
 
 ### What Your App Cannot Do
 

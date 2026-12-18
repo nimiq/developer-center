@@ -1,7 +1,7 @@
 ---
 icon: i-tabler:rocket
 title: Getting Started
-description: Get up and running with the Nimiq Hub API in minutes
+description: Install the Nimiq Hub API, initialize it, and make your first request.
 navigation:
   title: Getting Started
   order: 2
@@ -9,7 +9,7 @@ navigation:
 
 # Getting Started
 
-Get started with the Nimiq Hub API in three easy steps: install the client, initialize it, and make your first request.
+Get started with the Nimiq Hub API in three steps: install the client, initialize it, and make your first request.
 
 ## Quick Start
 
@@ -38,11 +38,13 @@ For production, pin to a specific version for stability:
 
 ```html
 <script
-  src="https://cdn.jsdelivr.net/npm/@nimiq/hub-api@v1.10.0/dist/standalone/HubApi.standalone.umd.js"
-  integrity="sha256-+SGul9asL86fbSc9VF/yjB+Ibe5K/Bn/AZAJ20jA4E0="
+  src="https://cdn.jsdelivr.net/npm/@nimiq/hub-api@VERSION/dist/standalone/HubApi.standalone.umd.js"
+  integrity="sha256-HASH"
   crossorigin="anonymous">
 </script>
 ```
+
+Replace `VERSION` with the release you tested and `HASH` with the SHA-256 SRI hash of that file.
 
 ### NPM (Recommended for Production)
 
@@ -89,7 +91,7 @@ const hubApi = new HubApi('https://hub.nimiq-testnet.com')
 const hubApi = new HubApi('http://localhost:8080')
 ```
 
-**Automatic endpoint selection:** If you don't provide an endpoint, the Hub API automatically selects based on your domain (`*.nimiq.com` → mainnet, `*.nimiq-testnet.com` → testnet, others → localhost).
+**Automatic endpoint selection:** If you do not provide an endpoint, the Hub API automatically selects based on your domain (`*.nimiq.com` → mainnet, `*.nimiq-testnet.com` → testnet, others → localhost).
 
 ## Making Your First Request
 
@@ -110,7 +112,9 @@ document.getElementById('pay-button').addEventListener('click', async () => {
     console.log('Transaction hash:', result.hash)
   }
   catch (error) {
-    if (error.message === 'Request was cancelled') {
+    // Closing the popup rejects with a string, other failures with an Error
+    const reason = typeof error === 'string' ? error : error.message
+    if (reason === 'CANCELED' || reason === 'Connection was closed') {
       console.log('User cancelled the payment')
     }
     else {
@@ -120,7 +124,7 @@ document.getElementById('pay-button').addEventListener('click', async () => {
 })
 ```
 
-**Important:** Call Hub methods **synchronously** within user actions (clicks, touches) to avoid popup blockers. Don't call Hub methods after `await` or inside `setTimeout`.
+**Important:** Call Hub methods **synchronously** within user actions (clicks, touches) to avoid popup blockers. Do not call Hub methods after `await` or inside `setTimeout`.
 
 ```ts
 // ✅ Good
@@ -135,9 +139,17 @@ button.addEventListener('click', async () => {
 })
 ```
 
+If the request depends on data you have to fetch first, such as the block height for `signTransaction()`, pass the promise instead of awaiting it. The popup opens immediately and the Hub waits for the promise.
+
+```ts
+button.addEventListener('click', async () => {
+  const result = await hubApi.signTransaction(buildRequest()) // buildRequest() returns a promise
+})
+```
+
 ## COOP/COEP Headers
 
-Do not set `Cross-Origin-Embedder-Policy` or `Cross-Origin-Opener-Policy` headers — they break Hub popup communication.
+Do not set `Cross-Origin-Opener-Policy: same-origin` on the page that opens the Hub. It cuts the connection between your page and the Hub popup. `same-origin-allow-popups` keeps the connection, and `Cross-Origin-Embedder-Policy` alone does not affect the popup.
 
 ## Network Selection
 
@@ -181,6 +193,6 @@ Now that you have the Hub API installed and initialized:
 
 ## Need Help?
 
-- Review [common integration issues](/hub/guide/integration#troubleshooting)
+- Review [common integration issues](/hub/guide/integration#_6-troubleshooting-checklist)
 - Check out [starter template](https://github.com/onmax/nimiq-starter/tree/main/starters/hub-api-ts)
 - Ask questions in the [Nimiq Community Forum](https://forum.nimiq.community/)

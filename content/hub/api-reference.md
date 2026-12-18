@@ -9,7 +9,7 @@ navigation:
 
 # API Reference
 
-Complete reference for all Hub API methods, request types, and response formats.
+Reference for the Hub API methods available to third-party apps, their request types and results.
 
 The Hub exposes a small set of methods to third-party origins (for example apps integrating the public Hub at
 `https://hub.nimiq.com`). Additional methods exist for the official Nimiq wallet and other privileged deployments, but
@@ -27,8 +27,8 @@ published npm package. Importing the library in a TypeScript project gives you a
 
 ### checkout()
 Request a payment flow. For NIM-only payments (`version` omitted or set to `1`) the Hub returns a signed transaction and
-broadcasts it. Multi-currency requests (`version: 2`) always include a NIM option and can provide additional Bitcoin or
-Polygon payment options.
+broadcasts it. Multi-currency requests (`version: 2`) include a NIM option and can add Bitcoin or Ether payment
+options. They resolve with a signed transaction, or with `{ success: true }` when the payment was made outside the Hub.
 
 ```ts
 interface NimiqCheckoutRequest extends BasicRequest {
@@ -64,7 +64,7 @@ type CheckoutRequest = NimiqCheckoutRequest | MultiCurrencyCheckoutRequest
 ```
 
 Key points:
-- `AvailablePaymentOptions` lets you offer NIM, BTC, and Polygon USDC/USDT direct payments. Each currency can appear at
+- `AvailablePaymentOptions` lets you offer NIM, BTC, and ETH direct payments. Each currency can appear at
   most once and NIM is mandatory.
 - For popups you normally rely on the default behavior. Pass a second argument (`RedirectRequestBehavior`) for
   redirect-based flows.
@@ -97,6 +97,11 @@ interface SignStakingRequest extends BasicRequest {
   senderLabel?: string
   recipientLabel?: string
   transaction: Uint8Array | Uint8Array[]
+  validatorAddress?: string // required for some types, for example set-active-stake, retire-stake and remove-stake
+  fromValidatorAddress?: string
+  validatorImageUrl?: string
+  fromValidatorImageUrl?: string
+  amount?: number // required for set-active-stake, retire-stake and update-staker
 }
 ```
 
@@ -111,7 +116,7 @@ interface SignMessageRequest extends BasicRequest {
 ```
 
 ### chooseAddress()
-Ask the user to pick one of their addresses. Ideal for getting a destination account before sending funds.
+Ask the user to pick one of their addresses. Use it for getting a destination account before sending funds.
 
 ```ts
 interface ChooseAddressRequest extends BasicRequest {
@@ -139,10 +144,10 @@ interface ChooseAddressResult extends Address {
 
 ### createCashlink()
 Create a shareable cashlink. The request extends `BasicRequest` and supports optional fields for value, theme, message,
-pre-selecting the funding address, and configuring redirect behaviour.
+pre-selecting the funding address, and returning the cashlink's link to your app (`returnLink`, privileged origins only).
 
 ```ts
-// Simplified view — see CreateCashlinkRequest in PublicRequestTypes.ts for all combinations
+// Simplified view; see CreateCashlinkRequest in PublicRequestTypes.ts for all combinations
 interface CreateCashlinkRequest extends BasicRequest {
   value?: number // Luna
   theme?: HubApi.CashlinkTheme
@@ -150,14 +155,14 @@ interface CreateCashlinkRequest extends BasicRequest {
   autoTruncateMessage?: boolean
   senderAddress?: string
   senderBalance?: number
-  returnLink?: boolean // when true you can skip the sharing screen via skipSharing
+  returnLink?: boolean // privileged origins only; with skipSharing, skips the sharing screen
   skipSharing?: boolean
   fiatCurrency?: string
 }
 ```
 
 ### manageCashlink()
-Retrieve the status of an existing cashlink (and allow the user to cancel if it is still unclaimed).
+Show an existing cashlink that is stored in this browser's Hub, with its link, share options and QR code. The result contains the cashlink's currency, address, message, value and theme.
 
 ```ts
 interface ManageCashlinkRequest extends BasicRequest {
@@ -196,16 +201,16 @@ interface SignedMessage {
 }
 
 interface Cashlink {
+  currency: CashlinkCurrency
   address: string
   message: string
   value: number
-  status: CashlinkState
   theme: CashlinkTheme
-  link?: string
+  link?: string // only when returnLink was set (privileged origins)
 }
 ```
 
-Use `HubApi.CashlinkState` and `HubApi.CashlinkTheme` enums to interpret cashlink details.
+Use the `HubApi.CashlinkTheme` enum to set and read the cashlink theme.
 
 ## Restricted Methods
 
@@ -214,16 +219,18 @@ origin or a self-hosted Hub configured with your domain in `privilegedOrigins`:
 
 - Account management: `onboard`, `signup`, `login`, `logout`, `export`, `rename`, `addAddress`, `addVestingContract`,
   `list`, `cashlinks`, `changePassword`
-- Multi-chain: `signBtcTransaction`, `addBtcAddresses`, `activateBitcoin`, `signPolygonTransaction`, `activatePolygon`
+- Multi-chain: `signBtcTransaction`, `addBtcAddresses`, `activateBitcoin`, `activatePolygon`
 - Swaps: `setupSwap`, `refundSwap`
+
+`signPolygonTransaction` is available to regular origins for gasless USDC and USDT transfers on Polygon.
 
 Attempting to call these from an unprivileged origin results in an "unauthorized" error response.
 
 ## Request Behaviors
 
-All methods accept an optional request behaviour. Popups are the default; use `new HubApi.RedirectRequestBehavior()` for
+All methods accept an optional request behavior. Popups are the default; use `new HubApi.RedirectRequestBehavior()` for
 mobile-friendly full-page flows and remember to call `hubApi.checkRedirectResponse()` on load. The Hub emits
-`HubApi.RequestType` events when a redirect returns — register handlers with `hubApi.on(...)`.
+`HubApi.RequestType` events when a redirect returns. Register handlers with `hubApi.on(...)`.
 
 ## Next Steps
 

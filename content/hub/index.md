@@ -1,7 +1,7 @@
 ---
 icon: i-tabler:home
 title: Nimiq Hub
-description: The secure wallet integration API that lets your users sign transactions, manage accounts, and interact with the blockchain — without you ever touching their private keys.
+description: The secure wallet integration API that lets your users sign transactions, manage accounts, and interact with the blockchain, without you ever touching their private keys.
 navigation:
   title: Overview
   order: 1
@@ -105,7 +105,7 @@ description: The Hub provides a unified interface for all Nimiq wallet operation
     ::::u-page-card
     ---
     title: Multi-Chain Ready
-    description: Support for Nimiq today; Bitcoin and Polygon flows require a privileged Hub origin
+    description: Support for Nimiq today; most Bitcoin and Polygon flows require a privileged Hub origin
     icon: i-tabler:timeline
     variant: outline
     ---
@@ -114,7 +114,7 @@ description: The Hub provides a unified interface for all Nimiq wallet operation
     ::::u-page-card
     ---
     title: Simple Integration
-    description: CDN or NPM — start in minutes
+    description: CDN or NPM
     icon: i-tabler:puzzle
     variant: outline
     ---
@@ -141,7 +141,7 @@ description: The Hub provides a unified interface for all Nimiq wallet operation
 ::
 
 ::callout{icon="i-tabler:bulb" to="/hub/guide/concepts"}
-**How the Hub Architecture Works** — Learn about the Hub-Keyguard relationship, request behaviors, and security model.
+**How the Hub Architecture Works** Learn about the Hub-Keyguard relationship, request behaviors, and security model.
 ::
 
 ::u-page-section
@@ -185,7 +185,7 @@ description: Choose your integration path and start building.
 ::
 
 ::callout{icon="i-tabler:arrows-exchange"}
-**Need Lower-Level Control?** — For advanced use cases requiring direct blockchain access, consider using the [Web Client](/web-client) or [RPC API](/rpc).
+**Need Lower-Level Control?** For advanced use cases requiring direct blockchain access, consider using the [Web Client](/web-client) or [RPC API](/rpc).
 ::
 
 ## Hub Capabilities
@@ -195,14 +195,14 @@ Flexible integration options. Choose your integration style, access powerful met
 ::callout{icon="i-tabler-bulb"}
 **Security First**
 
-The Hub uses a separate secure origin (Keyguard) to store and manage private keys. Your application **never** has access to user keys — all signing happens in the isolated Keyguard environment.
+The Hub uses a separate secure origin (Keyguard) to store and manage private keys. Your application **never** has access to user keys. Accounts stored in the Keyguard sign in the isolated Keyguard environment, and Ledger accounts sign on the device.
 ::
 
 ### Choose your integration style
 
 Select how the Hub appears to your users.
 
-### Request behaviour
+### Request behavior
 
 :::u-page-grid
   ::::u-page-card
@@ -226,7 +226,7 @@ Select how the Hub appears to your users.
   ::::u-page-card
   ---
   title: IFrame
-  description: Seamless integration for privileged origins
+  description: For privileged Nimiq origins only
   icon: i-tabler:layout-grid
   variant: outline
   ---
@@ -279,7 +279,7 @@ Select how the Hub appears to your users.
   ::::u-page-card
   ---
   title: Polygon
-  description: Sign EVM transactions with signPolygonTransaction()
+  description: Sign gasless USDC and USDT transfers on Polygon with signPolygonTransaction()
   icon: i-tabler:hexagon-letter-p
   variant: outline
   ---
