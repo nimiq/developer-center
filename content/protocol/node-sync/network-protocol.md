@@ -7,13 +7,13 @@ navigation:
 
 # Network Messages
 
-The consensus crate implements a comprehensive network protocol enabling nodes to synchronize with the blockchain and exchange data efficiently. Communication follows two primary patterns:
+The consensus crate implements a network protocol enabling nodes to synchronize with the blockchain and exchange data efficiently. Communication follows two primary patterns:
 
-**Request/Response**: Direct peer-to-peer queries with guaranteed responses, used for targeted data retrieval and sync coordination.
+**Request/Response**: Direct peer-to-peer queries that expect a response, used for targeted data retrieval and sync coordination. A request can fail, for example when it times out, exceeds the peer's rate limit, or reaches a peer that does not handle it.
 
 **Gossip/Broadcast**: One-to-many real-time propagation for block headers, bodies, and notifications.
 
-All messages implement the `RequestCommon` trait with unique `TYPE_ID` identifiers and follow standardized error handling patterns. The following requests implement this multi-peer coordination through standardized message types:
+All request types implement the `RequestCommon` trait with a unique `TYPE_ID`. Gossip messages implement `Topic` instead. The following requests implement this multi-peer coordination through standardized message types:
 
 ## Request Summary
 
@@ -37,7 +37,7 @@ All messages implement the `RequestCommon` trait with unique `TYPE_ID` ident
 
 ### RequestMacroChain
 
-Primary mechanism for macro sync phase across all node types. Gets a sequence of macro block hashes for epoch-based sync by providing known macro block hashes (newest to oldest). The responder finds the best-known locator and returns subsequent epochs. Uses `max_epochs` to avoid overwhelming peers.
+Used by history and light macro sync, including when a pico node falls back to light macro sync. Gets a sequence of macro block hashes for epoch-based sync by providing known macro block hashes (newest to oldest). The responder finds the best-known locator and returns subsequent epochs. Uses `max_epochs` to avoid overwhelming peers.
 
 ```rust
 pub struct RequestMacroChain {
@@ -62,7 +62,7 @@ pub struct MacroChain {
 
 ### RequestBatchSet
 
-Retrieves macro block metadata and history length information for a specific macro block hash. This provides the foundation for subsequent history chunk downloads by telling the requester how much history exists and how it's organized into batches.
+Retrieves macro block metadata and history length information for a specific macro block hash. This provides the foundation for subsequent history chunk downloads by telling the requester how much history exists and how it is organized into batches.
 
 ```rust
 pub struct RequestBatchSet {
@@ -89,6 +89,7 @@ Each `BatchSet` provides cumulative history length through `history_len`, enabli
 
 - `TargetHashNotFound` (try different hash or peer)
 - `MicroBlockGiven` (must use macro block hash)
+- `CouldntProduceHistorySizeProof` (history size proof generation failed)
 
 ### RequestHistoryChunk
 
@@ -168,7 +169,7 @@ Direction determines search strategy. Uses Forward for normal sync, Backward for
 
 ### RequestHead
 
-Queries a peer's current chain state to determine sync status and consensus alignment. Returns blockchain tip information including block number, hashes, and election state. Primary mechanism for consensus establishment and peer capability assessment.
+Queries a peer's current chain state to determine sync status and consensus alignment. Returns blockchain tip information including block number, hashes, and election state. Used to check for consensus, to re-check incompatible peers, and as the first step of pico macro sync.
 
 ```rust
 pub struct RequestHead {}
@@ -181,11 +182,11 @@ pub struct ResponseHead {
 }
 ```
 
-Polls multiple peers simultaneously to establish network consensus. If 2/3+ peers agree on the same head, consensus is likely established.
+The node asks all its live sync peers for their head at once. It establishes consensus when it already knows the head block of at least two thirds of the peers that answer, is connected to enough peers (3 by default), and has complete state. Unknown head blocks are fetched and passed to live sync. Accepting 5 block announcements can replace the head check.
 
 ### RequestChunk
 
-Downloads state trie chunks during live sync to reconstruct the current accounts state. Node specifies a starting key and limit to control chunk size. Used for state live sync to incrementally build the complete state tree from multiple peers in parallel.
+Downloads state trie chunks during live sync to reconstruct the current accounts state. Node specifies a starting key and limit to control chunk size. Used by state live sync to build the complete state tree one chunk at a time, rotating through peers.
 
 ```rust
 pub struct RequestChunk {
@@ -213,7 +214,7 @@ Node requests chunks sequentially using the end key of previous chunk as `start_
 
 ### RequestTransactionsProof
 
-Requests cryptographic proofs for specific transactions within a block. Provides transaction hashes and optionally specifies which block to search. Returns proofs that can be verified independently without requiring the full block data.
+Requests cryptographic proofs for specific transactions within a block. Provides up to 255 transaction hashes and optionally a block number. With a block number, the proof is made against that block. Without one, the responder chooses the block and proves only the first hash. Only nodes with a history index can produce these proofs. Returns proofs that can be verified independently without requiring the full block data.
 
 ```rust
 pub struct RequestTransactionsProof {
@@ -236,7 +237,7 @@ pub struct ResponseTransactionsProof {
 - `RequestedTxnProofFromFinalizedBatch` (use checkpoint block instead)
 - `BlockNotFound` (specified block unknown)
 - `CouldntProveInclusion` (proof generation failed)
-- `TransactionNotFound` (transaction not in block)
+- `TransactionNotFound` (no block number was given, and the transaction is not in the peer's history index)
 
 ### RequestTransactionReceiptsByAddress
 
@@ -281,12 +282,14 @@ Requests proofs for multiple addresses simultaneously to batch verification. Use
 
 **Error handling**:
 
+- `EmptyKeys` (no keys provided)
 - `TooManyKeys` (reduce number of addresses requested)
+- `DuplicateKeys` (the same key was given more than once)
 - `IncompleteTrie` (peer does not have complete trie state)
 
 ### RequestBlocksProof
 
-Requests inclusion proofs for specific blocks within an election period. Node provides an election head and list of block numbers, receiving cryptographic proof that those blocks are part of the canonical chain for that election period. Uses `election_head` as the trusted reference point for proof verification.
+Requests proofs that specific election blocks are part of the chain. Node provides an election head and a list of up to 255 election block numbers, and receives the election blocks that link the election head back to each of them. Uses `election_head` as the trusted reference point for proof verification.
 
 ```rust
 pub struct RequestBlocksProof {
@@ -299,7 +302,7 @@ pub struct ResponseBlocksProof {
 }
 ```
 
-**Strategy**: Only works for finalized epochs (election_head must be election block). Batch multiple blocks for efficiency.
+**Strategy**: Every requested block must be an election block after genesis and not above `election_head`, which must not be above the peer's own election head. Batch multiple blocks for efficiency.
 
 **Error handling**:
 
@@ -328,13 +331,13 @@ pub struct RequestSubscribeToAddress {
 
 **Error handling**:
 
-- `TooManyPeers` (node is already serving too many subscription peers)
-- `TooManyAddresses` (node is already monitoring too many addresses)
-- `InvalidOperation` (invalid subscription operation or parameters)
+- `TooManyPeers` (node already serves 50 subscribed peers)
+- `TooManyAddresses` (this peer would exceed 250 subscribed addresses)
+- `InvalidOperation` (unsubscribe from a peer that has no subscription)
 
 ### RequestTrieDiff
 
-Requests state changes (diffs) for a specific block to enable efficient state synchronization. Node provides a block hash and receives only the account changes needed to transition to that block's state, avoiding the need to download complete state trees.
+Requests the state changes (diff) of a specific block. Node provides a block hash and receives the account changes made by that block.
 
 ```rust
 pub struct RequestTrieDiff {
@@ -348,6 +351,6 @@ pub enum ResponseTrieDiff {
 }
 ```
 
-Applies diffs sequentially to build state incrementally rather than downloading complete state trees. Enables efficient rollbacks during fork resolution by unapplying diffs in reverse order.
+The state itself is downloaded in chunks with `RequestChunk`. Until that finishes, the node applies the diff of each new block to keep the downloaded part up to date.
 
 **Error handling**: Built into response `enum` (`UnknownBlockHash`, `IncompleteState`)

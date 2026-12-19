@@ -20,7 +20,7 @@ Nimiq's consensus architecture centers on a **two-phase synchronization model** 
 **Live Sync Phase**: Maintains real-time synchronization with ongoing micro block production:
 
 - [State Live Sync](/protocol/node-sync/live-sync/state-live-sync): Complete state maintenance for full nodes
-- [Block Live Sync](/protocol/node-sync/live-sync/block-live-sync): Header-only sync for light clients
+- [Block Live Sync](/protocol/node-sync/live-sync/block-live-sync): Block-based sync, with full blocks for history nodes and headers only for light and pico nodes
 
 ```
 ┌─────────────────┐     ┌─────────────────┐
@@ -66,9 +66,9 @@ Nimiq's consensus architecture centers on a **two-phase synchronization model** 
 
 **Consensus Component**: Acts as the central orchestrator, analyzing peer agreement and sync progress to determine network consensus state. Emits `ConsensusEvent::Established` and `ConsensusEvent::Lost` to coordinate system behavior.
 
-**Syncer Component**: Manages the macro sync → live sync lifecycle, selecting appropriate strategies based on node configuration and coordinating peer state transitions.
+**Syncer Component**: Manages the macro sync → live sync lifecycle and coordinates peer state transitions. The node chooses the macro sync and live sync strategies from its sync mode when it builds the `SyncerProxy`.
 
-**Proxy Architecture**: Both components use proxy patterns (`ConsensusProxy`, `SyncerProxy`) to provide thread-safe async interfaces while maintaining clear separation between coordination logic and external access.
+**Proxy Architecture**: `ConsensusProxy` is a cloneable, thread-safe handle for external access to `Consensus`. `SyncerProxy` is an enum owned by `Consensus`, with one `Syncer` variant per node type (History, Full, Light, Pico).
 
 **`RemoteDataStore` and Event Dispatcher**: Supporting components such as `RemoteDataStore` and `RemoteEventDispatcher` provide remote access to account, validator, and staker data, and enable address-based event subscriptions.
 
@@ -78,7 +78,7 @@ Nimiq's consensus architecture centers on a **two-phase synchronization model** 
 
 **Trait-Based Design**: The sync system is built around trait-based abstractions, such as `MacroSync`, `LiveSync`, and `LiveSyncQueue`. This approach allows for pluggable sync strategies, making it straightforward to extend or adapt the system for new node types or future requirements.
 
-**Queue Architecture**: The core of peer request coordination is the generic `SyncQueue` abstraction, which manages requests, retries, and peer rotation for all sync strategies.
+**Queue Architecture**: The core of peer request coordination is the generic `SyncQueue` abstraction, which manages requests, retries, and peer rotation for history and light macro sync, validity window sync, missing blocks, and state chunks.
 
 ## Communication Architecture
 
@@ -96,7 +96,7 @@ Nimiq's consensus architecture centers on a **two-phase synchronization model** 
 - **Behind**: Peer is too far behind our current blockchain position (exceeds tolerance threshold)
 - **Ahead**: Peer is too far ahead of our current blockchain position (exceeds window limit)
 
-**Peer Management**: Peer management is handled by the `PeerList` abstraction, which tracks active peers, supports efficient peer rotation, and notifies components when peers join or leave the network.
+**Peer Management**: Peer management is handled by the `PeerList` abstraction, which tracks active peers and rotates requests among them.
 
 ### Event-Driven Coordination
 
@@ -105,8 +105,8 @@ Nimiq's consensus architecture centers on a **two-phase synchronization model** 
 - `ConsensusEvent`: System-wide consensus state changes (`Established`, `Lost`)
 - `LiveSyncPushEvent`: Block processing outcomes (`AcceptedAnnouncedBlock`, `AcceptedBufferedBlock`, `ReceivedMissingBlocks`, `RejectedBlock`, `AcceptedChunks`)
 - `LiveSyncPeerEvent`: Peer classification (`Behind`, `Ahead`)
-- `NetworkEvent`: Peer lifecycle management (`PeerJoined`, `PeerLeft`)
-- `BlockchainEvent`: State transition coordination (`Extended`, `Rebranched`, `Finalized`, `EpochFinalized`, `HistoryAdopted`, `Stored`)
+- `NetworkEvent`: Peer and network changes (`PeerJoined`, `PeerLeft`, `DhtReady`)
+- `BlockchainEvent`: State transition coordination (`Extended`, `Rebranched`, `Finalized`, `EpochFinalized`, `HistoryAdopted`, `Stored`, `ProtocolUpgrade`)
 - `RemoteEvent`: Inter-peer notifications (`InterestingReceipts`)
 
 **Cross-Node Communication**: `RemoteEventDispatcher` enables selective subscriptions between different node types, supporting efficient address-based notifications without full chain monitoring.
@@ -124,7 +124,7 @@ The sync system frequently needs to communicate with multiple peers at once, suc
 
 ## Security
 
-**Cryptographic Verification**: History and full nodes perform complete cryptographic validation of all received data.
+**Cryptographic Verification**: History and full nodes validate every block they receive during live sync. For past epochs, they check that the validator set signed each macro block, and rely on those validator sets having been honest. History nodes also check the transaction history and the resulting state against each macro block.
 
 **Macro Chain Verification**: Light and full nodes verify each election and checkpoint block against the current validator set, extending a chain of trust without storing the full history.
 
@@ -132,30 +132,29 @@ The sync system frequently needs to communicate with multiple peers at once, suc
 
 ## Error Handling
 
-**Automatic Peer Rotation**: Network request failures trigger immediate peer failover with exponential backoff to prevent cascading failures.
+**Automatic Peer Rotation**: Network request failures trigger immediate failover to the next peer, up to a limited number of attempts per request.
 
 **Peer Banning**: Peers that provide invalid data or misbehave are subject to banning or disconnection. This mechanism protects the node from malicious actors and helps maintain the network's integrity and security.
 
-**State Recovery**: When errors occur pushing blocks or chunks, the system discards pending chunks and requests chunks again starting from the earliest missing key in the local accounts tree state.
+**State Recovery**: When errors occur pushing blocks or chunks, the system requests chunks again starting from the earliest missing key in the local accounts tree state.
 
-**`EitherSyncer`**: This abstraction enables seamless runtime fallback between sync strategies, such as automatically switching from Pico Macro Sync to Light Macro Sync when conflicts are detected, without disrupting the overall sync process.
+**`EitherSyncer`**: This abstraction enables runtime fallback between sync strategies, such as automatically switching from Pico Macro Sync to Light Macro Sync when conflicts are detected, without disrupting the overall sync process.
 
 ## Consensus Establishment
 
 A node establishes consensus when it achieves both **peer connectivity** (minimum 3 peers) and **state synchronization** (complete required data), plus one of:
 
 - **Network Activity**: Accepted 5+ block announcements extending the local chain
-- **Peer Agreement**: Knowledge of head blocks from 2/3+ of connected peers
+- **Peer Agreement**: Knowledge of head blocks from 2/3+ of the peers that answer
 
 **Head Consensus:**
 
 - Poll multiple peers simultaneously for chain head
 - Require 2/3+ agreement on current blockchain state
-- Disconnect from peers with significantly different state
+- Request unknown head blocks from the peers that reported them, and pass those blocks to live sync
 
-**Multi-Peer Verification:**
+**Response Verification:**
 
-- Request data from multiple peers for cross-validation
-- Compare responses to detect inconsistencies
-- Build consensus from majority agreement
+- Verify each response against data the node already trusts, such as a block hash, the history root, or the state root
+- Retry with the next peer when a response fails verification
 - Ban peers providing invalid data

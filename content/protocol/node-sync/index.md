@@ -17,17 +17,17 @@ All nodes follow a **two-phase synchronization pattern**: **macro sync** followe
 
 |  | **History Node** | **Full Node** | **Light Node** | **Pico Node** |
 | --- | --- | --- | --- | --- |
-| **Verification** | Entire chain + full history | Full blocks and state | Election-header chain (validator BLS signatures) | Trust-based (peer-reported state) |
+| **Verification** | Macro blocks + full history | Full blocks and state | Election-header chain (validator BLS signatures) | Trust-based (peer-reported state) |
 | **Macro Sync Method** | [History Macro Sync](/protocol/node-sync/macro-sync/history-macro-sync) | [Light Macro Sync](/protocol/node-sync/macro-sync/light-macro-sync) | [Light Macro Sync](/protocol/node-sync/macro-sync/light-macro-sync) | [Pico Macro Sync](/protocol/node-sync/macro-sync/pico-macro-sync)* |
 | **Live Sync Method** | [Block Live Sync](/protocol/node-sync/live-sync/block-live-sync) | [State Live Sync](/protocol/node-sync/live-sync/state-live-sync) | [Block Live Sync](/protocol/node-sync/live-sync/block-live-sync) | [Block Live Sync](/protocol/node-sync/live-sync/block-live-sync) |
 | **Consensus Level** | Fully verified | Verified | Verified | Trust-based |
 | **Fallback** | N/A | N/A | N/A | *Falls back to [Light Macro Sync](/protocol/node-sync/macro-sync/light-macro-sync) |
-| **Sync Speed** | Slower, full chain from genesis | Efficient, grows with chain length | Fast, election headers only | Fastest, based on peer responses |
+| **Sync Speed** | Slower, full history from genesis | Efficient, grows with chain length | Fast, election headers only | Fastest, based on peer responses |
 | **Web Client** | Not supported | Not supported | Supported | Supported |
 
 ### History Nodes
 
-- Complete blockchain history from genesis
+- Complete transaction history from genesis; micro blocks of older epochs are pruned
 - Deep chain queries, historical analysis, and serving data to other nodes
 - Can act as validators and provide historical data to the network
 - Serve data to other nodes, validate transactions and produce blocks (if validator)
@@ -37,7 +37,7 @@ All nodes follow a **two-phase synchronization pattern**: **macro sync** followe
 
 - Complete current state with pruned history - maintains full validation capability
 - Serve data to other nodes, validate transactions and produce blocks (if validator)
-- Rely on full or history nodes for initial sync
+- Rely on history nodes for initial sync
 
 ### Light Nodes
 
@@ -48,19 +48,19 @@ All nodes follow a **two-phase synchronization pattern**: **macro sync** followe
 
 ### Pico Nodes
 
-- Sync with the latest election block only (no historical data; trust-based)
-- Ultra-fast startup with trust-based consensus and automatic fallback to trustless sync
-- Development environments, testing, and trusted network scenarios
+- Sync with the latest election and checkpoint blocks only (no historical data; trust-based)
+- Fast startup with trust-based consensus and automatic fallback to trustless sync
+- Default sync mode of the web client
 - Rely on full or history nodes for data availability and fallback verification
 
 ### Service Nodes
 
 **[Validator Nodes](/protocol/validators/validators)**:
-Produce blocks and participate in consensus. Any node with a minimum of 100'000 NIM deposit that runs a full or history client can become a validator.
+Produce blocks and participate in consensus. Any node with a minimum of 100,000 NIM deposit that runs a full or history client can become a validator.
 
 ## Architecture Components
 
-**Coordination Layer**: `Consensus` and `Syncer` components manage sync lifecycle and peer relationships, enabling seamless transitions between sync phases.
+**Coordination Layer**: `Consensus` and `Syncer` components manage sync lifecycle and peer relationships, enabling transitions between sync phases.
 
 **Pluggable Strategies**: `MacroSync` and `LiveSync` trait implementations allow optimization for different resource constraints.
 
@@ -105,7 +105,7 @@ Produce blocks and participate in consensus. Any node with a minimum of 100'000 
 **Understanding the System**
 
 - [Architecture](/protocol/node-sync/architecture) - Core components, data flow, and design patterns
-- [Node Sync System](#node-sync-system) - Node lifecycles and sync mode selection
+- [Sync Lifecycle](#sync-lifecycle) - Steps a node follows when it starts
 
 **Implementation Details**
 
@@ -116,7 +116,7 @@ Produce blocks and participate in consensus. Any node with a minimum of 100'000 
 
 *Macro Sync Strategies:*
 
-- [History Macro Sync](/protocol/node-sync/macro-sync/history-macro-sync) - Full chain download for history nodes
+- [History Macro Sync](/protocol/node-sync/macro-sync/history-macro-sync) - Full history download for history nodes
 - [Light Macro Sync](/protocol/node-sync/macro-sync/light-macro-sync) - Trustless macro sync for full and light nodes
 - [Pico Macro Sync](/protocol/node-sync/macro-sync/pico-macro-sync) - Optimistic sync with automatic fallback
 
@@ -130,7 +130,7 @@ Produce blocks and participate in consensus. Any node with a minimum of 100'000 
 When a node starts, it follows this coordination pattern:
 
 1. **Peer Discovery** through the network layer
-2. **Macro Sync Strategy Sync** based on node configuration
+2. **Macro Sync** based on node configuration
 3. **Live Sync Transition** to maintain real-time synchronization
 4. **Consensus Detection** through peer agreement analysis
 
