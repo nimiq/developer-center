@@ -61,8 +61,8 @@ navigation:
 | Method | In Proof-of-Stake |
 | ------ | ----------------- |
 | `sendRawTransaction` | This method doesn't push to the local mempool, it only broadcasts the transaction to all peers. To push the transaction to the local mempool (if available), use `pushTransaction`. |
-| `createRawTransaction` | Use separate transaction creation methods on the `Consensus` resolver instead. (TODO: link) |
-| `sendTransaction` | Use separate transaction sending methods on the `Consensus` resolver instad. (TODO: link) |
+| `createRawTransaction` | Use separate transaction creation methods on the `Consensus` resolver instead. |
+| `sendTransaction` | Use separate transaction sending methods on the `Consensus` resolver instead. |
 | `getRawTransactionInfo` | No longer has the fields ~~`valid`~~ and ~~`inMempool`~~. See the plain transaction object changes above. |
 | ~~`getTransactionByBlockHashAndIndex`~~ | No equivalent method. |
 | ~~`getTransactionByBlockNumberAndIndex`~~ | No equivalent method. |
@@ -175,5 +175,5 @@ Blocks in PoS are one of two types: a micro block or a macro block. Both types c
 
 | Method | In Proof-of-Stake |
 | ------ | ----------------- |
-| ~~`constant`~~ | No equivalent method. |
+| ~~`constant`~~ | Setting constants is not possible. To read the policy constants, use `getPolicyConstants`. |
 | ~~`log`~~ | No equivalent method. |

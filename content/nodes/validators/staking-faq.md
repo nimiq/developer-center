@@ -71,11 +71,11 @@ When selecting a Staking Pool, consider the following factors to make an informe
 
 ### Can I switch the Staking Pool / Validator to which I have staked my NIM?
 
-Yes, you can change the Staking Pool or Validator to which you've staked your NIM at any time. To do this, you'll need to unstake your NIM from the current validator and then stake it with a new one. Please note that there is an unstaking period before your NIM becomes available again for staking with a different validator. This process involves two transactions: one to signal that you no longer want to stake and a second one to retrieve your funds once they are unstaked, which happens after the next macro block, a maximum of twelve hours later.
+Yes, you can change the Staking Pool or Validator to which you have staked your NIM at any time. To do this, you stop staking with the current validator and then delegate the same NIM to a new one. Your NIM stays in the staking contract. Please note that there is an unstaking period before your NIM can be delegated to a different validator. This process involves two transactions: one to signal that you no longer want to stake with the current validator, and a second one to delegate your stake to the new validator once the unstaking period has ended, about 12 to 24 hours after the first transaction (longer if the validator is jailed).
 
 ### Can I stake to multiple validators?
 
-You can only stake with one validator per wallet address. To stake with multiple validators, you’ll need to create additional wallet addresses. Simply create a new wallet, transfer funds to it, and stake with your chosen validator under that new wallet address.
+You can only stake with one validator per wallet address. To stake with multiple validators, you will need to create additional wallet addresses. Create a new wallet, transfer funds to it, and stake with your chosen validator under that new wallet address.
 
 ### What happens if the validator I’m staking with goes offline?
 
@@ -93,7 +93,7 @@ You can always increase or decrease the amount of stake you have delegated to yo
 
 ### Do I need to have a Nimiq Wallet?
 
-The Nimiq Wallet provides an easy, intuitive, and fully self-custodial staking experience. While third-party wallets may support NIM staking in the future, currently, the Nimiq Wallet is the primary platform for staking your NIM.
+The Nimiq Wallet provides an intuitive and fully self-custodial staking experience. While third-party wallets may support NIM staking in the future, currently, the Nimiq Wallet is the primary platform for staking your NIM.
 
 ### Which wallets support staking?
 

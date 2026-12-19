@@ -7,16 +7,12 @@ navigation:
 
 # Nimiq Validator Trustscore
 
-::callout{icon="i-tabler-alert-triangle" color="warning"}
-The Validator Trustscore is still under development and we are open to discuss changes to the algorithm.
-::
-
 The Validator Trustscore (VTS) helps users assess the reliability of validators in the Nimiq Wallet. This score ranges from 0 to 1, where 0 indicates a validator is not trustworthy, and 1 indicates a highly trustworthy validator. The VTS enables stakers to make informed decisions when selecting validators.
 
 The VTS score is calculated using three key factors:
 - **Dominance**: Ensures no validator has excessive influence by penalizing validators with a higher share of the total network stake.
-- **Reliability**: Measures how consistently a validator produces blocks over the past nine months.
-- **Availability**: Assesses how often a validator is online and actively selected to produce blocks.
+- **Reliability**: Measures how often a validator is rewarded rather than penalized, in the epochs where it was elected and online.
+- **Availability**: Measures how often a validator is elected and producing blocks when it could be, over the last 14 days and the last nine months.
 
 ::callout{icon="i-tabler-info-circle" color="info"}
 The VTS evaluates validators' performance and reliability during block production. It does not assess staking pool reliability or reward payment processes. For insights into staking pools, refer to the [Validators API](https://github.com/nimiq/validators-api) or the [Staking Pools Handbook](https://forum.nimiq.community/t/staking-pools-handbook/2169).
@@ -43,25 +39,7 @@ $$
 T = D \times R \times A
 $$
 
-The **dominance** factor is based on the dominance of the validator's stake relative to the total stake in the network. **Reliability** and **availability** are based on behavior over the last nine months. For these parameters, only completed epochs are considered, not the currently active one. Therefore, the score is not live and can have a delay of up to 12 hours (an epoch lasts 12 hours).
-
-#### Calculation of $m$
-Because reliability and availability are based on the behavior of validators over the last 9 months, we need to define 𝑚 the number of epochs to consider within this timeframe. This value ensures that all calculations include only completed epochs for accuracy. Where:
-
-$$
-m = \frac{\text{window\_duration\_ms}}{\text{epoch\_duration}}
-$$
-
-$$
-\text{window\_duration\_ms} = 9 \times 30 \times 24 \times 60 \times 60 \times 1000
-$$
-
-$$
-\text{epoch\_duration} = \text{block\_duration} \times \text{blocks\_per\_epoch}
-$$
-<br/>
-
-Block duration and blocks per epoch are constants defined in the [policy](https://github.com/nimiq/core-rs-albatross/blob/albatross/primitives/src/policy.rs).
+The **dominance** factor is based on the dominance of the validator's stake relative to the total stake in the network. **Reliability** and **availability** are based on the validator's behavior in completed epochs over the last nine months (270 days), and availability also uses the last 14 days on its own. The current epoch is not included until it ends, and an epoch lasts about 12 hours. The scores are recalculated every hour.
 
 ::callout{icon="i-tabler-info-circle" color="info"}
 The curves and constants presented in this document are subject to change at any time in the future. Any updates will be communicated to the community to ensure transparency.
@@ -107,7 +85,7 @@ While this method is defined in the code as `dominanceRatioViaSlots`, it is not 
 After determining the dominance ratio, a curve is applied to calculate the dominance score $S$:
 
 $$
-S = \max \left( 0 , 1 - s^{k} \right), \quad \text{being } t = 0.15 \text{ and } k=7.5
+S = \max \left( 0 , 1 - \left( \frac{s}{t} \right)^{k} \right), \quad \text{being } t = 0.15 \text{ and } k=7.5
 $$
 
 Where:
@@ -140,54 +118,31 @@ The following table illustrates how the dominance score varies with the stake pe
 
 ### Reliability
 
-The Reliability factor measures how consistently a validator produces blocks when expected. Validators who reliably produce their assigned blocks will have a high score, while those who fail frequently will receive a lower score. The reliability score is calculated as a weighted moving average over multiple epochs, emphasizing recent performance.
+The reliability factor measures how consistently a validator is rewarded for the batches it takes part in. Validators that are rarely penalized receive a high score, while those that are penalized often receive a lower score. Only the epochs in which the validator was elected and online count. Epochs in which it was offline lower its [availability](#availability) instead. The reliability score is calculated as a weighted moving average over these epochs, emphasizing recent performance.
 
 #### Calculating Reliability for an Epoch
 
 The reliability score for a single epoch $r_i$ is calculated as:
 
 $$
-r_i = \frac{C_i}{H_i}, \quad \text{for } i = 0, 1, 2, \ldots, m-1
+r_i = \frac{C_i}{C_i + P_i}
 $$
 
 Where:
-- $C_i$: The number of blocks produced by the validator in epoch $i$ that received rewards.
-- $H_i$: The expected number of blocks the validator was likely to produce in epoch $i$.
-
-##### **Calculating $C_i$**
-$C_i$ represents the total blocks rewarded to the validator in epoch $i$:
-
-$$
-C_i = \sum_{j=0}^{N-1} c_j \quad \text{for } i = 0, 1, 2, \ldots, m-1
-$$
-
-Where:
-- $c_j$: The number of blocks produced by the validator in batch $j$ of epoch $i$.
-- $N$: The total number of batches in the epoch (retrievable from the [policy](https://github.com/nimiq/core-rs-albatross/blob/albatross/primitives/src/policy.rs)).
-The number of blocks a validator produced can be retrieved from the blockchain via the rewarded inherent of each batch.
-
-##### **Calculating $H_i$**
-$H_i$ represents the expected likelihood of the validator producing blocks in epoch $i$:
-
-$$
-H_i = \frac{h_{i,v}}{\sum_{k=0}^{V-1} h_{i,v}} \quad \text{for } i = 0, 1, 2, \ldots, m-1
-$$
-
-Where:
-- $h_{i,v}$: The total slots assigned to the validator $v$ in epoch $i$.
-- $V$: The total number of active validators in epoch $i$.
+- $C_i$: The number of reward inherents the validator received in epoch $i$. Each batch pays a validator at most one reward inherent. Its value depends on the validator's slots that were not penalized, so it is not a count of produced blocks.
+- $P_i$: The number of penalize and jail inherents for the validator in epoch $i$.
 
 #### Combining Reliability Scores Across Epochs
 
-To calculate a validator's overall reliability score, we use a weighted moving average of scores across multiple epochs. More recent epochs are given higher weight:
+To calculate a validator's overall reliability score, we use a weighted moving average of the scores across the $n$ epochs in which the validator was elected and online, numbered from the most recent ($i = 0$) to the oldest ($i = n-1$). More recent epochs are given higher weight:
 
 $$
-\bar{R} = \frac{\sum_{i=0}^{m-1} \left( 1-a\frac{i}{m-1} \right) r_i}{\sum_{i=0}^{m-1} \left( 1-a\frac{i}{m-1} \right)}, \quad a = 0.5
+\bar{R} = \frac{\sum_{i=0}^{n-1} \left( 1-a\frac{i}{n} \right) r_i}{\sum_{i=0}^{n-1} \left( 1-a\frac{i}{n} \right)}, \quad a = 0.5
 $$
 
 Where:
-- $m$: Total number of epochs considered.
-- $a$ = 0.5: Parameter determining how much weight the oldest epoch receives compared to the newest epoch, helping to balance the influence of recent versus older performance tendencies in the weighted moving average.
+- $n$: The number of epochs in the last nine months in which the validator was elected and online.
+- $a$ = 0.5: Parameter determining how much weight the oldest epoch receives compared to the newest epoch, helping to balance the influence of recent versus older performance in the weighted moving average.
 
 #### Adjusting for High-Reliability Expectations
 
@@ -218,56 +173,61 @@ Graph of the reliability score adjustment. The x-axis represents the reliability
 
 <br/>
 
-For example, a baseline reliability score of $\bar{R}=0.9$ may correspond approximately to 10% downtime, reflecting significant but not catastrophic validator underperformance. Validators with lower scores experience increasingly steep penalties, ensuring that unreliable validators are disincentivized.
-
-Note that using 10% is only a heavy approximation. The value of 0.9 could represent 10% downtime, but also 20% or 5%, depending on when the downtime occurred. We use 10% to provide a relatable scale for the reader.
+For example, a validator that receives 9 reward inherents for every penalize or jail inherent, in every epoch, has a baseline reliability score of $\bar{R}=0.9$. When the ratio varies between epochs, recent epochs weigh more than older ones.
 
 ### Availability
 
-The availability factor measures how often a validator is online and selected to produce blocks. Validators that are consistently selected and actively producing blocks receive a higher score, promoting reliable participation and network security.
+The availability factor measures how often a validator is elected and producing blocks when it could be. Without it, a validator could have high dominance and reliability scores but still not contribute to the network, for example because it is offline or deactivated.
 
-#### Why Availability Matters
+#### Which Epochs Count
 
-Without availability, a validator could have high dominance and reliability scores but still not actively contribute to the network. This would misrepresent their role in maintaining the network's operation. The availability factor ensures that only validators selected to produce blocks are evaluated, penalizing those that fail to participate effectively, whether due to inactivity, being jailed, or missing blocks when offline.
+A validator is elected for an epoch at random, weighted by its stake, so a small validator can miss an election without doing anything wrong. Each completed epoch is classified as follows:
 
-In this context, we cannot measure how long a validator is online but can only determine when they are selected to produce blocks. A validator may be considered active yet fail to produce blocks. Availability focuses on participation in block production, regardless of online or offline status. For instance:
+| The validator in that epoch | Counts as |
+| --- | --- |
+| Was elected and rewarded more often than penalized | Available |
+| Was elected but never rewarded, or penalized at least as often as rewarded | Unavailable |
+| Was not elected, and chance explains it | Not counted |
+| Was not elected even though it holds at least 1% of the stake, and the chance of that is below 0.1% | Unavailable |
+| Was not elected and had neither stake nor stakers | Unavailable |
 
-- A validator might not produce blocks because it hasn’t been selected in a specific period.
-- In the other hand, a validator may be offline, causing it to miss block production when selected.
+The availability score $A$ combines a recent score and a long-term score with equal weight:
 
-Availability reflects how often a validator is selected to produce blocks, regardless of their online status.
+$$
+A = 0.5 \times A_{recent} + 0.5 \times L
+$$
 
-#### How to Calculate Availability
+#### Recent Availability
 
-The availability score for a single epoch $l_i$ is calculated as follows:
+$A_{recent}$ is the share of counted epochs in the last 14 days in which the validator was available:
+
+$$
+A_{recent} = \frac{\text{available epochs}}{\text{counted epochs}}
+$$
+
+#### Long-Term Availability
+
+The availability for a single epoch $l_i$ is:
 
 $$
 l_i =
 \begin{cases}
-1 & \text{if validator was selected in epoch } i \\
-0 & \text{otherwise}
-\end{cases} \quad \text{for } i = 0, 1, 2, \ldots, m-1
+1 & \text{if the validator was available in epoch } i \\
+0 & \text{if it was unavailable}
+\end{cases}
+$$
+
+The counted epochs of the last nine months are combined into a weighted moving average, numbered from the most recent ($i = 0$) to the oldest ($i = n-1$). More recent epochs have higher weights:
+
+$$
+\bar{L} = \frac{\sum_{i=0}^{n-1} \left( 1-a\frac{i}{n} \right) l_i}{\sum_{i=0}^{n-1} \left( 1-a\frac{i}{n} \right)}, \quad a = 0.5
 $$
 
 Where:
-- $l_0$: The availability score for the most recent epoch.
-- $l_{m-1}$: The availability score for the oldest epoch.
-
-To combine availability scores across epochs into a single value, we calculate a weighted moving average, where more recent epochs have higher weights:
-
-$$
-\bar{L} = \frac{\sum_{i=0}^{m-1} \left( 1-a\frac{i}{m-1} \right) l_i}{\sum_{i=0}^{m-1} \left( 1-a\frac{i}{m-1} \right)}, \quad a = 0.5
-$$
-
-Where:
-- $m$: Total number of epochs considered.
+- $n$: The number of counted epochs in the last nine months.
 - $a=0.5$: Determines the relative weight of the oldest epoch compared to the most recent one.
 
-#### Adaptation to support smaller validators
-
-To support smaller validators in our PoS network, an adjustment curve is applied to the moving average. This reduces penalties for validators that are less frequently selected for block production, while still incentivizing active participation. This adjustment ensures fairness for smaller validators, encouraging them to stay active while maintaining accountability for all participants.
-
-The adjusted availability score $L$ is calculated as:
+An adjustment curve is then applied to the moving average. It reduces the penalty for occasional unavailable epochs, while still rewarding consistent participation:
 
 $$
 L=-\bar{L}^{2}+2\bar{L}
