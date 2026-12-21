@@ -19,7 +19,7 @@ Nimiq Pay draws the card itself from the content, so you send no layout, colors 
 | --- | --- | --- | --- |
 | `label` | string | none | A small heading above the value. |
 | `value` | object | required | The big line: a text or an amount ([Values and amounts](#values-and-amounts)). |
-| `info` | string | none | The line under the value. |
+| `info` | string | none | A short line. It shows under the value on `3x1`, `4x1`, `2x3` and `2x4`, at the foot of `2x2`, and in the header beside your name on `3x2` and larger. `2x2`, `2x3` and `2x4` show it only when there is no progress bar, and `2x1` doesn't show it ([What each shape shows](#what-each-shape-shows)). |
 | `tone` | string | `"neutral"` | `"neutral"`, `"positive"`, `"attention"` or `"negative"`. Any tone but neutral adds a colored dot: green, orange or red. Screen readers read it as "Good", "Needs attention" or "Problem". |
 | `progress` | number | none | How far along something is, from `0` to `1`, shown as a bar. A number outside the range is moved to its nearest end. |
 | `countdown` | object | none | `{ "label", "until" }`, a time in milliseconds as `Date.now()` gives it, in states only; or `{ "label", "untilNimiqHeight" }`, a Nimiq block height. Both fields are required. Cards at least three columns wide and two rows high show it beside the value, and `4x1` shows it on the right ([What each shape shows](#what-each-shape-shows)). |
@@ -122,7 +122,7 @@ The [length limits](/mini-apps/widgets/limits#text) are what Nimiq Pay keeps, no
 
 | Part | Cards two columns wide | Cards three and four columns wide |
 | --- | --- | --- |
-| Label, info | One line of about 18 characters, about 16 for a label next to the tone's dot | One line. Four columns hold the whole label and info; three columns and the icon of `3x1` and `4x1` leave less room |
+| Label, info | One line of about 18 characters, about 16 for a label next to the tone's dot | One line. Four columns hold the whole label. On cards two or more rows high, the info sits in the header beside your name and gets at most 60% of that line: about 25 characters on four columns, about 18 on `3x2`. Three columns and the icon of `3x1` and `4x1` leave less room |
 | Text value | Two lines of about 12 characters on `2x2`, one line elsewhere | One line of about 24 characters on four columns, fewer on three, beside the icon of `3x1` and `4x1` or next to a countdown |
 | Amount | Sized for a 320 dp screen: full size up to about 8 characters with its currency, then smaller sizes, the smallest holding about 14. On `2x2` the currency moves to a second line instead. Fewer next to the tone's dot. `2x1` starts a size smaller | On `3x1`, up to about 10 characters at full size; on `4x1`, about 17, or 7 when a countdown, chart or progress bar takes the right side of the card; on `3x2`, a size larger, up to about 12 characters at full size and 5 beside a countdown; on four columns, a size larger, up to about 17 characters at full size and 8 beside a countdown |
 
@@ -172,7 +172,7 @@ A state is what your Mini App sends with `update`, what a refresh answer contain
 - **A new state replaces the whole state,** its `next` and `refresh` included, whether it comes from `update`, a fired trigger or a refresh answer.
 - **A state that breaks a rule is refused whole,** and the card keeps its last good state. `update` rejects with `INVALID_STATE`, naming the field ([Invalid state messages](/mini-apps/widgets/errors#invalid-state-messages)). A refused refresh answer counts as a failed refresh.
 - **Relative URLs** in a state resolve against the folder where Nimiq Pay found your widget file, not against the page that sends the state.
-- **A status isn't part of the state.** "Open to reconnect", "Not updated since …" and "No longer available" come from Nimiq Pay, even on a widget at rest ([Error answers](/mini-apps/widgets/refresh-endpoint#error-answers)). Your `update`, `setToken` or a clear ends the first and the last.
+- **A status isn't part of the state.** "Open to reconnect", "Not updated since …" and "No longer available" come from Nimiq Pay, even on a widget at rest ([Error answers](/mini-apps/widgets/refresh-endpoint#error-answers)). Your `update`, `setToken` or a clear ends the first and the last. "Not available", under a generic icon and your site's address or its name in the listing, shows while Nimiq blocks your site's widgets, and on widgets of a local host while **Allow local Mini Apps** is off. It can also show for a moment after Nimiq Pay starts, until it has read the list of blocked sites. Such a card opens nothing, and Nimiq Pay makes no requests for it.
 - **A widget returns to its resting state** when `expiresAt` passes, when a trigger with `state: null` fires, when a refresh answers JSON `null`, on `update(id, null)` and `setToken(id, null)`, when `setToken` replaces a different token, and when the user logs out of Nimiq Pay and back in.
 
 A state is at most 8 KB, with at most 4 different images in a state and its later states, and at most 8 triggers per state, `next` nested at most 3 levels deep ([Limits](/mini-apps/widgets/limits#content)). Images are told apart by their hash, and images the state names by key don't count.
@@ -223,7 +223,7 @@ How Nimiq Pay checks triggers:
 - **A lookup that fails never fires a trigger.**
 - **A state with lookup triggers is checked whole or not at all:** only when all of its lookups fit in the check's lookup budget, at most every 30 seconds. Its `at` and `nimiqHeight` triggers wait with it. Its `expiresAt` doesn't.
 - **`nimiqPayment` looks for one transaction.** Two smaller payments don't add up. It reads only the address's newest 25 transactions, so on a busy address an older payment can drop out of view.
-- **Only while My Apps shows a widget,** with Nimiq Pay in the foreground. A trigger whose moment passed while no widget was on screen fires when the user next opens a My Apps page that shows a widget, unless the state's `expiresAt` has passed too: expiry is checked first, and the widget returns to its resting state instead. A state that a trigger brings shows only until its own `expiresAt`, even when the trigger fires late.
+- **Only while My Apps shows a widget,** with Nimiq Pay in the foreground and no Mini App or sheet other than My Apps' own open over it, and once when the user pulls down on Home to refresh. A trigger whose moment passed while no widget was on screen fires at the next check, such as when the user next opens a My Apps page that shows a widget, unless the state's `expiresAt` has passed too: expiry is checked first, and the widget returns to its resting state instead. A state that a trigger brings shows only until its own `expiresAt`, even when the trigger fires late.
 
 Give every state with lookup triggers an `expiresAt`, so that the widget returns to rest if a lookup never answers. Triggers use Nimiq Pay's own Nimiq client and Polygon connection, on the network Nimiq Pay is on, and nothing they look up goes to your Mini App or your server. [Chain lookups](/mini-apps/widgets/limits#chain-lookups) has the numbers.
 
@@ -256,11 +256,11 @@ Nimiq Pay checks the widget file, every state you send and every refresh answer 
 
 - **One kind at a time.** A value with `text` and `amount`, a countdown with `until` and `untilNimiqHeight`, a background with `image` and `chart`, or a trigger with two kinds is refused.
 - **Types.** A known field of the wrong type is refused, such as a number for a text or a string for `progress`. `null` counts as a wrong type: leave out a field you don't need, rather than sending `"label": null`, `"expiresAt": null` or `"refresh": null`. Only a whole state can be `null`, as a refresh answer, in `update(id, null)` or as a trigger's `state`. In the widget file, `permissions` must be a list, but an entry that is not a string is dropped, like a repeated or unknown one.
-- **Plain JSON.** Send only data that JSON can hold: no `BigInt`, and no object that contains itself.
+- **Plain JSON.** Send only data that JSON can hold: no `BigInt`, and no object that contains itself. Such a state may never reach Nimiq Pay: on Android, `update` then rejects only after 155 seconds, with a plain `Error` instead of `INVALID_STATE`.
 - **Lists over their limit are refused,** not cut like a text: a fourth row, for example, refuses the whole file or state.
 - **Texts** follow the [text rules](#text-rules): an empty text is refused.
-- **Paths.** A `path`, on the content or on a row, that is not a string is refused. A `path` that leaves your origin, is not https, carries a user name or password, or doesn't parse is dropped. On the content, a tap then opens the widget's folder. A row whose `path` is dropped is a plain row: a tap on it opens the card's page, like the rest of the card. A `path` keeps its fragment, so a hash-routed Mini App opens at the right route.
-- **Other URLs.** A refresh URL or an image URL must be on your origin over https, without a user name or password, or it is refused.
+- **Paths.** A `path`, on the content or on a row, that is not a string is refused. A `path` that leaves your origin, carries a user name or password, or doesn't parse is dropped. On the content, a tap then opens the widget's folder. A row whose `path` is dropped is a plain row: a tap on it opens the card's page, like the rest of the card. A `path` keeps its fragment, so a hash-routed Mini App opens at the right route.
+- **Other URLs.** A refresh URL or an image URL must be on your origin, with the same scheme, host and port, without a user name or password, or it is refused. For a public site that means https.
 - **Times.** `until`, `at`, `since` and `expiresAt` must be within 30 days of now, before or after, and are rounded to whole milliseconds. Build them from the clock, such as `Date.now() + 15 * 60_000`. Nimiq Pay checks and runs them by the phone's clock, so build the times in refresh answers from a server clock that is set right.
 - **Countdowns in the file.** The widget file's content and its translations can't count down to `until`. Count down to `untilNimiqHeight`, or send the time in a state.
 - **Charts** have 2 to 48 points, each a finite number between -1e15 and 1e15.
@@ -275,7 +275,7 @@ A later Nimiq Pay may add values to format 1, and an older one still reads your 
 - a shape it doesn't know is dropped, and a widget with no shape it knows is left out of the file, while the rest of the file stays valid and a copy of that widget already in My Apps stays as it was last read;
 - a tone it doesn't know is shown as `neutral`;
 - a chart of a kind it doesn't know isn't drawn, and its `points` aren't checked, though its `kind` must still be a string; a background of a kind it doesn't know leaves the card plain;
-- a translation key that isn't a two-letter code is ignored;
+- a translation key that isn't two lower-case letters, such as `"DE"` or `"pt-br"`, is ignored;
 - fields it doesn't know are ignored, and permissions it doesn't know are dropped.
 
 A widget left out for its shapes still counts toward the at most 6 widgets in one widget file, and its `id` and `sizes` are still checked: the `id` must follow its rules and be unique, and `sizes` must be a list that is not empty. The rest of it isn't checked.

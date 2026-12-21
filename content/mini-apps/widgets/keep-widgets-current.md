@@ -107,7 +107,7 @@ await window.nimiqPay.widgets.update('order', {
 - Nimiq Pay checks the triggers in order, and the first that fires wins. A trigger's `state` can carry its own `next`, and `state: null` returns the widget to its resting state.
 - A trigger that needs a lookup, such as a payment, can't always be checked at once, for example right after Nimiq Pay starts. Until it can, it holds back the triggers after it. That is why the payment comes before the deadline: the deadline never wins over a payment that has not been checked yet. Give states with lookup triggers an `expiresAt`, as this one has. [Content and States](/mini-apps/widgets/content-and-states#triggers) has the exact rules.
 - A `nimiqPayment` looks for one transaction: two smaller payments don't add up. It reads only the address's most recent transactions ([Limits](/mini-apps/widgets/limits#chain-lookups)).
-- Nimiq Pay checks triggers only while My Apps shows a widget and Nimiq Pay is in the foreground. A trigger whose moment passed while no widget was on screen fires when the user next opens a My Apps page that shows a widget, unless the state's `expiresAt` has passed too: then the widget returns to its resting state instead. Likewise, a state that a trigger brings shows only until its own `expiresAt`, even when the trigger fires late.
+- Nimiq Pay checks triggers every 15 seconds while My Apps shows a widget, with Nimiq Pay in the foreground and no Mini App or sheet other than My Apps' own open over it. It also checks them once when the user pulls to refresh on Home. A state with lookup triggers is checked at most every 30 seconds, on a pull to refresh too. A trigger whose moment passed in between fires at the next check, unless the state's `expiresAt` has passed too: then the widget returns to its resting state instead. Likewise, a state that a trigger brings shows only until its own `expiresAt`, even when the trigger fires late.
 
 ## Refresh from your server
 
@@ -156,7 +156,7 @@ Your endpoint answers with a state in JSON:
 }
 ```
 
-When the points change, the next answer shows the new count. Here the server also sends `"tone": "positive"`, which adds the green dot. In this shot two 2x2 widgets sit side by side: the left one still shows the resting count, the right one shows the refreshed count:
+When the points change, the next answer shows the new count. Here the server also sends `"tone": "positive"`, which adds the green dot. In this shot two `2x2` widgets sit side by side: the left one shows the earlier answer, 1240 points, and the right one the next answer, 1360 points:
 
 ![Two 2x2 Lumen Coffee widgets side by side: the left one reads Lumen points, 1240 PTS, 160 to a free coffee; the right one, after a refresh, a green dot before Lumen points, 1360 PTS, 40 to a free coffee](/assets/images/mini-apps/widgets/example-refresh-server.webp)
 
@@ -164,7 +164,7 @@ When the points change, the next answer shows the new count. Here the server als
 - While a state you sent is shown, only that state's `refresh` runs. The widget file's `refresh` runs again once the widget is back at rest.
 - `every` is in seconds. `every` is kept between 60 seconds and 24 hours.
 - All widgets of your site share one refresh budget, whichever Mini App they belong to, so more widgets don't buy more requests ([Limits](/mini-apps/widgets/limits#refreshes)).
-- The refresh URL must be on your Mini App's origin, over https. If your API runs on another host, add a route on your Mini App's origin that answers for it.
+- The refresh URL must be on your Mini App's origin: https on a public domain name, or a local host while you test ([Test with a local dev server](/mini-apps/widgets/testing#test-with-a-local-dev-server)). If your API runs on another host, add a route on your Mini App's origin that answers for it.
 - Every answer needs `Access-Control-Allow-Origin`. Without it, Nimiq Pay can't read the answer and counts it as a failure.
 
 The [Refresh Endpoint reference](/mini-apps/widgets/refresh-endpoint) lists what Nimiq Pay sends, what each answer status does to the card, and a [complete example endpoint](/mini-apps/widgets/refresh-endpoint#example-endpoint) for this widget that tells users apart by a token instead of an id in the URL.

@@ -19,10 +19,10 @@ In this tutorial, you put an order status widget for a coffee shop, Lumen Coffee
 The examples use `https://your-app.com` for your site, with your Mini App's `index.html` at its root.
 
 ::callout{icon="i-tabler-alert-triangle" color="warning" title="Experimental"}
-Widgets are an Experimental feature, off until the user turns them on. Nimiq can turn widgets off for everyone, or block a site's widgets.
+My Apps and its widgets are an Experimental feature, off until the user turns My Apps on. Nimiq can pause My Apps for everyone, or block a site's widgets.
 ::
 
-You turn widgets on in your own Nimiq Pay once your files are deployed, in [Turn on widgets in Nimiq Pay](#turn-on-widgets-in-nimiq-pay).
+You turn My Apps on in your own Nimiq Pay once your files are deployed, in [Turn on My Apps in Nimiq Pay](#turn-on-my-apps-in-nimiq-pay).
 
 ## Serve the widget file
 
@@ -51,7 +51,7 @@ Nimiq Pay learns about your widgets from a file named `nimiq-pay-widgets.json`. 
 ```
 
 - `v` is the file format, `1`.
-- The top-level `name` is your Mini App's name. Your widgets show it in their header instead of your site's address. For a Mini App listed in Nimiq Pay, they show the name in its listing instead ([Show your Mini App's name](/mini-apps/widgets/widgets-sheet-and-translations#show-your-mini-apps-name)).
+- The top-level `name` is your Mini App's name. Your widgets show it in their header instead of your site's address, except `3x1` and `4x1` cards, which show only your icon. For a Mini App listed in Nimiq Pay, they show the name in its listing instead ([Show your Mini App's name](/mini-apps/widgets/widgets-sheet-and-translations#show-your-mini-apps-name)).
 - `id` is what your JavaScript passes to `add` and `update`.
 - The widget's `name` appears in the Widgets sheet, on the sheet that asks the user, and in the widget's menu. The `description` appears only in the Widgets sheet.
 - `sizes` lists the shapes the widget supports, as columns and rows on My Apps' grid of four columns. The first one, `4x1`, is the default shape. This is also your Mini App's first widget, so it is your default widget.
@@ -198,19 +198,19 @@ if (widgets) {
 
 Deploy again.
 
-## Turn on widgets in Nimiq Pay
+## Turn on My Apps in Nimiq Pay
 
 Do this now that your files are deployed. Nimiq Pay remembers a missing file until it restarts.
 
 1. In Nimiq Pay, open the menu on Home and tap **Settings**.
 2. Tap **Experimental**.
-3. Turn on **My Apps widgets**.
+3. Turn on **My Apps**.
 
-![Nimiq Pay's Experimental settings with the My Apps widgets toggle turned on](/assets/images/mini-apps/widgets/settings-experimental-on.webp)
+![Nimiq Pay's Experimental settings with the My Apps toggle turned on](/assets/images/mini-apps/widgets/settings-experimental-on.webp)
 
-Until you do, My Apps shows no widgets, and `add`, `list`, `update` with a state and `setToken` with a token reject with `WIDGETS_DISABLED`.
+Until you do, Nimiq Pay shows no My Apps, and `add`, `list`, `update` with a state and `setToken` with a token reject with `WIDGETS_DISABLED`.
 
-If Settings has no **Experimental** entry, your version of Nimiq Pay has no widgets, and your page gets no `window.nimiqPay.widgets` either. If the toggle is grayed out, with the note "Widgets are paused for now." below it, Nimiq has turned widgets off for everyone.
+If Settings has no **Experimental** entry, your version of Nimiq Pay has no widgets, and your page gets no `window.nimiqPay.widgets` either. If the toggle is grayed out, with the note "My Apps is paused for now." below it, Nimiq has paused My Apps for everyone.
 
 ## Add the widget from Nimiq Pay
 
@@ -223,7 +223,7 @@ If Settings has no **Experimental** entry, your version of Nimiq Pay has no widg
    - "Cannot see your balance or move funds"
    - "Remove it any time from its menu"
 4. Tap **Add to My Apps** on the sheet. Your status line reads "Added. Open My Apps to see it."
-5. Close your Mini App and swipe left from Home to My Apps. Your Mini App is there as a `4x1` card, its first shape when the page has room for it, and it shows the order you sent:
+5. Close your Mini App, then the Mini Apps screen. Nimiq Pay has already turned to My Apps, the page beside Home, where the widget landed. Your Mini App is there as a `4x1` card, its first shape when the page has room for it, and it shows the order you sent:
 
 ![4x1 Lumen Coffee widget in My Apps: Order A-42, Preparing your latte, Oat latte · Cinnamon bun, the countdown Ready in 4 min, and a progress bar](/assets/images/mini-apps/widgets/card-4x1-countdown-progress.webp)
 
@@ -240,7 +240,7 @@ To run through the steps again after adding the widget, press and hold the card 
 Your status line shows the error's `type`. These are the likeliest causes:
 
 - **No Add to My Apps button.** Your page has no `window.nimiqPay?.widgets`. Either the page runs in a frame (only the top frame gets the object), the launch redirected to another origin (`www.` included, as Nimiq Pay adds the object only on the origin it opened), or your Nimiq Pay has no widgets (Settings has no **Experimental** entry).
-- **`WIDGETS_DISABLED`.** Widgets are off. [Turn them on](#turn-on-widgets-in-nimiq-pay).
+- **`WIDGETS_DISABLED`.** My Apps is off. [Turn it on](#turn-on-my-apps-in-nimiq-pay).
 - **`NO_WIDGET_FILE`.** Nimiq Pay found no widget file. The file isn't in your Mini App's folder, its answer redirects, it isn't valid JSON, or your site isn't served over https on a hostname with a dot, nor from a local host while **Allow local Mini Apps** is on. Nimiq Pay may also have looked before you deployed the file: a user tapping Try it in the **New in My Apps** sheet searches the first 6 Mini App icons on the first page of My Apps, and a missing file is remembered until Nimiq Pay restarts.
 - **`WIDGET_FILE_UNREACHABLE`.** Nimiq Pay got no answer it could use. Usually the `Access-Control-Allow-Origin` header is missing, on the file or on a 404 for a deeper folder. A server error, a timeout or Nimiq Pay still starting up can also cause it; then try again.
 - **`INVALID_WIDGET_FILE`.** The file is JSON but breaks a rule. The message names the field.

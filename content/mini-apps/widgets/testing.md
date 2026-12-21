@@ -30,11 +30,11 @@ Some hosts and tunnels put a warning, consent or login page in front of browser 
 
 You can also test with your Mini App served from your computer, such as the dev server from [Load a Local Mini App](/mini-apps/development/load-local-mini-app). Nimiq Pay accepts it only while a setting in its developer menu is on. To test this way:
 
-1. Turn on widgets, as [Turn on widgets](#turn-on-widgets) shows.
+1. Turn on My Apps, as [Turn on My Apps](#turn-on-my-apps) shows.
 2. Turn on **Allow local Mini Apps** in Nimiq Pay's developer menu, as [Load a Local Mini App](/mini-apps/development/load-local-mini-app#allow-local-mini-apps) shows.
 3. Make your dev server send `Access-Control-Allow-Origin` on every answer, as any host must ([Send the CORS header](/mini-apps/widgets/quickstart#send-the-cors-header)). With Vite, set `server.cors: true` in your `vite.config`. By default, Vite sends the header only to `http` and `https` pages on `localhost`, and Nimiq Pay's page on iOS isn't one of them, so `add` would reject with `WIDGET_FILE_UNREACHABLE`.
 
-While it is on, Nimiq Pay opens Mini Apps on `localhost`, on `.local` hosts and on private IPv4 addresses such as `192.168.1.42`, over plain http too, and accepts their widget files, images and refresh URLs. Every other host still needs https on a hostname with a dot. The developer menu warns that anyone on your network can tamper with a page served over plain http, so turn the setting off when you're done.
+While it is on, Nimiq Pay opens Mini Apps on `localhost`, on `.local` hosts and on private IPv4 addresses such as `192.168.1.42`, over plain http too, and accepts their widget files, images and refresh URLs. `127.x.x.x`, link-local `169.254.x.x` and the shared range from `100.64.x.x` to `100.127.x.x` count as private here. Every other host still needs https on a hostname with a dot. The developer menu warns that anyone on your network can tamper with a page served over plain http, so turn the setting off when you're done.
 
 ### Serve your widgets on localhost
 
@@ -56,16 +56,16 @@ While **Allow local Mini Apps** is off:
 
 When you turn the setting on again, the widgets pick up where they left off.
 
-## Turn on widgets
+## Turn on My Apps
 
-Widgets are off until you turn on **Settings > Experimental > My Apps widgets** in Nimiq Pay:
+My Apps, with its widgets, is off until you turn on **Settings > Experimental > My Apps** in Nimiq Pay:
 
-![Nimiq Pay's Experimental settings with the My Apps widgets toggle turned on](/assets/images/mini-apps/widgets/settings-experimental-on.webp)
+![Nimiq Pay's Experimental settings with the My Apps toggle turned on](/assets/images/mini-apps/widgets/settings-experimental-on.webp)
 
-- While widgets are off, `add`, `list`, `update` with a state and `setToken` with a token reject with `WIDGETS_DISABLED`. Calls that clear or remove a widget still work.
-- Turning widgets off hides the widgets in My Apps and keeps them. Nothing reaches the network. They come back when you turn widgets on again.
+- While My Apps is off, `add`, `list`, `update` with a state and `setToken` with a token reject with `WIDGETS_DISABLED`. Calls that clear or remove a widget still work.
+- Turning My Apps off hides it, widgets included, and keeps it as it was. Nothing reaches the network. It comes back when you turn My Apps on again.
 - Your Mini App is not told when the setting changes. Call again the next time it opens.
-- If the toggle is grayed out, with the note "Widgets are paused for now." below it, Nimiq has turned widgets off for everyone.
+- If the toggle is grayed out, with the note "My Apps is paused for now." below it, Nimiq has paused My Apps for everyone.
 
 ## Check your headers
 
@@ -143,7 +143,7 @@ if (widgets)
 
 `INVALID_STATE` names the field at fault. Here the state's value had both a text and an amount:
 
-![A Lumen Coffee demo page listing its widgets (Order status, Lumen points, Today's specials, Cashback), each with an Add button, and below the list the line: update('order') failed: Invalid widget state: state.content.value: expected only one of text, amount](/assets/images/mini-apps/widgets/miniapp-invalid-state.webp)
+![A Lumen Coffee demo page listing its widgets (Order status, Lumen points, Today's specials), each with an Add button, and below the list the line: update('order') failed: Invalid widget state: state.content.value: expected only one of text, amount (INVALID_STATE)](/assets/images/mini-apps/widgets/miniapp-invalid-state.webp)
 
 Nimiq Pay doesn't tell your server why it refused a refresh answer. To find out, fetch the answer in your Mini App and send it with `update`, whose rejection names the field. If your endpoint reads the widget's token, send it in this request too. Nimiq Pay doesn't give the token back, so use the one your server issued:
 
@@ -186,7 +186,7 @@ Every other failure rejects the call with an error whose `type` is in this table
 
 | `type` | Causes | Fix |
 | --- | --- | --- |
-| `WIDGETS_DISABLED` | Widgets are off in this Nimiq Pay, or Nimiq has turned them off for everyone. | [Turn on widgets](#turn-on-widgets). If the toggle is grayed out, wait until Nimiq turns widgets on again. |
+| `WIDGETS_DISABLED` | My Apps is off in this Nimiq Pay, or Nimiq has paused it for everyone. | [Turn on My Apps](#turn-on-my-apps). If the toggle is grayed out, wait until Nimiq turns My Apps on again. |
 | `WIDGETS_UNAVAILABLE_HERE` | A popup your page opened is still open. Or, for `add` and `remove`, Nimiq Pay can't read the widgets in My Apps right now. | Call again once the popup has closed. Otherwise, call again after the user has been on My Apps: Nimiq Pay reads its widgets again when My Apps shows. |
 | `NO_WIDGET_FILE` | None of the folders Nimiq Pay searched has a valid file: each answered with a status other than `200` (a `404`, or a `403` on some hosts), a redirect, a body that isn't JSON (a syntax error, or an HTML page your host serves for unknown paths), or a file over the size limit ([Where to put the file](/mini-apps/widgets/widget-file#where-to-put-the-file)). Or your site can't serve widgets: it isn't on https on a hostname with a dot, nor on a local host while **Allow local Mini Apps** is on ([Test with a local dev server](#test-with-a-local-dev-server)). | Fix the file or the host, and check with `curl`. The message lists each folder Nimiq Pay tried and why it failed. After fixing the file, restart Nimiq Pay before trying again: it remembers the missing or invalid file until it restarts. When your site can't serve widgets, the message names only your origin: `<origin> cannot serve widgets`. For a local host, turn on **Allow local Mini Apps**, which works at once, without a restart. |
 | `WIDGET_FILE_UNREACHABLE` | Nimiq Pay got no answer it could use: `Access-Control-Allow-Origin` is missing on the file, or on any answer of a folder it looks in first, such as a 404, a 403 or a single-page-app fallback page; your server answered with a 5xx or 429; the request timed out; the phone is offline or can't reach your host; on Android, the file is on plain http on a host other than `localhost` ([Serve your widgets on localhost](#serve-your-widgets-on-localhost)); or Nimiq Pay is still starting. | Send the header on every answer for paths that end in `/nimiq-pay-widgets.json`, 404s included, and check with `curl`. Then call again: no restart is needed. |
@@ -212,32 +212,31 @@ Every other failure rejects the call with an error whose `type` is in this table
 | A generic globe instead of your icon, with your name and content as usual | Your icon's answer lacks `Access-Control-Allow-Origin`, or sends it only when the request has an `Origin` without `Vary: Origin`, or it is not an image, for example a 404 page or the HTML page your host serves for unknown paths. A widget in another folder of a listed Mini App's site shows that site's `/favicon.ico`. | Send the header on your icon's every answer ([Your widgets' icon](/mini-apps/widgets/widget-file#your-widgets-icon)). |
 | A card with no background image | The image failed: see [When an image doesn't show](/mini-apps/widgets/images-and-backgrounds#when-an-image-doesnt-show). | Fix the image. Nimiq Pay tries a failed image again only after a wait, or at once for a new image with a new hash. |
 | Old content after you edited the file | Nimiq Pay hasn't re-read the file yet. Or the edited file is invalid or can't be read: a re-check ignores it, and the widgets keep what they last read. Or the card shows a state, one you sent or a refresh answer, which hides the file's content until it ends. Or the user's language has a `translations` entry whose `content` replaces the one you edited. | Pull to refresh ([See your changes](#see-your-changes)). Check the file with `curl`, or restart Nimiq Pay and call `add`, which then names what is wrong with it. To see the file's content, clear the state with `update(id, null)`. |
-| "A Mini App can have at most 6 widgets in My Apps" under **More widgets** in the Widgets sheet, with no **Add** | Your site has reached its share of My Apps: at most 6 widgets in My Apps for one site, all its Mini Apps together. | The user must remove one of your site's widgets first. Your own `add` call rejects with `MINI_APP_LIMIT` instead. |
-| "My Apps holds at most 10 widgets" under **More widgets** in the Widgets sheet, with no **Add** | My Apps is full: at most 10 widgets in My Apps in all. | The user must remove a widget first. Your own `add` call rejects with `MY_APPS_FULL` instead. |
+| "A Mini App can have at most 6 widgets in My Apps" under the widgets in the Widgets sheet, with no **Add** | Your site has reached its share of My Apps: at most 6 widgets in My Apps for one site, all its Mini Apps together. | The user must remove one of your site's widgets first. Your own `add` call rejects with `MINI_APP_LIMIT` instead. |
+| "My Apps holds at most 10 widgets" under the widgets in the Widgets sheet, with no **Add** | My Apps is full: at most 10 widgets in My Apps in all. | The user must remove a widget first. Your own `add` call rejects with `MY_APPS_FULL` instead. |
 
 The statuses look like this. "Open to reconnect" and "Not updated since …" take the place of the info line, and on some shapes of other parts of the card: [What each shape shows](/mini-apps/widgets/content-and-states#what-each-shape-shows) says which. On a `2x2` card they replace the info line, as the second shot below shows; the card shows the tone's dot, the label and the value as usual.
 
-![4x1 Lumen Coffee widget, Order A-42, Preparing your latte, with a progress bar and, in place of the info line, Open to reconnect](/assets/images/mini-apps/widgets/card-reconnect.webp)
+![4x1 Lumen Coffee widget: Order A-42, Preparing your latte, Ready in 4 min, a progress bar, and, in place of the info line, Open to reconnect](/assets/images/mini-apps/widgets/card-reconnect.webp)
 
 ![2x2 Lumen Coffee widget with a green dot before Lumen points, 1360 PTS, and the line Not updated since the time of the last update in place of the info](/assets/images/mini-apps/widgets/card-stale.webp)
 
 ![4x1 Lumen Coffee widget: the icon and the words No longer available, and nothing else](/assets/images/mini-apps/widgets/card-gone.webp)
 
-A blocked widget shows a generic globe instead of your icon. The header shows your site's address, or your listing's name for a listed Mini App, instead of the name from your widget file, and the card reads "Not available". A widget that only lacks its icon shows the same globe, but with your Mini App's name and its usual content.
+A blocked widget shows a generic globe instead of your icon, and the card reads "Not available". Where the header shows a name, it is your site's address, or your listing's name for a listed Mini App, instead of the name from your widget file. A widget that only lacks its icon shows the same globe, but with your Mini App's name and its usual content.
 
-![2x2 widget of a blocked site: a generic globe icon with the site's address as its header (here a local test server, 127.0.0.1/lumen), and the words Not available](/assets/images/mini-apps/widgets/card-blocked.webp)
+![2x2 widget of a blocked site: a generic globe icon with the site's address as its header (here a local test server, 10.0.2.2/lumen), and the words Not available](/assets/images/mini-apps/widgets/card-blocked.webp)
 
-When a limit is reached, the Widgets sheet says so under **More widgets**, in place of **Add**:
+When a limit is reached, the Widgets sheet hides **Add** and says why in one line under the widgets:
 
-![The More widgets section of the Widgets sheet reading A Mini App can have at most 6 widgets in My Apps, above a widget called Pickup queue with no Add button](/assets/images/mini-apps/widgets/limit-mini-app-widgets.webp)
+![The end of the Widgets sheet: under the Icon entry, the line A Mini App can have at most 6 widgets in My Apps](/assets/images/mini-apps/widgets/limit-mini-app-widgets.webp)
 
-![The More widgets section of the Widgets sheet reading My Apps holds at most 10 widgets, above two widgets, Order status and Lumen points, with no Add button](/assets/images/mini-apps/widgets/limit-my-apps-full.webp)
+![The end of the Widgets sheet: under the Icon entry, the line My Apps holds at most 10 widgets](/assets/images/mini-apps/widgets/limit-my-apps-full.webp)
 
 ## The card has no Widgets entry
 
-When the user presses and holds your Mini App in My Apps, its card shows **Widgets** only when Nimiq Pay has read a widget file with at least one widget it can show, and widgets are on. It is missing when:
+When the user presses and holds your Mini App in My Apps, its card shows **Widgets** only when Nimiq Pay has read a widget file with at least one widget it can show. It is missing when:
 
-- widgets are off, or Nimiq has turned them off for everyone ([Turn on widgets](#turn-on-widgets));
 - the widget file is missing or invalid, or declares no widget this Nimiq Pay can show;
 - none of the folders Nimiq Pay searched, from the URL My Apps holds your Mini App by, has the file; for a listed Mini App that is the URL in your listing ([Listed Mini Apps](/mini-apps/widgets/widget-file#listed-mini-apps));
 - its site can't serve widgets, such as a local host while **Allow local Mini Apps** is off;

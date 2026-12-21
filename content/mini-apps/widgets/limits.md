@@ -84,7 +84,7 @@ Nimiq Pay downloads no widget images while a Mini App is open. The images of the
 
 A refresh over budget waits until the budget allows it. Pull to refresh and a widget's first refresh, after it is added or after the user logs in again, don't wait for the budget, but they count. A preflight counts with its refresh, not on its own. [When Nimiq Pay refreshes](/mini-apps/widgets/refresh-endpoint#when-nimiq-pay-refreshes) lists every refresh.
 
-A card that asks for 60 seconds uses up the hour's 30 refreshes within 30 to 45 minutes of My Apps on screen. Its refreshes then pause until the budget frees up, and the card shows no note, because a refresh that waits is not a failed one. Pull to refresh still asks, at most once a minute, and the triggers in `next` still fire. Ask for 120 seconds or more on a card people watch for long. At 120 seconds the 3-hour limit is reached after about two hours on screen, so a card meant to stay current all day needs 600 seconds or more.
+A card that asks for 60 seconds uses up the hour's 30 refreshes within 30 to 45 minutes of My Apps on screen. Its refreshes then pause until the budget frees up, and the card shows no note, because a refresh that waits is not a failed one. Pull to refresh still asks, at most once a minute, and the triggers in `next` still fire. Ask for 120 seconds or more on a card people watch for long. At 120 seconds the 3-hour limit is reached after a little over two hours on screen. A card meant to stay current all day needs 480 seconds or more, and more if its users pull to refresh.
 
 ## Chain lookups
 
@@ -108,16 +108,16 @@ A state with lookup triggers is checked only when all of its lookups fit in what
 | Widget file and refresh request | 15 seconds |
 | Image download | 60 seconds per image to download it, and up to 60 seconds more to decode it |
 | A widget call Nimiq Pay doesn't answer | rejects after 155 seconds |
-| Consent sheet | closes 2 minutes after the call that asked for it |
-| Triggers and refreshes | checked every 15 seconds while My Apps shows a widget and Nimiq Pay is in the foreground |
+| Consent sheet that a widget call opens | closes 2 minutes after the call. A sheet the user opens from My Apps stays until they answer. |
+| Triggers and refreshes | checked every 15 seconds while My Apps shows a widget, with Nimiq Pay in the foreground and no Mini App or sheet other than My Apps' own open over it, and once on pull to refresh on Home |
 
 ## When Nimiq Pay checks again
 
 | Event | When Nimiq Pay reads your widget file |
 | --- | --- |
-| Your Mini App's first widget call | Searches for the file. |
+| Your Mini App's first `add`, `list`, `update` with a state or `setToken` with a token | Searches for the file: in the opened folder, its two nearest parent folders, then the site root. |
 | The user presses and holds your Mini App in My Apps | Searches for the file, if Nimiq Pay doesn't know yet whether the Mini App has widgets. |
-| The user taps Try it in the **New in My Apps** sheet | Searches for the file of the first 6 Mini App icons on the first page of My Apps. |
+| The user taps Try it in the **New in My Apps** sheet | Searches for the file of the first 6 Mini App icons on the first page of My Apps, and waits up to 4 seconds for an answer. |
 | A network error, or a `5xx` or `429` answer | Your Mini App's next widget call, and the next press and hold, search again. |
 | Widgets in My Apps | Re-checks the file while My Apps shows one of them once the last check is an hour old; on pull to refresh once it is a minute old. |
 

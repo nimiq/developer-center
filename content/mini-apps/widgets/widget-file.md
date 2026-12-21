@@ -93,7 +93,7 @@ Each `sha256` must be the SHA-256 of your image file, as [Images and Backgrounds
 
 Put the file in your Mini App's folder, next to its `index.html`. For a Mini App at the root of `https://your-app.com`, that is `https://your-app.com/nimiq-pay-widgets.json`.
 
-When your Mini App makes its first widget call, Nimiq Pay looks for the file from the path of the first page your Mini App loaded, on the origin Nimiq Pay opened. It keeps that page's result for as long as your Mini App stays open, wherever the page navigates. When the user presses and holds your Mini App in My Apps, it looks from the URL My Apps holds the Mini App by ([Listed Mini Apps](#listed-mini-apps)). A launch that redirects to another origin, `www.` included, gets no `window.nimiqPay` there, so it can't use widgets.
+When your Mini App makes its first widget call that needs the file ([When Nimiq Pay reads the file](#when-nimiq-pay-reads-the-file)), Nimiq Pay looks for it from the path of the first page your Mini App loaded, on the origin Nimiq Pay opened. It keeps that page's result for as long as your Mini App stays open, wherever the page navigates. When the user presses and holds your Mini App in My Apps, it looks from the URL My Apps holds the Mini App by ([Listed Mini Apps](#listed-mini-apps)). A launch that redirects to another origin, `www.` included, gets no `window.nimiqPay` there, so it can't use widgets.
 
 Nimiq Pay takes that path as a folder, then tries its two nearest parent folders, then the site root:
 
@@ -170,7 +170,7 @@ Widget icons load without cookies, as cross-origin images. So the icon's answer 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `v` | number | Yes | The file format: `1`. Any other value, the string `"1"` included, makes the file invalid. |
-| `name` | string | No | Your Mini App's name. Your widgets show it in their header instead of your site's address, which stays in each widget's menu. Cut to its [length limit](/mini-apps/widgets/limits#text). Not translated. A Mini App whose folder is its listing's URL shows the listing's name instead. Once widgets of the folder are in My Apps, a new name waits for the user's approval ([Change, rename or withdraw widgets](#change-rename-or-withdraw-widgets)). |
+| `name` | string | No | Your Mini App's name. Your widgets show it in their header, on every shape but `3x1` and `4x1`, instead of your site's address, which stays in each widget's menu. Cut to its [length limit](/mini-apps/widgets/limits#text). Not translated. A Mini App whose folder is its listing's URL shows the listing's name instead. Once widgets of the folder are in My Apps, a new name waits for the user's approval ([Change, rename or withdraw widgets](#change-rename-or-withdraw-widgets)). |
 | `widgets` | array | Yes | Your widgets, at most 6 widgets in one widget file. The first is your Mini App's default widget. An empty list is valid: it withdraws every widget of this folder. |
 
 Nimiq Pay ignores fields it doesn't know.
@@ -200,7 +200,7 @@ Nimiq Pay ignores fields it doesn't know.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `url` | string | Yes | The image, relative to the file's folder or absolute. It must be on your Mini App's origin over https, or the file is invalid. |
+| `url` | string | Yes | The image, relative to the file's folder or absolute. It must be on your Mini App's origin, with the same scheme, host and port, or the file is invalid. |
 | `sha256` | string | Yes | The SHA-256 of the image file, as 64 hex digits, in lower or upper case. |
 | `sendToken` | boolean | No | `true` requests the image with the widget's token, and never without one ([Show a private image](/mini-apps/widgets/per-user-widgets#show-a-private-image)). |
 
@@ -210,7 +210,7 @@ The image itself must be a PNG, JPEG or WebP file of at most 1 MB and 1024 × 10
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `url` | string | Yes | Your refresh endpoint, relative to the file's folder or absolute. It must be on your Mini App's origin over https, without a user name or password, or the file is invalid. |
+| `url` | string | Yes | Your refresh endpoint, relative to the file's folder or absolute. It must be on your Mini App's origin, with the same scheme, host and port, without a user name or password, or the file is invalid. |
 | `every` | number | Yes | Seconds between refreshes, rounded to whole seconds. `every` is kept between 60 seconds and 24 hours. |
 
 [Refresh Endpoint](/mini-apps/widgets/refresh-endpoint) describes the request and the answer.
@@ -231,13 +231,13 @@ Nimiq Pay picks the entry for the language set in Nimiq Pay, and takes each fiel
 ## URLs in the file
 
 - **Relative URLs** resolve against the folder where Nimiq Pay found the file. In the Lumen Coffee file at the site root, `"./api/points"` is `https://your-app.com/api/points`.
-- **Image and refresh URLs** must be on your Mini App's origin, over https, without a user name or password. Any other makes the file invalid.
-- **A `path`**, on the content or on a row, is where a tap opens your Mini App. A `path` that is not a string makes the file invalid. A `path` that leaves your origin, is not https, carries a user name or password, or doesn't parse is dropped: a tap on the card then opens the widget's folder. A row whose `path` is dropped is a plain row: a tap on it opens the card's page, like the rest of the card.
+- **Image and refresh URLs** must be on your Mini App's origin, with the same scheme, host and port, without a user name or password. Any other makes the file invalid.
+- **A `path`**, on the content or on a row, is where a tap opens your Mini App. A `path` that is not a string makes the file invalid. A `path` that leaves your origin, carries a user name or password, or doesn't parse is dropped: a tap on the card then opens the widget's folder. A row whose `path` is dropped is a plain row: a tap on it opens the card's page, like the rest of the card.
 - **A `path` keeps its fragment,** so a hash-routed Mini App can use `"./#/orders"`. A refresh URL's fragment is not sent.
 
 ## When Nimiq Pay reads the file
 
-- **On your Mini App's first widget call.** Nimiq Pay does not read the file when your Mini App opens.
+- **On your Mini App's first widget call that needs it:** `add`, `list`, `update` with a state or `setToken` with a token. `remove`, `update(id, null)` and `setToken(id, null)` don't read the file, and neither does opening your Mini App.
 - **When the user presses and holds your Mini App in My Apps,** if Nimiq Pay doesn't know yet whether the Mini App has widgets. It searches from the URL My Apps holds the Mini App by. The card shows **Widgets** once the file is read, and the Widgets sheet reads it when it opens.
 - **When the user taps Try it** in the **New in My Apps** sheet. Nimiq Pay then searches for the file of the first 6 Mini App icons on the first page of My Apps, and waits up to 4 seconds for an answer.
 - **For the rest of the run,** Nimiq Pay keeps what the search found, a missing or invalid file included, until Nimiq Pay restarts. After a search that stopped, as [Where to put the file](#where-to-put-the-file) describes, your Mini App's next widget call searches again, and so does the next press and hold.
@@ -254,7 +254,7 @@ When a re-check finds a valid file:
 - **A widget whose shape is no longer listed** takes the largest shape you list that fits where it is on the page. When none fits, a widget on its Mini App's own tile is removed and the tile becomes the icon, and a widget on a tile of its own is removed.
 - **A new top-level `name` waits for the user's approval.** Your widgets keep the name the user approved until they tap **Use the new name: {name}** in the card that opens when they press and hold your Mini App in My Apps, or your Mini App calls `add` for a widget that is in My Apps, which asks them. Dropping `name`, or setting it to your address, applies at once, as that only shows your address.
 - **A new permission waits too.** Adding `"addresses"` grants nothing by itself: the same card offers **Allow sending your addresses**, and your `add` call for that widget asks. Removing a permission applies at once.
-- **A widget leaves My Apps** only when a valid file no longer declares it. A Mini App's tile that showed it becomes the icon, and a tile of its own disappears. `{ "v": 1, "widgets": [] }` withdraws every widget of that folder, and `add` then rejects with `NO_SUCH_WIDGET`.
+- **A widget leaves My Apps** when a valid file no longer declares it, or lists no shape that fits, as above. A Mini App's tile that showed it becomes the icon, and a tile of its own disappears. `{ "v": 1, "widgets": [] }` withdraws every widget of that folder, and `add` then rejects with `NO_SUCH_WIDGET`.
 
 A missing or broken file, from a `404` to an invalid file or a network error, changes nothing: the widgets in My Apps stay as they are.
 

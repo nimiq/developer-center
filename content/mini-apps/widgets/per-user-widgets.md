@@ -69,12 +69,12 @@ Call it wherever a signed-in user and the widget meet: after sign-in, after your
 - Nimiq Pay sends the token as `Authorization: Bearer <token>` with each refresh of that widget, and with its images marked `sendToken`. Your Mini App can't read it back.
 - `setToken` resolves `false` when the token isn't stored, for example when the widget isn't in My Apps from your page's folder. [Methods](/mini-apps/widgets/javascript-api#methods) lists every case. A token must be 1 to 2048 visible ASCII characters, so no spaces; otherwise `setToken` rejects with `INVALID_TOKEN` and stores nothing.
 - **Set the token first, then send the state.** A different token clears what came with the token before: the state and the images fetched with it. A first token, or the same one again, clears nothing. Sent the other way around, your state is lost as soon as the widget already had a different token.
-- A new token makes the next refresh due at once. A state you send after it resets that: the state's `refresh` first runs after its interval.
+- A new token makes the next refresh due at once. If your server answered with `Retry-After`, the refresh still waits until then. A state you send after the token resets that: the state's `refresh` first runs after its interval.
 - Nimiq Pay uses the token after your Mini App has closed. [Manage the token on your server](#manage-the-token-on-your-server) says how to issue, keep and revoke it.
 
 If your endpoint answers `401` or `403` to a widget with a token, with `Access-Control-Allow-Origin` so that Nimiq Pay can read the status, the card keeps its content, adds "Open to reconnect" (where it shows depends on the shape: [What each shape shows](/mini-apps/widgets/content-and-states#what-each-shape-shows)), and Nimiq Pay pauses its refreshes until your Mini App calls `setToken` or `update`. So answer `401` only while the content on the card still belongs to the phone's user, never for a token whose user signed out.
 
-![4x1 Lumen Coffee widget: Order A-42, Preparing your latte, Ready in 3 min, a progress bar, and, in place of the info line, Open to reconnect](/assets/images/mini-apps/widgets/card-reconnect.webp)
+![4x1 Lumen Coffee widget: Order A-42, Preparing your latte, Ready in 4 min, a progress bar, and, in place of the info line, Open to reconnect](/assets/images/mini-apps/widgets/card-reconnect.webp)
 
 When the user next opens your Mini App, get a fresh token, call `setToken`, and send the state again.
 
@@ -84,7 +84,7 @@ Nimiq Pay stores the token and sends it. What it means is up to your server:
 
 - **Issue** a token after the user signs in to your Mini App: a random value nobody can guess, such as 32 random bytes in base64url, that your server links to that sign-in. It must be 1 to 2048 visible ASCII characters.
 - **Keep** a way to send the same token again. Your Mini App can't read it back from Nimiq Pay, and a different token clears the widget's state, so get it from your server again for the same sign-in, or keep it with the sign-in.
-- **Let it live** as long as your server keeps that sign-in, not just while your Mini App is open. Nimiq Pay sends it with every refresh of the widget, even after your Mini App has closed, until your Mini App replaces or clears it, or the user logs out of Nimiq Pay.
+- **Let it live** as long as your server keeps that sign-in, not just while your Mini App is open. Nimiq Pay sends it with every refresh of the widget after your Mini App has closed, until your Mini App replaces or clears it, the widget leaves My Apps, or the user logs out of Nimiq Pay.
 - **Revoke** it on your server when the user signs out, before you clear the widget ([Sign the user out](#sign-the-user-out)).
 
 Then answer each refresh by the token it carries:
@@ -165,9 +165,9 @@ A widget can send the user's addresses with its refreshes, so your server can sh
 }
 ```
 
-Nimiq Pay asks the user when the widget is added, from your Mini App or from the Widgets sheet, whether the user picks one of its entries or taps **Add**. The sheet that asks lists "Appears as {name} in My Apps" when the widget shows your Mini App's name, then "Shows what {host} sends", "May contact {host} regularly to stay up to date", "Sends your addresses to {host} with every refresh", "Cannot move funds" and "Remove it any time from its menu", where `{host}` is your site's hostname. If the user taps **Not now**, the widget isn't added:
+Nimiq Pay asks the user when the widget is added, from your Mini App or from the Widgets sheet, whether the user taps one of its previews or **Add**. The sheet that asks lists "Appears as {name} in My Apps" when the widget shows your Mini App's name, then "Shows what {host} sends", "May contact {host} regularly to stay up to date", "Sends your addresses to {host} with every refresh", "Cannot move funds" and "Remove it any time from its menu", where `{host}` is your site's hostname. If the user taps **Not now**, the widget isn't added:
 
-![The sheet that asks to add the Cashback widget: Add Cashback to My Apps?, with the lines Appears as Lumen Coffee in My Apps, Shows what 127.0.0.1 sends, May contact 127.0.0.1 regularly to stay up to date, Sends your addresses to 127.0.0.1 with every refresh, Cannot move funds and Remove it any time from its menu, and the buttons Add to My Apps and Not now. The sheet names the site by its host; this one was opened from a local test server](/assets/images/mini-apps/widgets/consent-sheet-addresses.webp)
+![The sheet that asks to add the Cashback widget: Add Cashback to My Apps?, with the lines Appears as Lumen Coffee in My Apps, Shows what 10.0.2.2 sends, May contact 10.0.2.2 regularly to stay up to date, Sends your addresses to 10.0.2.2 with every refresh, Cannot move funds and Remove it any time from its menu, and the buttons Add to My Apps and Not now. The sheet names the site by its host; this one was opened from a local test server](/assets/images/mini-apps/widgets/consent-sheet-addresses.webp)
 
 Once the user has allowed it, each refresh carries a `Nimiq-Pay-Addresses` header. It joins the addresses with a comma and a space: the user's Nimiq addresses, in the spaced form [`listAccounts`](/mini-apps/api-reference/nimiq-provider#listaccounts) gives, then, if the wallet has one, the EVM address that [`eth_requestAccounts`](/mini-apps/api-reference/ethereum-provider) gives (compare it without regard to case):
 
@@ -179,7 +179,7 @@ Nimiq-Pay-Addresses: NQ07 0000 0000 0000 0000 0000 0000 0000 0000, 0x00000000000
 - Nimiq Pay reads the addresses at each refresh. Without the user's permission, the widget works as usual, without the header.
 - Your endpoint must answer the preflight with `Access-Control-Allow-Headers: Nimiq-Pay-Addresses`.
 - **Adding the permission later** grants nothing by itself. Once Nimiq Pay has re-read your widget file for My Apps ([When Nimiq Pay reads the file](/mini-apps/widgets/widget-file#when-nimiq-pay-reads-the-file)), the card that opens when the user presses and holds your Mini App in My Apps offers **Allow sending your addresses**, and when your Mini App calls `add` for that widget, Nimiq Pay asks the user too. Until that re-read, `add` resolves `true` without asking.
-- **The user decides.** They can tap **Stop sharing your addresses** in the menu behind the ⓘ of that card, and removing the widget ends the sharing. After they stop, the menu offers **Share your addresses again**, but your `add` call no longer asks.
+- **The user decides.** They press and hold the widget, tap the ⓘ on the card that opens, and tap **Stop sharing your addresses**. Removing the widget ends the sharing too. After they stop, that menu offers **Share your addresses again**, but your `add` call no longer asks.
 
 ## Sign the user out
 

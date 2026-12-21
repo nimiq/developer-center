@@ -92,7 +92,7 @@ List a widget's images under `images`, each under a key, and name the key in `ba
   shasum -a 256 images/specials-warm.webp
   ```
 
-- **`url`** is relative to the widget file's folder, or an absolute URL. The image must be on your Mini App's origin, over https, must not redirect, and needs `Access-Control-Allow-Origin` on its answer, like the widget file.
+- **`url`** is relative to the widget file's folder, or an absolute URL. The image must be on your Mini App's origin, with the same scheme, host and port, must not redirect, and needs `Access-Control-Allow-Origin` on its answer, like the widget file.
 - **Format and size:** a PNG, JPEG or WebP file of at most 1 MB and 1024 × 1024 pixels. Nimiq Pay checks the format from the file's bytes, so SVG and GIF don't work.
 - The file can declare at most 8 images per widget.
 
@@ -123,7 +123,7 @@ await window.nimiqPay.widgets.update('menu', {
 
 ## Change an image
 
-- **Nobody approves images.** A new image in your widget file reaches widgets in My Apps when Nimiq Pay re-reads the file ([When Nimiq Pay reads the file](/mini-apps/widgets/widget-file#when-nimiq-pay-reads-the-file)), without your Mini App being opened. An image in a state is downloaded when the state arrives.
+- **Nobody approves images.** A new image in your widget file reaches widgets in My Apps when Nimiq Pay re-reads the file ([When Nimiq Pay reads the file](/mini-apps/widgets/widget-file#when-nimiq-pay-reads-the-file)), without your Mini App being opened. An image in a state is downloaded when the state arrives, or once the user has left your Mini App if it is open then.
 - **A new image needs a new hash.** Nimiq Pay knows an image by its hash on your site: a new URL with the same hash isn't downloaded again while a widget uses it.
 - **Upload the image before the file or state that names it.** A download that fails, for example because the hash doesn't match yet, is tried again only later.
 - **The card keeps its old image until the new one is ready.** Nimiq Pay doesn't download images while a Mini App is open, so the images of the states you send arrive once the user has left your Mini App.
