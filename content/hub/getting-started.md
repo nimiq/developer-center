@@ -113,7 +113,7 @@ document.getElementById('pay-button').addEventListener('click', async () => {
   }
   catch (error) {
     // Closing the popup rejects with a string, other failures with an Error
-    const reason = typeof error === 'string' ? error : error.message
+    const reason = typeof error === 'string' ? error : (error as Error).message
     if (reason === 'CANCELED' || reason === 'Connection was closed') {
       console.log('User cancelled the payment')
     }

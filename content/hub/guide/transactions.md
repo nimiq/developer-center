@@ -100,7 +100,7 @@ async function processCheckout(orderId: string, totalNim: number) {
   }
   catch (error) {
     // Closing the popup rejects with a string, other failures with an Error
-    const reason = typeof error === 'string' ? error : error.message
+    const reason = typeof error === 'string' ? error : (error as Error).message
     if (reason === 'CANCELED' || reason === 'Connection was closed') {
       showMessage('Payment cancelled')
     }
@@ -239,7 +239,7 @@ interface SignStakingRequest extends BasicRequest {
   senderLabel?: string
   recipientLabel?: string
   transaction: Uint8Array | Uint8Array[]
-  validatorAddress?: string // required for some types, for example set-active-stake, retire-stake and remove-stake
+  validatorAddress?: string // required for some types, for example add-stake, set-active-stake, retire-stake and remove-stake
   fromValidatorAddress?: string
   validatorImageUrl?: string
   fromValidatorImageUrl?: string
@@ -251,7 +251,8 @@ Workflow:
 1. Build the desired staking transaction(s) with [`@nimiq/core`](/web-client) (for example with
    `Nimiq.TransactionBuilder`, such as `newCreateStaker()` or `newAddStake()`).
 2. Serialize each transaction to a `Uint8Array` via `.serialize()`.
-3. Pass the bytes to `hubApi.signStaking({ appName, transaction })`.
+3. Pass the bytes to `hubApi.signStaking({ appName, transaction, validatorAddress })`. A `newAddStake()` transaction
+   identifies the staker but not the validator, so the Keyguard rejects it without `validatorAddress`.
 4. Submit every signed transaction returned by the Hub to the network using your [JSON-RPC client](/rpc).
 
 ::code-group
@@ -262,6 +263,7 @@ const unsignedTx = buildStakeTransaction(/* staking payload */) // returns Uint8
 const signed = await hubApi.signStaking({
   appName: 'Validator Console',
   transaction: unsignedTx,
+  validatorAddress: 'NQ07 0000 0000 0000 0000 0000 0000 0000 0000', // the validator the user stakes with
 })
 
 for (const tx of signed) {

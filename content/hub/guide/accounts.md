@@ -14,7 +14,7 @@ The Hub API provides comprehensive account management methods to onboard new use
 ::callout{icon="i-tabler-alert-triangle" color="warning"}
 **Restricted Methods**
 
-Account management methods like `onboard()`, `signup()`, `login()`, etc. are only accessible from the Hub's **privileged origins** in the production Hub (`safe.nimiq.com`, `wallet.nimiq.com`, `hub.nimiq.com`, `www.nimiq.com` and `nimiq.com`). Third-party apps should use:
+Account management methods like `onboard()`, `signup()`, `login()`, etc. are only accessible from the Hub's **privileged origins** in the production Hub (`wallet.nimiq.com`, `hub.nimiq.com`, `www.nimiq.com` and `nimiq.com`). Third-party apps should use:
 - `signMessage()` for authentication
 - `chooseAddress()` to get user addresses
 - `checkout()` / `signTransaction()` for payments
@@ -93,7 +93,7 @@ async function welcomeNewUser() {
   }
   catch (error) {
     // Closing the popup rejects with a string, other failures with an Error
-    const reason = typeof error === 'string' ? error : error.message
+    const reason = typeof error === 'string' ? error : (error as Error).message
     if (reason === 'CANCELED' || reason === 'Connection was closed') {
       showMessage('Onboarding cancelled')
     }
@@ -349,7 +349,7 @@ async function exportAccountBackup(accountId: string) {
   }
   catch (error) {
     // Closing the popup rejects with a string, other failures with an Error
-    const reason = typeof error === 'string' ? error : error.message
+    const reason = typeof error === 'string' ? error : (error as Error).message
     if (reason === 'CANCELED' || reason === 'Connection was closed') {
       showMessage('Export cancelled')
     }
@@ -413,7 +413,7 @@ async function renameAccount(accountId: string) {
   }
   catch (error) {
     // Closing the popup rejects with a string, other failures with an Error
-    const reason = typeof error === 'string' ? error : error.message
+    const reason = typeof error === 'string' ? error : (error as Error).message
     if (reason === 'CANCELED' || reason === 'Connection was closed') {
       showMessage('Rename cancelled')
     }
@@ -553,7 +553,7 @@ async function updatePassword(accountId: string) {
   }
   catch (error) {
     // Closing the popup rejects with a string, other failures with an Error
-    const reason = typeof error === 'string' ? error : error.message
+    const reason = typeof error === 'string' ? error : (error as Error).message
     if (reason === 'CANCELED' || reason === 'Connection was closed') {
       showMessage('Password change cancelled')
     }

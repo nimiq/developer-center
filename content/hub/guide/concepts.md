@@ -133,7 +133,7 @@ const accounts = await hubApi.list()
 ::callout{icon="i-tabler-info-circle" color="info"}
 **Restricted to Privileged Origins**
 
-IFrame behavior is **only available from the Hub's privileged origins** (on the public Hub: `safe.nimiq.com`, `wallet.nimiq.com`, `hub.nimiq.com`, `www.nimiq.com` and `nimiq.com`) and limited to specific methods: `list()`, `cashlinks()`, `addBtcAddresses()`. Third-party applications should use **Popup** or **Redirect** behaviors.
+IFrame behavior is **only available from the Hub's privileged origins** (on the public Hub: `wallet.nimiq.com`, `hub.nimiq.com`, `www.nimiq.com` and `nimiq.com`) and limited to specific methods: `list()`, `cashlinks()`, `addBtcAddresses()`. Third-party applications should use **Popup** or **Redirect** behaviors.
 ::
 
 #### Handling Redirect Responses
@@ -280,7 +280,9 @@ try {
   await hubApi.checkout(options)
 }
 catch (error) {
-  if (error.message.includes('popup')) {
+  // Closing the popup rejects with a string, other failures with an Error
+  const reason = typeof error === 'string' ? error : (error as Error).message
+  if (reason.includes('popup')) {
     // Fallback to redirect
     const redirectBehavior = new HubApi.RedirectRequestBehavior()
     hubApi = new HubApi('https://hub.nimiq.com', redirectBehavior)

@@ -49,8 +49,8 @@ interface NimiqCheckoutRequest extends BasicRequest {
 interface MultiCurrencyCheckoutRequest extends BasicRequest {
   version: 2
   shopLogoUrl: string
-  callbackUrl?: string
-  csrf?: string
+  callbackUrl?: string // required when offering BTC or ETH
+  csrf?: string // required with callbackUrl
   extraData?: string | Uint8Array // deprecated, use NIM option extraData instead
   time: number // seconds or milliseconds
   fiatCurrency: string // ISO 4217 code, e.g. "EUR"
@@ -66,6 +66,8 @@ type CheckoutRequest = NimiqCheckoutRequest | MultiCurrencyCheckoutRequest
 Key points:
 - `AvailablePaymentOptions` lets you offer NIM, BTC, and ETH direct payments. Each currency can appear at
   most once and NIM is mandatory.
+- Offering BTC or ETH requires a `callbackUrl`, which must have the same origin as the calling site. Whenever you pass a
+  `callbackUrl`, you must also pass a `csrf` token.
 - For popups you normally rely on the default behavior. Pass a second argument (`RedirectRequestBehavior`) for
   redirect-based flows.
 
@@ -97,7 +99,7 @@ interface SignStakingRequest extends BasicRequest {
   senderLabel?: string
   recipientLabel?: string
   transaction: Uint8Array | Uint8Array[]
-  validatorAddress?: string // required for some types, for example set-active-stake, retire-stake and remove-stake
+  validatorAddress?: string // required for some types, for example add-stake, set-active-stake, retire-stake and remove-stake
   fromValidatorAddress?: string
   validatorImageUrl?: string
   fromValidatorImageUrl?: string
