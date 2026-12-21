@@ -13,11 +13,13 @@ interface RpcServersData {
 
 const data = ref<RpcServersData>({ mainnet: [], testnet: [] })
 
-fetch('/api/rpc-servers')
-  .then(r => r.json())
-  .then((result: RpcServersData) => {
-    data.value = result
-  })
+onMounted(() => {
+  fetch('/api/rpc-servers')
+    .then(r => r.json())
+    .then((result: RpcServersData) => {
+      data.value = result
+    })
+})
 
 const columns = [
   { accessorKey: 'name', header: 'Server' },

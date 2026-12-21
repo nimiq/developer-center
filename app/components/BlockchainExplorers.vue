@@ -14,11 +14,13 @@ interface ExplorerData {
 
 const data = ref<ExplorerData>({ mainnet: [], testnet: [] })
 
-fetch('/api/blockchain-explorers')
-  .then(r => r.json())
-  .then((result: ExplorerData) => {
-    data.value = result
-  })
+onMounted(() => {
+  fetch('/api/blockchain-explorers')
+    .then(r => r.json())
+    .then((result: ExplorerData) => {
+      data.value = result
+    })
+})
 </script>
 
 <template>
