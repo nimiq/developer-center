@@ -1,4 +1,5 @@
 ---
+title: Create and Manage Wallets
 icon: i-tabler:wallet
 navigation:
   title: Create and Manage Wallets
@@ -8,7 +9,7 @@ description: Generate keypairs, derive addresses from mnemonics, use HD derivati
 
 # Create and Manage Wallets
 
-The web client includes a full cryptographic toolkit for key management. You can generate random keypairs, derive keys from mnemonic phrases, and use HD (hierarchical deterministic) derivation — all running locally without any server interaction.
+The Web Client includes a full cryptographic toolkit for key management. You can generate random keypairs, derive keys from mnemonic phrases, and use HD (hierarchical deterministic) derivation. All of it runs locally without any server interaction.
 
 These examples assume you have initialized the Nimiq library:
 
@@ -40,9 +41,11 @@ const hex = keyPair.toHex()
 const restored = Nimiq.KeyPair.fromHex(hex)
 ```
 
+The hex string contains the private key, so store it as securely as the key itself.
+
 ## Derive from a mnemonic phrase
 
-Mnemonic phrases (BIP39) provide a human-readable backup for keys. The web client supports both BIP39 and legacy Nimiq mnemonics.
+Mnemonic phrases (BIP39) provide a human-readable backup for keys. The Web Client derives keys from BIP39 mnemonics. It can detect legacy Nimiq mnemonics with `getMnemonicType()`, but it has no function that turns a legacy mnemonic into a key.
 
 ```js
 const mnemonic = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about'
@@ -55,6 +58,8 @@ const address = extendedKey.toAddress()
 console.log(address.toUserFriendlyAddress())
 ```
 
+This is the address of the master key. The Nimiq Hub uses the path `m/44'/242'/0'/0'` for its default address. To get the same address, use `extendedKey.derivePath("m/44'/242'/0'/0'").toAddress()`.
+
 You can also provide a password for additional security:
 
 ```js
@@ -65,7 +70,7 @@ To detect whether a mnemonic is BIP39 or legacy:
 
 ```js
 const type = Nimiq.MnemonicUtils.getMnemonicType(mnemonic)
-// 1 = BIP39, 0 = Legacy, -1 = Unknown
+// 1 = BIP39, 0 = Legacy, -1 = valid as both; throws if neither checksum matches
 ```
 
 ## HD derivation
@@ -136,6 +141,6 @@ const valid = keyPair.publicKey.verify(signature, data) // true
 
 ## Next steps
 
-- [Send Transactions](/web-client/guides/send-transactions) — use your keypair to sign and broadcast NIM transfers
-- [Stake NIM](/web-client/guides/stake-nim) — delegate your NIM to a validator
-- [API Reference](/web-client/reference) — full class documentation for KeyPair, Address, MnemonicUtils, and more
+- [Send Transactions](/web-client/guides/send-transactions): use your keypair to sign and broadcast NIM transfers
+- [Stake NIM](/web-client/guides/stake-nim): delegate your NIM to a validator
+- [API Reference](/web-client/reference): full class documentation for KeyPair, Address, MnemonicUtils, and more

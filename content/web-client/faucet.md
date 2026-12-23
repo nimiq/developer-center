@@ -1,4 +1,5 @@
 ---
+title: Faucet
 icon: i-tabler:droplet
 outline: deep
 description: Get free NIM for development and testing on Nimiq Testnet.
@@ -11,7 +12,7 @@ navigation:
 
 The Nimiq Faucet provides **testnet NIM only** and is intended for development and testing purposes.
 
-Accessible via a web interface or a simple API, it ensures you have the resources to deploy contracts and simulate real-world scenarios cost-free.
+Accessible via a web interface or a simple API, it gives you test NIM to try transactions without spending real funds.
 
 ## Interactive Playground
 
@@ -22,14 +23,14 @@ Paste a **testnet** Nimiq address in the interface below to request funds.
 
 ## Network Details
 
-The faucet currently supports the Nimiq Testnet, offering unlimited requests to facilitate continuous integration and development workflows.
+The faucet supports the Nimiq Testnet. It sends a fixed amount per request and limits how often each address and IP address can request funds.
 
 | Feature | Testnet |
 | :--- | :--- |
 | **URL** | `https://faucet.pos.nimiq-testnet.com` |
-| **Max Amount** | 10,000 NIM |
-| **Rate Limit** | Unlimited |
-| **Intended Use** | Development, CI/CD, Stress Testing |
+| **Amount per request** | 110,000 NIM |
+| **Rate Limit** | Per address and per IP address |
+| **Intended Use** | Development and testing |
 
 ## API Reference
 
@@ -39,23 +40,42 @@ Developers can interact with the faucet programmatically via HTTP requests. This
 
 ### Parameters
 
-The endpoint accepts a `application/x-www-form-urlencoded` body with the following parameters:
+The endpoint accepts a form-urlencoded or JSON body with one parameter:
 
 | Parameter | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
 | `address` | `string` | **Yes** | The recipient's Nimiq address in User-Friendly format (e.g., `NQ...`). |
-| `amount` | `number` | No | The amount of NIM to request. Defaults to `10000`. <br>Max: `10000`. |
 
 ### Response
 
-The API returns a JSON object indicating the result of the operation.
+The API returns a JSON object indicating the result of the operation. A successful request returns:
 
 ```json
 {
   "success": true,
-  "msg": "Sent 10000 NIM to NQ07 0000..."
+  "msg": "Your NIM are on it's way!",
+  "expectedBlocks": 1
 }
 ```
+
+A failed request returns `success: false`, an `error` code and a message:
+
+```json
+{
+  "success": false,
+  "error": "RATE_LIMIT",
+  "wait": 3600,
+  "msg": "..."
+}
+```
+
+| Error | Meaning |
+| :--- | :--- |
+| `INVALID_ADDRESS` | The address is not a valid Nimiq address. |
+| `RATE_LIMIT` | The address or IP address requested funds too recently. `wait` is the number of seconds until the next request. |
+| `GEOBLOCKED` | The faucet is not available in the requester's region. |
+| `OUT_OF_FUNDS` | The faucet's balance is too low. |
+| `TRANSACTION_FAILED` | The faucet could not send the transaction. Try again. |
 
 ## Integration Examples
 
@@ -67,13 +87,13 @@ Implement the faucet in your application or scripts using standard HTTP clients.
 interface FaucetResponse {
   success: boolean
   msg: string
+  error?: string
+  wait?: number
+  expectedBlocks?: number
 }
 
-async function requestFunds(address: string, amount: number = 10000): Promise<FaucetResponse> {
-  const params = new URLSearchParams({
-    address,
-    amount: amount.toString()
-  })
+async function requestFunds(address: string): Promise<FaucetResponse> {
+  const params = new URLSearchParams({ address })
 
   const response = await fetch('https://faucet.pos.nimiq-testnet.com/tapit', {
     method: 'POST',
@@ -90,11 +110,8 @@ console.log(result)
 ```
 
 ```js [JavaScript]
-async function requestFunds(address, amount = 10000) {
-  const params = new URLSearchParams({
-    address,
-    amount: amount.toString()
-  })
+async function requestFunds(address) {
+  const params = new URLSearchParams({ address })
 
   const response = await fetch('https://faucet.pos.nimiq-testnet.com/tapit', {
     method: 'POST',
@@ -113,12 +130,9 @@ console.log(result)
 ```python [Python]
 import requests
 
-def request_funds(address, amount=10000):
+def request_funds(address):
     url = "https://faucet.pos.nimiq-testnet.com/tapit"
-    data = {
-        "address": address,
-        "amount": amount
-    }
+    data = {"address": address}
     response = requests.post(url, data=data)
     return response.json()
 
@@ -129,15 +143,14 @@ print(result)
 
 ```sh [curl]
 curl -X POST https://faucet.pos.nimiq-testnet.com/tapit \
-     -d "address=NQ07 0000 0000 0000 0000 0000 0000 0000 0000" \
-     -d "amount=10000"
+     -d "address=NQ07 0000 0000 0000 0000 0000 0000 0000 0000"
 ```
 
 ::
 
 ### Faucet Status
 
-You can query the faucet's current status, including its balance and configuration limits.
+You can query the faucet's current status, including its balance and the amount it sends per request.
 
 **Endpoint:** `GET https://faucet.pos.nimiq-testnet.com/info`
 
@@ -191,7 +204,7 @@ curl -s https://faucet.pos.nimiq-testnet.com/info
 | `network` | `string` | The network identifier (e.g., `test`). |
 | `address` | `string` | The Nimiq address of the faucet itself. |
 | `balance` | `number` | The current NIM balance available in the faucet. |
-| `dispenseAmount` | `number` | The default dispense amount in NIM. |
+| `dispenseAmount` | `number` | The amount the faucet sends per request, in NIM. |
 | `dispensesRemaining` | `number` | Estimated number of dispenses remaining based on current balance. |
 | `availableInRegion` | `boolean` | Whether the faucet is available in the requester's geographical region. |
 
@@ -202,7 +215,7 @@ curl -s https://faucet.pos.nimiq-testnet.com/info
   "network": "test",
   "address": "NQ...",
   "balance": 123456.78,
-  "dispenseAmount": 110,
+  "dispenseAmount": 110000,
   "dispensesRemaining": 1122,
   "availableInRegion": true
 }

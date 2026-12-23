@@ -27,14 +27,14 @@ const cashlink = await hubApi.createCashlink({
   value: 50_000, // 0.5 NIM (value is optional, defaults to user input)
   message: 'Thanks for trying our app!',
   theme: HubApi.CashlinkTheme.GENERIC,
-  returnLink: true, // Show the result screen inside your app
-  skipSharing: true, // Skip Hub sharing UI when returnLink is true
 })
 
-console.log('Share this URL:', cashlink.link)
+console.log('Cashlink address:', cashlink.address)
 ```
 
 ::
+
+For regular origins, the Hub shows its sharing screen and the result has no `link`; the user shares the link from the Hub.
 
 `CreateCashlinkRequest` extends `BasicRequest` and supports these options:
 
@@ -44,13 +44,15 @@ console.log('Share this URL:', cashlink.link)
 | `message` | `string` | Optional greeting shown to the recipient. Use `autoTruncateMessage` if you plan to send long text. |
 | `theme` | `HubApi.CashlinkTheme` | Controls the look of the Hub UI. |
 | `senderAddress` | `string` | Prefill the funding address when you know which account should pay. |
-| `senderBalance` | `number` | Optional balance hint for Hub optimisations. |
+| `senderBalance` | `number` | Optional balance hint for Hub optimizations. |
 | `fiatCurrency` | `string` | ISO 4217 code used for contextual pricing. |
-| `returnLink` | `boolean` | When `true`, the Hub redirects back to your app. Combine with `skipSharing` to bypass the share dialog. |
+| `returnLink` | `boolean` | Privileged origins only. When `true`, the result includes `link`, which contains the cashlink's private key. Combine with `skipSharing` to bypass the share dialog. |
 | `skipSharing` | `boolean` | Only valid when `returnLink` is `true`. |
 | `autoTruncateMessage` | `boolean` | Automatically shortens long messages. |
 
 ### Managing a Cashlink
+
+`manageCashlink()` only works for cashlinks that the Hub stored in the user's browser, meaning cashlinks created or received there. For any other address it rejects with `Could not find Cashlink for address ...`.
 
 ::code-group
 
@@ -60,9 +62,7 @@ const cashlink = await hubApi.manageCashlink({
   cashlinkAddress: 'NQ30 F0O ...',
 })
 
-if (cashlink.status === HubApi.CashlinkState.UNCLAIMED) {
-  console.log('Cashlink still unclaimed — you may cancel it inside the Hub UI.')
-}
+console.log('Cashlink address:', cashlink.address, 'value:', cashlink.value)
 ```
 
 ::
@@ -71,45 +71,34 @@ if (cashlink.status === HubApi.CashlinkState.UNCLAIMED) {
 
 ```ts
 interface Cashlink {
+  currency: CashlinkCurrency
   address: string
   message: string
   value: number
-  status: HubApi.CashlinkState
   theme: HubApi.CashlinkTheme
-  link?: string
+  link?: string // only when returnLink was set (privileged origins)
 }
 ```
-
-`HubApi.CashlinkState` enumerates the lifecycle:
-
-| State | Description |
-|-------|-------------|
-| `UNKNOWN` | Cashlink status could not be determined. |
-| `UNCHARGED` | Awaiting funding. |
-| `CHARGING` | Funding transaction in flight. |
-| `UNCLAIMED` | Ready to be claimed. |
-| `CLAIMING` | Claim transaction in flight. |
-| `CLAIMED` | Funds redeemed. |
 
 ### Tips
 
 - Pin cashlink values in Luna to avoid floating-point rounding issues.
-- Provide context (e.g. campaign or customer) using the `returnLink` state object when you call
-  `new HubApi.RedirectRequestBehavior(returnUrl, state)`.
+- Provide context (for example campaign or customer) with the state argument of
+  `new HubApi.RedirectRequestBehavior(returnUrl, state)` when you use redirects.
 - Use `HubApi.CashlinkTheme.GENERIC` for brand-neutral cashlinks or pick seasonal themes when appropriate.
 
 ## Atomic Swaps (privileged)
 
 `setupSwap()` and `refundSwap()` are exposed only to privileged origins (the official Nimiq wallet and self-hosted Hub
-instances that whitelist your domain). They orchestrate Hash Time-Locked Contracts for NIM, Bitcoin, Polygon, and fiat
-legs. If you maintain such an environment, consult `client/PublicRequestTypes.ts` in the Hub repository for the precise
+instances that whitelist your domain). They orchestrate Hash Time-Locked Contracts for NIM and Bitcoin, with a fiat (EUR)
+leg. Swaps involving USDC or USDT are rejected. If you maintain such an environment, consult `client/PublicRequestTypes.ts` in the Hub repository for the precise
 request structures. Public integrations on hub.nimiq.com should rely on external swap services instead.
 
 ## Multi-Chain Helpers (privileged)
 
-The Bitcoin and Polygon helpers—`activateBitcoin`, `signBtcTransaction`, `addBtcAddresses`, `activatePolygon`, and
-`signPolygonTransaction`—also require a privileged origin. Their payloads depend on detailed chain metadata (UTXO
-information for Bitcoin, OpenGSN relay objects for Polygon). Unless you operate a custom Hub deployment, focus on the NIM
+The Bitcoin and Polygon helpers `activateBitcoin`, `signBtcTransaction`, `addBtcAddresses` and `activatePolygon` also
+require a privileged origin. `signPolygonTransaction` is open to regular origins for gasless USDC and USDT transfers;
+its request is a gasless transfer intent with token, relay and nonce details. Bitcoin payloads need UTXO information. Unless you operate a custom Hub deployment, focus on the NIM
 methods documented in the other guides.
 
 ## Chain Comparison
@@ -117,10 +106,10 @@ methods documented in the other guides.
 | Feature | Nimiq | Bitcoin | Polygon |
 |---------|-------|---------|---------|
 | Address Format | `NQ...` | `bc1...`, `1...`, `3...` | `0x...` |
-| Unit | Luna (1 NIM = 100k Luna) | Satoshi (1 BTC = 100M) | Wei (1 MATIC = 1e18) |
-| Confirmation Time | ~1 second | ~10–60 minutes | ~2 seconds |
+| Unit | Luna (1 NIM = 100k Luna) | Satoshi (1 BTC = 100M) | Wei (1 POL = 1e18) |
+| Confirmation Time | ~1 second to inclusion, final at the next macro block (every 60 blocks) | ~10–60 minutes | ~2 seconds |
 | Transaction Fee | Very low/free | Variable (sat/vB) | Variable (Gwei) |
-| Smart Contracts | ✅ Yes | ❌ Limited | ✅ Yes (EVM) |
+| Smart Contracts | ⚠️ Limited (built-in vesting, HTLC and staking contracts) | ❌ Limited | ✅ Yes (EVM) |
 
 Understanding these differences helps when you build dashboards or display balances from multiple chains.
 

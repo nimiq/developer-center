@@ -1,4 +1,6 @@
 ---
+title: Guide for Integrators and Exchanges
+description: Node types, hardware requirements and configuration for integrators and exchanges that run a Proof-of-Stake node.
 icon: i-tabler:git-merge
 navigation:
   title: Migration for Integrators
@@ -146,7 +148,6 @@ For a visual representation of the activity on the PoS blockchain, the following
 - [Nimiq Watch](https://nimiq.watch)
 
 **Testnet**:
-- [NimiqHub](https://testnet.nimiqhub.com)
 - [Nimiq Watch](https://test.nimiq.watch)
 
 ## Useful Utility Binaries

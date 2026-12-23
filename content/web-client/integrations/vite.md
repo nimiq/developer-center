@@ -1,6 +1,7 @@
 ---
+title: Nimiq Web Client Vite Integration
 icon: i-logos:vitejs
-description: Set up the Nimiq Web Client with Vite for fast blockchain development with minimal configuration.
+description: Set up the Nimiq Web Client with Vite.
 navigation:
   title: Vite
   order: 1
@@ -8,11 +9,11 @@ navigation:
 
 # Nimiq Web Client Vite Integration
 
-Integrate Nimiq Web Client with Vite for fast blockchain development with minimal configuration.
+Integrate the Nimiq Web Client with Vite.
 
 ## Quick Start with Templates
 
-Get started instantly with our pre-configured starter templates:
+Start from a pre-configured starter template:
 
 ::code-group
 ```bash [Vue]

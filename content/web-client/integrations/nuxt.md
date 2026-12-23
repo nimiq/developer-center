@@ -1,6 +1,7 @@
 ---
+title: Nimiq Web Client Nuxt Integration
 icon: i-logos:nuxt-icon
-description: Set up the Nimiq Web Client with Nuxt for full-stack blockchain applications.
+description: Set up the Nimiq Web Client with Nuxt.
 navigation:
   title: Nuxt
   order: 2
@@ -8,7 +9,7 @@ navigation:
 
 # Nimiq Web Client Nuxt Integration
 
-Integrate Nimiq Web Client with Nuxt for full-stack blockchain applications.
+Integrate the Nimiq Web Client with Nuxt.
 
 ## Installation
 
@@ -51,14 +52,6 @@ import nimiq from '@nimiq/core/vite' // [!code ++]
 export default defineNuxtConfig({
   vite: { // [!code ++]
     plugins: [nimiq()], // [!code ++]
-  }, // [!code ++]
-
-  // Only if you are using SSR or @nimiq/core in the server,
-  // otherwise use `ssr: false` or `<ClientOnly />`
-  nitro: { // [!code ++]
-    experimental: { // [!code ++]
-      wasm: true, // [!code ++]
-    }, // [!code ++]
   }, // [!code ++]
 })
 ```
@@ -124,13 +117,15 @@ export default defineNuxtConfig({
 ## Usage Example
 
 ::callout{icon="i-tabler-alert-triangle" color="warning"}
-**Client-Side Only**
+**Create the client in the browser**
 
-The Nimiq Web Client must run in the browser. Use one of these approaches:
+Create the client in the browser, not while Nuxt renders a page on the server. Use one of these approaches:
 - Wrap components with `<ClientOnly>`
-- Use `.client.ts` filename suffix
-- Set `ssr: false` in page meta
+- Use the `.client.ts` filename suffix
+- Set `ssr: false` for the page in `routeRules` in `nuxt.config.ts`
 ::
+
+Server routes can also use `@nimiq/core`. On the server it loads its Node.js build.
 
 ```js
 import { Client, ClientConfiguration } from '@nimiq/core'
