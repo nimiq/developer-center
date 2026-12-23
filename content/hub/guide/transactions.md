@@ -379,30 +379,36 @@ function verifySignedMessage(
 
 ### Example: Authentication Flow
 
+A valid signature only proves that the sender holds the private key for the public key they sent. The server below adds two checks. It accepts only a challenge it issued, and only once, so an old signature cannot be replayed. It also derives the address from the public key instead of trusting an address sent by the client.
+
 ::code-group
 
 ```ts [sign-in-authentication.ts]
 // 1. User clicks "Sign In"
 async function signIn() {
   try {
-    const challenge = generateRandomChallenge() // Server-provided nonce
+    // Get a challenge from your server; not awaited, so the popup opens right away
+    const challenge = fetch('/api/auth/challenge', { method: 'POST' })
+      .then(response => response.json())
+      .then(data => data.challenge as string)
 
-    const result = await hubApi.signMessage({
-      appName: 'My App',
-      message: `Sign in to My App\nChallenge: ${challenge}`,
-    })
+    const result = await hubApi.signMessage(
+      challenge.then(c => ({ appName: 'My App', message: `Sign in to My App\nChallenge: ${c}` })),
+    )
 
     // 2. Send to server for verification
     const response = await fetch('/api/auth/verify', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        address: result.signer,
         signature: Array.from(result.signature),
         publicKey: Array.from(result.signerPublicKey),
-        challenge,
+        challenge: await challenge,
       }),
     })
+
+    if (!response.ok)
+      throw new Error('Verification failed')
 
     const { token } = await response.json()
 
@@ -414,20 +420,37 @@ async function signIn() {
     showError('Sign in failed')
   }
 }
+```
 
+```ts [auth-server.ts]
 // Server-side verification (Node.js)
+import { randomBytes } from 'node:crypto'
+import { PublicKey } from '@nimiq/core'
+
+const openChallenges = new Set<string>() // In production, store challenges with an expiry
+
+app.post('/api/auth/challenge', (req, res) => {
+  const challenge = randomBytes(32).toString('hex')
+  openChallenges.add(challenge)
+  res.json({ challenge })
+})
+
 app.post('/api/auth/verify', (req, res) => {
-  const { address, signature, publicKey, challenge } = req.body
+  const { signature, publicKey, challenge } = req.body
+
+  // Accept only a challenge this server issued, and only once
+  if (!openChallenges.delete(challenge))
+    return res.status(401).json({ error: 'Unknown or used challenge' })
 
   const message = `Sign in to My App\nChallenge: ${challenge}`
 
-  if (verifySignedMessage(message, signature, publicKey)) {
-    const token = generateJWT({ address })
-    res.json({ token })
-  }
-  else {
-    res.status(401).json({ error: 'Invalid signature' })
-  }
+  // verifySignedMessage() from Verifying Signatures above
+  if (!verifySignedMessage(message, signature, publicKey))
+    return res.status(401).json({ error: 'Invalid signature' })
+
+  // The address comes from the key that signed, not from the request
+  const address = new PublicKey(publicKey).toAddress().toUserFriendlyAddress()
+  res.json({ token: generateJWT({ address }) })
 })
 ```
 

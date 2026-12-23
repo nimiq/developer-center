@@ -54,6 +54,18 @@ bun add @nimiq/core
 
 ## Configuration & Usage
 
+Next.js builds with Turbopack by default. The configuration below sets up webpack, so run the dev server and the build with the `--webpack` flag, as the starter does:
+
+```json [package.json]
+{
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start"
+  }
+}
+```
+
 ::code-group
 
 ```javascript [next.config.js]
