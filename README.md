@@ -71,8 +71,9 @@ Use the README as the quick start, then go deeper here:
 - [Front Matter Cheatsheet](content/maintainers/front-matter-cheatsheet.md)
 - [Navigation Map](content/maintainers/navigation-map.md)
 - [Maintenance Workflow](content/maintainers/maintenance-workflow.md)
+- [Visual Language Cheatsheet](content/maintainers/visual-language-cheatsheet.md)
 
-These internal docs split the maintainer reference by purpose: architecture, conventions, metadata, navigation ownership, and operational workflow.
+These internal docs split the maintainer reference by purpose: architecture, conventions, metadata, navigation ownership, operational workflow, and visual language.
 
 ## Contributing
 

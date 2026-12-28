@@ -1,29 +1,29 @@
 ---
 title: Developer Center 101
-description: Maintainer reference for the Developer Center repository, architecture, and Nuxt/Docus migration.
+description: Maintainer reference for the architecture and structure of the Developer Center repository.
 navigation: false
 layout: docs
 ---
 
 # Developer Center 101
 
-This page is the architecture and repo-understanding guide for maintainers of the Nimiq Developer Center. It explains how the repository is structured today, what changed in the Nuxt/Docus migration, and where the main source-of-truth files live.
+This page is the architecture and repo-understanding guide for maintainers of the Nimiq Developer Center. It explains how the repository is structured and where the main source-of-truth files live.
 
 ## See Also
 
-For conventions, comments, validation, and guardrails, see [Best Practices](/maintainers/best-practices).
+For writing rules, conventions, and guardrails, see [Best Practices](/maintainers/best-practices).
 
 For page front matter and `_dir.yml` metadata, see [Front Matter Cheatsheet](/maintainers/front-matter-cheatsheet).
 
 For landing-page ownership, module ordering, and sidebar file ownership, see [Navigation Map](/maintainers/navigation-map).
 
-For the operational steps for running the site and making changes, see [Maintenance Workflow](/maintainers/maintenance-workflow).
+For the operational steps for running the site, making changes, and shipping them, see [Maintenance Workflow](/maintainers/maintenance-workflow).
 
 For the current brand layer, visual ownership, asset locations, and external visual dependencies, see [Visual Language Cheatsheet](/maintainers/visual-language-cheatsheet).
 
 ## What This Repository Is
 
-This repository is the source for the Nimiq Developer Center docs site. In the current architecture, it is a Nuxt application that uses Docus, Nuxt Content, Nuxt UI, and Nitro to serve documentation, dynamic docs features, and a small set of server endpoints.
+This repository is the source for the Nimiq Developer Center docs site. It is a Nuxt application that uses Docus, Nuxt Content, Nuxt UI, and Nitro to serve documentation, dynamic docs features, and a small set of server endpoints.
 
 In practice, the repo contains five kinds of things:
 
@@ -33,20 +33,15 @@ In practice, the repo contains five kinds of things:
 - Generated/reference content and generated build artifacts
 - Runtime and deployment configuration for Cloudflare Workers
 
-## Migration Context
+## How the repo is organized
 
-This branch is the large migration from the old VitePress-based Developer Center to a Nuxt/Docus-based one.
+- Most pages are written by hand in `content/`, which is their source of truth.
+- App customization lives in `app/`: Vue components, app config, styling, icons and a small amount of local app logic.
+- Navigation is split across content metadata and the module list in `app/utils/modules.ts`.
+- Nitro server routes handle remote-backed or dynamic functionality, such as RPC proxying and fetching remote JSON.
+- The site also has AI-facing surfaces: an MCP server and `llms.txt`.
 
-The important architectural changes are:
-
-- The site framework moved from VitePress to Nuxt + Docus.
-- Authored docs were moved into `content/`, which is now the source of truth for most pages.
-- App customization moved into `app/`, which now contains Vue components, app config, styling, icons, and a small amount of local app logic.
-- Navigation is no longer driven by a single VitePress theme config file. It is now split across content metadata and app-level module definitions.
-- Nitro server routes now handle remote-backed or dynamic functionality such as RPC proxying and fetching remote JSON.
-- The branch also adds AI-facing docs surfaces like MCP and `llms.txt`.
-
-The diff looks much larger than the real maintainable change because it includes generated output and runtime artifacts such as `.nuxt/`, `.output/`, and `.data/content/contents.sqlite`.
+The site used to run on VitePress. If you come across an old path or a reference to `.vitepress/`, see [where things moved](#before-vs-now).
 
 ### What To Care About
 
@@ -69,7 +64,7 @@ These are usually generated or runtime artifacts and should not be treated as so
 - `.data/`
 - `.wrangler/`
 
-Even if these folders appear in the branch diff, they are not the primary place to make maintainable changes.
+Git ignores these folders, so changes you make there are not part of a PR.
 
 ## Tech Stack
 
@@ -107,7 +102,7 @@ The relationship is:
 - Docus provides the docs experience built on top of that content model.
 - Nuxt UI provides the component primitives and theming used by the docs experience.
 
-In this repo, `nuxt.config.ts` extends `docus`, and then the Developer Center customizes that Docus base with its own content, components, app config, CSS, and patches.
+In this repo, `nuxt.config.ts` extends `docus`, and then the Developer Center customizes that Docus base with its own content, components, app config, and CSS.
 
 ## Top-Level Folder Map
 
@@ -121,8 +116,7 @@ The most important folders are:
 | `scripts/` | Generation scripts for RPC and web-client docs | Yes |
 | `data/` | Input data used by dynamic/generated docs, including OpenRPC and generated web-client reference data | Yes, but some files are generated from scripts |
 | `public/` | Static assets served as-is, such as favicons and public images | Yes |
-| `patches/` | pnpm patch files applied to dependencies, especially Docus | Yes |
-| `.pnpm-patch-docus/` | Local checked-in copy of the patched Docus source used to maintain the patch | Yes, for patch maintenance |
+| `patches/` | pnpm patch files applied to dependencies, currently `@nuxt/content` | Yes |
 | `.github/` | CI workflow configuration | Yes |
 | `.nuxt/` | Nuxt-generated dev/build artifacts and type output | No |
 | `.output/` | Built site/server output | No |
@@ -158,7 +152,7 @@ In this repo it controls:
 It also includes custom logic for:
 
 - scanning `content/` to compute prerender routes
-- excluding dynamic-heavy routes from prerendering
+- excluding the trailing-slash form of routes from prerendering
 - deriving RPC method routes from `data/openrpc-document.json`
 
 ### `content.config.ts`
@@ -242,21 +236,19 @@ The current styling stack is:
 
 There is no active repo-level `uno.config.ts` in the current architecture.
 
-This branch does still carry historical migration context from the old VitePress setup, but the current source-of-truth styling path is the Nuxt/Docus/Nuxt UI stack.
-
 ### Before vs Now
 
-The links in the "Now" column point to the current `nuxt` migration branch source files.
+This table shows where the parts of the old VitePress site live now.
 
 | Area | Before | Now |
 | --- | --- | --- |
-| Site framework | VitePress | [Nuxt + Docus](https://github.com/nimiq/developer-center/blob/nuxt/nuxt.config.ts) |
-| Content root | top-level docs folders like `hub/`, `rpc/`, `mini-apps/` | [`content/`](https://github.com/nimiq/developer-center/tree/nuxt/content) |
-| Global styling | `.vitepress/theme/main.css` | [`app/assets/css/main.css`](https://github.com/nimiq/developer-center/blob/nuxt/app/assets/css/main.css) |
-| Theme and shared UI customization | `.vitepress/theme.config.ts` and `.vitepress/theme/components/**` | [`app/app.config.ts`](https://github.com/nimiq/developer-center/blob/nuxt/app/app.config.ts) and [`app/components/**`](https://github.com/nimiq/developer-center/tree/nuxt/app/components) |
-| Top-level module navigation | `.vitepress/theme.config.ts` | [`app/utils/modules.ts`](https://github.com/nimiq/developer-center/blob/nuxt/app/utils/modules.ts) plus content metadata |
-| Content schema | VitePress front matter conventions | [`content.config.ts`](https://github.com/nimiq/developer-center/blob/nuxt/content.config.ts) |
-| Remote-backed docs helpers | VitePress/Nitro plugin glue | [`server/api/**`](https://github.com/nimiq/developer-center/tree/nuxt/server/api) |
+| Site framework | VitePress | [Nuxt + Docus](https://github.com/nimiq/developer-center/blob/main/nuxt.config.ts) |
+| Content root | top-level docs folders like `hub/`, `rpc/`, `mini-apps/` | [`content/`](https://github.com/nimiq/developer-center/tree/main/content) |
+| Global styling | `.vitepress/theme/main.css` | [`app/assets/css/main.css`](https://github.com/nimiq/developer-center/blob/main/app/assets/css/main.css) |
+| Theme and shared UI customization | `.vitepress/theme.config.ts` and `.vitepress/theme/components/**` | [`app/app.config.ts`](https://github.com/nimiq/developer-center/blob/main/app/app.config.ts) and [`app/components/**`](https://github.com/nimiq/developer-center/tree/main/app/components) |
+| Top-level module navigation | `.vitepress/theme.config.ts` | [`app/utils/modules.ts`](https://github.com/nimiq/developer-center/blob/main/app/utils/modules.ts) plus content metadata |
+| Content schema | VitePress front matter conventions | [`content.config.ts`](https://github.com/nimiq/developer-center/blob/main/content.config.ts) |
+| Remote-backed docs helpers | VitePress/Nitro plugin glue | [`server/api/**`](https://github.com/nimiq/developer-center/tree/main/server/api) |
 
 ## Content Model
 

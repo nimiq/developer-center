@@ -145,8 +145,9 @@ The ownership points for a new top-level module are:
 - that module's `index.md`
 - `_dir.yml` if the module or its sections need folder metadata
 - the `DOC_MODULES` entry in `app/utils/modules.ts`
+- the module's card in the "Choose your path" section of `content/index.md`
 
-If you do not add the module to `DOC_MODULES`, it will not appear in the global module bar.
+If you do not add the module to `DOC_MODULES`, it will not appear in the global module bar. The homepage cards are separate from that list, so a module without a card in `content/index.md` does not appear in "Choose your path".
 
 ## Add a New Section
 

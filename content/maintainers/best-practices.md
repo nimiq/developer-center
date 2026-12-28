@@ -1,6 +1,6 @@
 ---
 title: Best Practices
-description: Maintainer conventions, comment rules, validation expectations, and guardrails for the Developer Center repository.
+description: Writing rules, component and comment conventions, and guardrails for the Developer Center repository.
 navigation: false
 layout: docs
 ---
@@ -9,7 +9,7 @@ layout: docs
 
 Use this page when you already know what you need to change and want the repo conventions and guardrails in one place.
 
-For architecture, file map, and migration context, start with [Developer Center 101](/maintainers).
+For architecture and the file map, start with [Developer Center 101](/maintainers).
 
 For page front matter and `_dir.yml` metadata, see [Front Matter Cheatsheet](/maintainers/front-matter-cheatsheet).
 
@@ -21,13 +21,115 @@ For step-by-step operational tasks, see [Maintenance Workflow](/maintainers/main
 
 Use this guide when you need conventions for:
 
+- writing style, links and page structure
+- Markdown components and content parsing
 - comments and metadata
 - CSS comment syntax
-- validation before committing
+- the pre-commit hook
 - deciding which layer should own a change
 - avoiding common maintenance mistakes
 
 If you need architecture, placement, or workflow steps, use the other maintainer pages linked above.
+
+## Writing rules
+
+These rules apply to new and changed text in every module.
+
+### Model pages
+
+Use these pages as models for structure, tone and level of detail. Where a page differs from the rules below, follow the rules.
+
+| Type | Model | What to copy |
+| --- | --- | --- |
+| Guide with commands | [Send a transfer](/bridge/operating/send-a-transfer) | What the reader needs before starting, then numbered steps |
+| Guide with code | [Listen for events](/web-client/guides/listen-for-events) | One task per section: what it does, the code, then when to use it |
+| Concept page | [Burn and release](/bridge/how-it-works/burn-and-release) | A process explained in order, with the reason for each step |
+| Concept page | [How the light client works](/web-client/concepts/how-the-light-client-works) | What something is, what it can do and what its limits are |
+| Reference page | [Bridge contract](/bridge/reference/evm/bridge-contract) | Tables for state, functions and events, with links to the concept pages |
+
+### Language
+
+- Write in American English: "finalize", "behavior", "canceled", "gray". Code, code comments and identifiers keep their original spelling.
+- Use full forms, not contractions: "does not", "cannot", "it is".
+- Do not use em dashes. Use periods, commas, semicolons or parentheses.
+- Use a colon to announce a list or a short payoff. If it joins two full sentences and the second only explains the first, write two sentences.
+- Do not use hype words such as "powerful", "seamless", "robust" or "easy", and leave out "simply" and "just".
+- Do not write about the page itself ("This page covers...").
+- Write headings in sentence case.
+
+### Content
+
+- Describe what works now. Leave out planned features and placeholders. If readers need to know what is still coming, put it in the PR description.
+- State the current rule or behavior without what it replaced. A new reader never knew the old version.
+- Make claims only as strong as their source. Do not write "every", "always" or "never" unless the source says so.
+- Do not mention version numbers of packages, apps or runtimes, or "available since". For Node.js, write "the latest LTS version".
+- Give the value the reader needs, without the background on how you arrived at it.
+- In concept pages, say what happens and leave out implementation details such as byte sizes, byte orders and internal math steps.
+- Give costs as a total that covers the task, such as "about 1 POL per key". Leave out gas rates, costs per day and durations.
+- Add an example where a technical part needs one. Use Alice, Bob and Charlie with real values, and show a changing value as a short sequence of steps.
+
+### Links
+
+- Put the link on the words it explains. Use separate sentences such as "See X" sparingly.
+- Write link text in lowercase mid-sentence, unless it is a proper name or code.
+- Link to the most specific heading. The anchor of a numbered heading starts with `_`, for example `#_2-wait-for-confirmations`.
+
+### Structure
+
+- Write for both people and AI tools: clear headings and unambiguous wording.
+- Start an overview page with what the reader can do first, followed by context, code and next steps.
+- Explain a concept where it first matters, then keep using the same term.
+- Explain a fact fully in one place. Other pages keep the short version their reader needs, with a link. Do not cut text only to make a page shorter.
+- Do not create a folder for a single file.
+
+### Guides
+
+- Address the reader as "you" in guides. In concept and reference pages, write "the user".
+- Make sure that commands work when pasted as they are into zsh on macOS. Do not put `#` comments at the end of lines the reader pastes.
+- If the reader has to copy a value from the output of a command, show an example output and say where the value goes.
+- If a value may not be available yet, tell the reader to wait and give a command or check that shows when it is.
+- If a guide uses more than one terminal, name the terminal in each step.
+- Keep every warning and condition that applies to a step in the guide, even if a concept page explains it.
+- Test a guide by pasting its commands in order, as a reader would. An automated test does not show the same problems.
+
+### Diagrams
+
+- Keep diagrams minimal: a short title, few labels and no subtitles inside boxes. The page carries the detail.
+- Write one short line of alt text.
+
+### Historical pages
+
+The pages in `content/migration/` describe a past event. Fix only what was already wrong at that time, and check it against the release of that time. Leave what has changed since then as it is.
+
+### Accuracy
+
+- Check every claim against its source, such as the code, before you write it.
+- Copy method names, config keys and other identifiers from the source. Never guess them.
+- Check the code and test the behavior before you ask an expert. Ask about what the code cannot show, such as intent and open decisions.
+
+## Components and content parsing
+
+- Use the `::` syntax for Vue components in Markdown. Do not use HTML-style tags such as `<FaucetPlayground />`. The parser treats a self-closing tag as an opening tag, and the content after it disappears.
+
+```md
+::faucet-playground
+::
+
+::u-button{to="/path" label="Click me" color="primary"}
+::
+```
+
+- In components that are rendered inside Markdown, load data with the native `fetch()` and a `ref`. Nuxt's `useFetch` and auto-imported `$fetch` do not work there.
+
+```js
+const data = ref({ items: [] })
+fetch('/api/endpoint')
+  .then(r => r.json())
+  .then((result) => { data.value = result })
+```
+
+- Keep `contentHeading: false` in `nuxt.config.ts`. Without it, Nuxt Content uses the first paragraph of a page as its description.
+- After you change how content is parsed (the remark plugins or the `content` settings in `nuxt.config.ts`), delete `.data/content/` and `.nuxt/`. Nuxt Content caches the parsed pages, so the change does not show up otherwise.
 
 ## Comment and Metadata Rules
 
@@ -73,27 +175,9 @@ Do not use `//` comments in CSS files.
 }
 ```
 
-## What To Run Before Committing
+## Pre-commit hook
 
-Before committing a meaningful change, use this baseline:
-
-```bash
-pnpm lint
-pnpm typecheck
-pnpm build
-```
-
-Use these additional commands when relevant:
-
-- `pnpm dev` for visual checks, navigation checks, and content rendering checks
-- `pnpm build:rpc` when RPC-generated docs or OpenRPC-derived output changed
-- `pnpm build:web-client` when web-client reference docs changed
-
-For fast local iteration, `pnpm exec eslint path/to/file.md` is fine, but it is not the full final validation path.
-
-### Also Know This
-
-The repo has a pre-commit hook via `lint-staged` that runs `eslint --fix` on staged `js`, `ts`, `vue`, and `md` files. That is helpful, but it is not a substitute for `pnpm lint`, `pnpm typecheck`, and `pnpm build` before you push important changes.
+The repo has a pre-commit hook via `lint-staged` that runs `eslint --fix` on staged `js`, `ts`, `vue` and `md` files. It does not replace the [checks to run before you open a PR](/maintainers/maintenance-workflow#how-a-change-ships).
 
 ## Work In The Correct Layer
 
@@ -119,4 +203,3 @@ Use these habits to avoid common mistakes:
 - Prefer source-of-truth files over generated artifacts
 - Verify navigation placement whenever you add docs
 - Verify styling changes both in CSS tokens and in real rendered pages
-- Run the baseline validation commands before finalizing non-trivial changes
