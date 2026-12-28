@@ -115,6 +115,7 @@ The most important folders are:
 | `server/` | Nitro API routes for remote-backed or helper endpoints | Yes |
 | `scripts/` | Generation scripts for RPC and web-client docs | Yes |
 | `data/` | Input data used by dynamic/generated docs, including OpenRPC and generated web-client reference data | Yes, but some files are generated from scripts |
+| `skills/` | Skills for AI coding tools: `mini-apps` for developers who build mini apps, `grill-me` and `nimiq-audit` for writing docs | Yes |
 | `public/` | Static assets served as-is, such as favicons and public images | Yes |
 | `patches/` | pnpm patch files applied to dependencies, currently `@nuxt/content` | Yes |
 | `.github/` | CI workflow configuration | Yes |

@@ -20,6 +20,7 @@ For page placement, landing-page ownership, module ordering, and sidebar file ow
 Use this guide when you need to:
 
 - run the site locally
+- set up the skills for writing docs
 - plan a docs change
 - add, change or move docs pages
 - add hidden internal pages
@@ -52,17 +53,33 @@ PORT=3001 HOST=127.0.0.1 pnpm dev
 
 `pnpm install` runs `nuxt prepare`, so it may regenerate local Nuxt artifacts before you start the dev server.
 
+## Set up the skills
+
+The repo has two skills that help you write docs with an AI coding tool:
+
+- [`grill-me`](https://github.com/nimiq/developer-center/tree/main/skills/grill-me) interviews you about a plan before you write.
+- [`nimiq-audit`](https://github.com/nimiq/developer-center/tree/main/skills/nimiq-audit) checks pages against the writing rules, their sources and the component rules. It reports problems and does not fix them.
+
+For Claude Code, copy them from the root of the repo into your personal skills folder:
+
+```bash
+mkdir -p ~/.claude/skills
+cp -R skills/grill-me skills/nimiq-audit ~/.claude/skills/
+```
+
+For another tool, copy the two folders to the place where it reads skills. Copy them again when they change in the repo.
+
 ## Plan a docs change
 
 For a new page, a new module or a big rewrite, agree on the plan before writing. Small fixes do not need this step.
 
-1. Start with the `grill-me` skill in your AI coding tool. It interviews you about the plan, one question at a time, each with a recommended answer. Without the skill, ask the tool to do the same, or work through the questions with a colleague.
+1. Start with the [`grill-me` skill](#set-up-the-skills). It asks one question at a time, each with a recommended answer. Without an AI coding tool, work through the questions with a colleague.
 2. Continue until three things are clear:
    - the scope: what changes and what stays as it is
    - the reader: who the page is for and what they already know
    - the content: what the page has to cover
 3. Write the page.
-4. Check it against the [best practices](/maintainers/best-practices) and preview it locally.
+4. Check it with the `nimiq-audit` skill or against the [writing rules](/maintainers/best-practices#writing-rules), and preview it locally.
 5. Open a PR, as described in [how a change ships](#how-a-change-ships).
 
 ## Add a Normal Doc
