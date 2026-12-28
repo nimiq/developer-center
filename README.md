@@ -72,8 +72,9 @@ Use the README as the quick start, then go deeper here:
 - [Navigation Map](content/maintainers/navigation-map.md)
 - [Maintenance Workflow](content/maintainers/maintenance-workflow.md)
 - [Visual Language Cheatsheet](content/maintainers/visual-language-cheatsheet.md)
+- [Create a Diagram](content/maintainers/diagrams.md)
 
-These internal docs split the maintainer reference by purpose: architecture, conventions, metadata, navigation ownership, operational workflow, and visual language.
+These internal docs split the maintainer reference by purpose: architecture, conventions, metadata, navigation ownership, operational workflow, visual language, and diagrams.
 
 ## Contributing
 

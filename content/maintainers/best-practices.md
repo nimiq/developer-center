@@ -94,8 +94,7 @@ Use these pages as models for structure, tone and level of detail. Where a page 
 
 ### Diagrams
 
-- Keep diagrams minimal: a short title, few labels and no subtitles inside boxes. The page carries the detail.
-- Write one short line of alt text.
+Keep diagrams minimal, because the page carries the detail. [Create a diagram](/maintainers/diagrams) explains how to plan, draw and export one.
 
 ### Historical pages
 

@@ -21,6 +21,8 @@ For the operational steps for running the site, making changes, and shipping the
 
 For the current brand layer, visual ownership, asset locations, and external visual dependencies, see [Visual Language Cheatsheet](/maintainers/visual-language-cheatsheet).
 
+For drawing and exporting diagrams, see [Create a Diagram](/maintainers/diagrams).
+
 ## What This Repository Is
 
 This repository is the source for the Nimiq Developer Center docs site. It is a Nuxt application that uses Docus, Nuxt Content, Nuxt UI, and Nitro to serve documentation, dynamic docs features, and a small set of server endpoints.
