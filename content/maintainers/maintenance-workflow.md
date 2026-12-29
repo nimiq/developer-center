@@ -20,13 +20,15 @@ For page placement, landing-page ownership, module ordering, and sidebar file ow
 Use this guide when you need to:
 
 - run the site locally
-- add or update docs pages
+- set up the skills for writing docs
+- plan a docs change
+- add, change or move docs pages
 - add hidden internal pages
 - add a new section or module
 - change UI in the correct layer
 - work with remote-backed data
 - refresh generated docs
-- prepare a change for merge
+- ship a change, from branch to merge
 
 ## Run the Site Locally
 
@@ -51,15 +53,71 @@ PORT=3001 HOST=127.0.0.1 pnpm dev
 
 `pnpm install` runs `nuxt prepare`, so it may regenerate local Nuxt artifacts before you start the dev server.
 
+## Set up the skills
+
+The repo has two skills that help you write docs with an AI coding tool:
+
+- [`grill-me`](https://github.com/nimiq/developer-center/tree/main/skills/grill-me) interviews you about a plan before you write.
+- [`nimiq-audit`](https://github.com/nimiq/developer-center/tree/main/skills/nimiq-audit) checks pages against the writing rules, their sources and the component rules. It reports problems and does not fix them.
+
+For Claude Code, copy them from the root of the repo into your personal skills folder:
+
+```bash
+mkdir -p ~/.claude/skills
+cp -R skills/grill-me skills/nimiq-audit ~/.claude/skills/
+```
+
+For another tool, copy the two folders to the place where it reads skills. Copy them again when they change in the repo.
+
+## Plan a docs change
+
+For a new page, a new module or a big rewrite, agree on the plan before writing. Small fixes do not need this step.
+
+1. Start with the [`grill-me` skill](#set-up-the-skills). It asks one question at a time, each with a recommended answer. Without an AI coding tool, work through the questions with a colleague.
+2. Continue until three things are clear:
+   - the scope: what changes and what stays as it is
+   - the reader: who the page is for and what they already know
+   - the content: what the page has to cover
+3. Write the page.
+4. Check it with the `nimiq-audit` skill or against the [writing rules](/maintainers/best-practices#writing-rules), and preview it locally.
+5. Open a PR, as described in [how a change ships](#how-a-change-ships).
+
 ## Add a Normal Doc
 
 1. Put the markdown file in the correct folder under `content/`.
 2. Add front matter for the page.
 3. Use `navigation.title` or `navigation.order` only when placement needs to be explicit.
 4. If you are creating a new section, add `_dir.yml` as well.
-5. Preview the page locally with `pnpm dev`.
+5. In Protocol, Mini Apps and Bridge, check the order lists in `app/components/docs/DocsAsideLeftBody.vue`. They override `navigation.order` for the sections and pages they cover, and anything missing from a list goes to the end. Add the new page or section to the list.
+6. Preview the page locally with `pnpm dev`.
 
 Use [Front Matter Cheatsheet](/maintainers/front-matter-cheatsheet) for the metadata shape and [Navigation Map](/maintainers/navigation-map) for where the page should live.
+
+## Change an existing page
+
+1. If you start from an issue, check that the problem still exists.
+2. Search the whole module for the same text, command or name, and decide for each match whether it needs the change too. For Mini Apps, also search `skills/mini-apps/`, which covers some of the same steps.
+3. Make the change and preview the page locally.
+
+## Move or rename a page
+
+1. Move the file and update the links to it.
+2. Add a redirect to `nitro.routeRules` in `nuxt.config.ts` for the old route.
+3. Add a second redirect for the raw Markdown version, which `llms.txt` and the MCP server use:
+
+```ts
+export default defineNuxtConfig({
+  nitro: {
+    routeRules: {
+      '/old/page': { redirect: '/new/page' },
+      '/raw/old/page.md': { redirect: '/raw/new/page.md' },
+    },
+  },
+})
+```
+
+4. If the page is in Protocol, Mini Apps or Bridge, update the order lists in `app/components/docs/DocsAsideLeftBody.vue`.
+5. Open the old route locally and confirm that it leads to the new page.
 
 ## Add a Hidden Internal Page
 
@@ -89,7 +147,8 @@ Use [Navigation Map](/maintainers/navigation-map) when you need to confirm which
 2. Add the module overview page at `content/<module>/index.md`.
 3. Add `_dir.yml` if the module or its sections need folder metadata.
 4. Add the module entry to `DOC_MODULES` in `app/utils/modules.ts`.
-5. Preview the site locally and confirm the new module appears in the global module bar and has the expected sidebar.
+5. Add a card for the module to the "Choose your path" section in `content/index.md`.
+6. Preview the site locally and confirm that the new module appears in the global module bar, has the expected sidebar, and has a homepage card that links to it.
 
 Use [Navigation Map](/maintainers/navigation-map) for the exact ownership points and [Front Matter Cheatsheet](/maintainers/front-matter-cheatsheet) for the metadata syntax.
 
@@ -103,9 +162,9 @@ Use [Navigation Map](/maintainers/navigation-map) for the exact ownership points
 2. Reuse existing Nuxt UI and local components before creating a new pattern.
 3. Add or update the component or styling in the correct layer.
 4. Preview the affected pages locally.
-5. Validate the change before you merge.
+5. Run the checks in [how a change ships](#how-a-change-ships).
 
-Use [Best Practices](/maintainers/best-practices) for the guardrails around comments, styling, and validation.
+Use [Best Practices](/maintainers/best-practices) for the guardrails around comments and styling.
 
 ## Work with Remote-backed Data
 
@@ -135,10 +194,17 @@ pnpm build:web-client
 
 Treat the scripts and their input data as the source of truth. Do not hand-maintain generated output when the script should be updated instead.
 
-## Before You Merge
+## How a change ships
 
-1. Confirm you changed the correct source-of-truth files.
-2. Run the baseline checks:
+1. Create a branch from the latest `main`:
+
+```bash
+git fetch origin
+git switch --no-track -c <branch-name> origin/main
+```
+
+2. Make the change in the source-of-truth files. If your change touches the generated docs, run `pnpm build:rpc` or `pnpm build:web-client` and confirm that the changes in the generated files are intentional.
+3. Run the checks locally:
 
 ```bash
 pnpm lint
@@ -146,9 +212,22 @@ pnpm typecheck
 pnpm build
 ```
 
-3. Run `pnpm dev` and visually verify the affected pages if you changed content, navigation, styling, or UI.
-4. Run `pnpm build:rpc` or `pnpm build:web-client` only if your change touched those generated-doc flows.
-5. Confirm metadata and page placement are correct.
-6. Confirm generated files are intentional.
+The CI workflow runs only `pnpm lint` and `pnpm typecheck`, so run `pnpm build` yourself. It prerenders the pages and fails if one of them cannot be rendered.
 
-Use [Best Practices](/maintainers/best-practices) for the repo guardrails and [Navigation Map](/maintainers/navigation-map) plus [Front Matter Cheatsheet](/maintainers/front-matter-cheatsheet) for the supporting reference details.
+4. If you changed content, navigation, styling or UI, run `pnpm dev` and check the affected pages, including their metadata and their place in the sidebar.
+5. Commit the change. Commit a page when it is complete, not while it waits for an answer. Use a one-line message such as `docs(hub): explain the checkout flow`.
+6. Push the branch and open a PR against `main`. Two or three sentences on what changes and why are enough for the description.
+7. Wait for the preview deployment. Cloudflare builds one for the branch and posts the link as a comment on the PR. Open it and check the affected pages again.
+8. Get a review and address the comments. GitHub does not require an approval before merging, so make sure that someone has reviewed the PR.
+9. Merge the PR into `main`. The live site is built from `main`.
+
+### Update an older branch
+
+Merge `main` into an older branch before you push to it:
+
+```bash
+git fetch origin
+git merge origin/main
+```
+
+Each push builds a preview with the configuration in that branch. Preview builds use their own content database, but a branch that does not have that setup yet writes to the production one and can replace the content of the live site.

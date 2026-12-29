@@ -203,6 +203,8 @@ Today, the duplicate files appear to match, but the app code and markdown usage 
 
 If you update a docs image, verify whether both copies need to stay in sync.
 
+To make a new diagram, follow [Create a Diagram](/maintainers/diagrams).
+
 ## Runtime-Fetched Visuals
 
 Most of the visual identity is local, but a few visuals are fetched at runtime.
