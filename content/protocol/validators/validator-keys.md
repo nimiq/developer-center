@@ -18,12 +18,12 @@ The [Schnorr](https://en.wikipedia.org/wiki/Schnorr_signature) signature scheme 
 ## Cold Key
 
 - The validator’s address is derived from the cold public key
-- The cold private key is used for the validator to sign create, update and delete transactions
+- The cold private key is used for the validator to sign create, update, retire and delete transactions
 
 ## Warm Key
 
 - The warm public key is stored in the validator as the `signing_key`
-- The warm private key is used for the validator to sign reactivate, and deactivate transactions
+- The warm private key is used for the validator to sign reactivate, deactivate and set signal data transactions
 - The warm private key is also used for the validator to sign micro blocks, macro block proposals and generate random seeds
 
 ## Hot Key
@@ -35,6 +35,6 @@ The [Schnorr](https://en.wikipedia.org/wiki/Schnorr_signature) signature scheme 
 
 Having 3 key pairs for validators adds layers of security and reduces the chance of compromising each key. Validators use their keys to sign blocks, vote for block proposals, and send staking contract transactions.
 
-The terminology of hot, warm, and cold keys outlines the frequency of key usage. The hot key is used more often and readily accessible for regular use. While still used regularly, the warm key is less frequently accessed. On the other hand, the cold key is meant to be kept offline and used less often, making it less susceptible to potential attacks.
+The terminology of hot, warm, and cold keys outlines how exposed each key is. The hot and warm keys are both loaded by the running validator node and used regularly. On the other hand, the cold key is meant to be kept offline and used less often, making it less susceptible to potential attacks.
 
-The `update` transaction allows the validator to update its keys in case they are compromised. However, the cold key is immutable, and, by extension, so is the validator’s address.
+The `update` transaction allows the validator to update its keys in case they are compromised. However, the cold key is immutable, and, by extension, so is the validator’s address. A changed signing key or voting key applies only from the next epoch, because the keys of an epoch's validators are fixed at its election. Until then, the node must keep using the old keys.
