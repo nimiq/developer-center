@@ -23,7 +23,7 @@ Different node types need fundamentally different approaches to reach current st
 
 **Key Implementations**:
 
-- `HistoryMacroSync` - Downloads complete blockchain history for history nodes
+- `HistoryMacroSync` - Downloads macro blocks and the complete transaction history for history nodes
 - `LightMacroSync` - Trustless macro sync for full and light nodes
 - `PicoMacroSync` - Optimistic sync with automatic fallback to Light Macro Sync
 - `EitherSyncer` - Flexible wrapper enabling transition between Pico and Light macro sync strategies, automatically falling back to LightMacroSync when conflicts or limitations are detected during Pico Sync
@@ -42,9 +42,8 @@ Defines how the system processes, buffers, and applies incoming blocks to the bl
 
 **Key Implementations**:
 
-- `BlockQueue` - Basic block processing for light/history nodes
-- `StateQueue` - State chunk coordination for full nodes
-- `DiffQueue` - Efficient incremental state updates
+- `BlockQueue` - Block processing for history, light, and pico nodes
+- `StateQueue` - State chunk coordination for full nodes. It uses a `DiffQueue` internally to add trie diffs to blocks.
 
 ## Component Map
 
@@ -74,7 +73,7 @@ Defines how the system processes, buffers, and applies incoming blocks to the bl
 **`SyncQueue`**
 
 - Generic request coordinator with peer rotation, retry logic, and response verification
-- Used by all sync implementations for network requests
+- Used by history and light macro sync, validity window sync, missing-block requests, and state-chunk requests
 - Maintains ordered response processing with custom verification callbacks
 
 **Request Components**
@@ -100,7 +99,7 @@ Components coordinate through event streams rather than direct method calls. The
 
 ### Request Coordination Pattern
 
-All sync strategies use `SyncQueue` for reliable peer coordination. When data is needed, sync implementations coordinate requests across multiple peers with automatic retry, peer rotation, and response verification.
+History and light macro sync, validity window sync, missing-block requests, and state-chunk requests use `SyncQueue` for reliable peer coordination. Trie diff requests have their own retry logic, and pico macro sync sends its requests directly to each peer. When data is needed, sync implementations coordinate requests across multiple peers with automatic retry, peer rotation, and response verification.
 
 ### Proxy Pattern Architecture
 
@@ -112,7 +111,7 @@ Key coordination components implement `Stream` trait for async coordination: `Ma
 
 ### Generic Queue Architecture
 
-Same live sync coordination logic works with different processing strategies: `LiveSyncQueue` trait lets `BlockQueue`, `StateQueue`, and `DiffQueue` plug into `LiveSyncer`.
+Same live sync coordination logic works with different processing strategies: `LiveSyncQueue` trait lets `BlockQueue` and `StateQueue` plug into `LiveSyncer`.
 
 ### Fallback Mechanisms
 

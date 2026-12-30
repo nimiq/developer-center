@@ -19,7 +19,7 @@ Full nodes do not use Block Live Sync. Instead, they transition to **[State Live
 ## **Key Characteristics**
 
 - **Real-Time Micro Block Synchronization**: Continuously follows the latest micro blocks after macro sync.
-- **Peer-Independent Processing**: The system processes each peer independently for block announcements and missing block detection.
+- **Shared Processing**: Announced blocks from all peers go through one buffer and one request queue. Missing blocks are requested from the announcing peer first, then from other peers.
 - **Flexible Download Modes**: Supports both full block bodies and header-only modes.
 - **Stream-Based**: Implements asynchronous processing via the `Stream` trait.
 
@@ -30,7 +30,7 @@ The `BlockLiveSync` manages real-time blockchain synchronization by processin
 The `BlockLiveSync` follows a reactive request pattern:
 
 - **Block Announcements** → Process incoming blocks via gossipsub
-- **RequestMissingBlocks** → Request missing blocks when gaps are detected (see Network Messages)
+- **RequestMissingBlocks** → Request missing blocks when gaps are detected (see [network messages](/protocol/node-sync/network-protocol))
 - **Block Buffering** → Buffer out-of-order blocks until predecessors arrive
 
 ## **Architecture Overview**
@@ -82,8 +82,11 @@ Each block is classified with its source for proper validation and peer manage
 Each incoming block is classified by the queue as:
 
 - **Head** – Parent known, block processed immediately
-- **Buffered** – Block ahead of current state, stored temporarily
-- **Missing** – Block cannot be processed due to gaps; predecessor requested
+- **Buffered** – Blocks that were waiting in the buffer and can now be processed, because their parent was added to the chain
+- **Missing** – Blocks received in answer to a missing-blocks request, ready to be processed in order
+- **TooFarAhead / TooFarBehind** – Block is too far from the current head, so its peer leaves live sync
+
+A block whose parent is unknown waits in the buffer while the node requests the blocks in between.
 
 ### **3. Missing Block Resolution**
 
@@ -97,7 +100,7 @@ When the system detects chain gaps:
 ### **4. Blockchain Integration**
 
 - Validate block signatures and intrinsic properties
-- Push accepted blocks to blockchain using `push()` or `push_with_chunks()`
+- Push accepted blocks to the blockchain. State chunks are handled only by State Live Sync
 - Process buffered blocks that become applicable
 - Update BLS cache with new validator keys
 
@@ -120,6 +123,8 @@ pub struct QueueConfig {
     pub include_body: bool,
 }
 ```
+
+Block Live Sync does not use `buffer_max`, which limits the chunk buffer of State Live Sync. Its own buffer is limited by `window_ahead_max` and by a maximum of 5 announced blocks per peer and height.
 
 - **History Nodes** → Download full transaction data for archival purposes
 - **Light/Pico Nodes** → Download headers only for efficient operation
@@ -147,8 +152,7 @@ Peers are classified based on the block height difference and tolerance configur
 
 **System Actions:**
 
-- **Behind peers**: Excluded from missing block requests but remain connected for potential catch-up
-- **Ahead peers**: May trigger missing block requests if the gap is bridgeable, otherwise marked for potential disconnection
-- **Excessive drift**: Peers too far ahead or behind may be disconnected to maintain sync efficiency
+- **Behind peers**: Leave live sync and go back to macro sync at the next check, which runs every 60 seconds
+- **Ahead peers**: Leave live sync and go back to macro sync immediately
 
 This event-driven approach enables the consensus layer to track synchronization progress and make informed decisions about peer management and sync strategy.

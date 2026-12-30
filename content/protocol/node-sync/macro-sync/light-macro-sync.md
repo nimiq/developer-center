@@ -125,6 +125,7 @@ pub struct LightMacroSync<TNetwork: Network> {
 - Request the missing macro blocks by hash through the `macro_block_queue`
 - The queue bounds the number of in-flight requests, applies blocks in epoch order, and re-requests a timed-out block from another peer instead of stalling
 - A block whose hash does not match the request is rejected, and the responding peer is disconnected
+- A full node skips this step for a peer that is at most `full_sync_threshold` blocks ahead (10,800 by default) and emits the peer as `Good`, as long as the node already has the transaction history of the validity window
 
 ### 3. Validity Window Sync (Full Nodes Only)
 
@@ -137,7 +138,8 @@ For full nodes, the Light Macro Sync includes an additional step to synchronize 
 
 1. **Macro State Synchronized**: All election and checkpoint blocks up to the network's current state have been applied:
     - If the peer has no new blocks → Emit as `Good`
-    - If missing blocks are found → Emit as `Outdated`
+    - If missing blocks are found → Request them, then ask the peer again once they are applied
+    - If the peer is behind the node or on another chain → Emit as `Outdated`
 2. **Validity Window Satisfied** (full nodes only): Transaction history within the validity window has been downloaded and validated
 
 ## Verification
@@ -180,11 +182,11 @@ Light Macro Sync emits structured events for different synchronization scenarios
 **Sync Events:**
 
 - `MacroSyncReturn::Good(peer_id)` - Peer successfully synchronized and reached the most recent macro block
-- `MacroSyncReturn::Outdated(peer_id)` - Peer provided outdated blocks or failed validation
+- `MacroSyncReturn::Outdated(peer_id)` - Peer is behind the node, is on another chain, or cannot provide the history the node needs. A peer that sends an invalid block is disconnected instead.
 - `MacroSyncReturn::Incompatible(peer_id)` - Peer does not provide required services for synchronization; _Example: A light node cannot serve a full node because it does not store the validity window, making it incompatible for full nodes sync requests_
 
 ## **Transition to Live Sync**
 
-When Light Macro Sync emits `MacroSyncReturn::Good` for sufficient peers, the consensus layer transitions the node to **Live Sync** for ongoing micro block synchronization and real-time state updates. Full nodes follow the [State Live Sync](/protocol/node-sync/live-sync/state-live-sync) and light nodes follow the [Block Live Sync](/protocol/node-sync/live-sync/block-live-sync).
+Each peer that Light Macro Sync emits as `MacroSyncReturn::Good` moves to **Live Sync** immediately, for ongoing micro block synchronization and real-time state updates. Full nodes follow the [State Live Sync](/protocol/node-sync/live-sync/state-live-sync) and light nodes follow the [Block Live Sync](/protocol/node-sync/live-sync/block-live-sync).
 
 The node maintains synchronization through live micro block announcements and continuous state updates. This two-phase approach (macro sync → live sync) ensures nodes can quickly reach consensus state then maintain real-time synchronization with minimal overhead.

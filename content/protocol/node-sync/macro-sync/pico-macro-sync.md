@@ -7,7 +7,7 @@ navigation:
 
 # Pico Macro Sync
 
-Pico Macro Sync is a lightweight sync mechanism designed for resource-constrained environments. It operates exclusively with light blockchain instances and provides fast initial synchronization by requesting only essential macro blocks (election and checkpoint blocks) from peers on a per-peer basis. Pico Macro Sync takes an optimistic approach by accepting macro blocks with minimal validation, then falling back to a more robust sync method if conflicts are detected.
+Pico Macro Sync is a lightweight sync mechanism designed for resource-constrained environments. It operates exclusively with light blockchain instances and provides fast initial synchronization by requesting only essential macro blocks (election and checkpoint blocks) from peers on a per-peer basis. Pico Macro Sync takes an optimistic approach by accepting macro blocks with minimal validation, then falling back to Light Macro Sync if conflicts are detected.
 
 ## Key Characteristics
 
@@ -27,9 +27,9 @@ The `PicoMacroSync` follows a minimal request pattern:
 2. **RequestBlock** → Use those hashes to request the respective blocks and apply them to the blockchain
 3. **Then either:**
 
-    3.1 **First-time sync (at genesis block):** The blocks are simply applied to the blockchain, or
+    3.1 **First-time sync (at genesis block):** The blocks are applied to the blockchain, or
 
-    3.2 **Subsequent peer syncs:** The node compares the peer's head hashes to what it already has. If they are equal, the peer is marked as `Good`. If the hashes are different, there's a conflict and the node falls back to the regular macro sync mechanism.
+    3.2 **Subsequent peer syncs:** The node compares the peer's head hashes to what it already has. If they are equal, the peer is marked as `Good`. If the hashes are different, the node requests the peer's blocks and applies those that fit. It falls back to Light Macro Sync only when a block cannot be applied.
 
 The complete message specifications are documented in the [Network Protocol](/protocol/node-sync/network-protocol) document.
 
@@ -82,10 +82,7 @@ Compare peer's head with local blockchain state:
 
 ### 3. Targeted Block Requests
 
-Request only the specific blocks needed:
-
-- **Starting from genesis** → Request peer's latest election block (trusted)
-- **Have election block** → Request only the next macro block in sequence
+Request the peer's latest election block and, if the peer's latest macro block is a different one, that block as well. A node that starts from genesis trusts this election block.
 
 ### 4. Optimistic Block Application
 
@@ -108,7 +105,7 @@ Re-request the peer's head to check if more blocks are needed:
 ### Conflicting Peer
 
 The Pico Macro Sync operates with minimal validation, accepting blocks optimistically to maximize speed.
-It only accepts a new election block if the local chain is at genesis, since it cannot fully validate election blocks without full history.
+It only accepts a new election block if the local chain is at genesis, since it cannot fully validate election blocks without the chain of election blocks before them.
 
 If the node is not at genesis and receives an unknown election block, it cannot verify its validity.
 Accepting such a block could allow a malicious or faulty peer to inject an alternate chain or fork, risking the node’s security and consensus.
@@ -118,9 +115,10 @@ When a peer provides a block that cannot be optimistically and safely applied, t
 Fallback to `LightMacroSync` is triggered when:
 
 - Block validation fails during push operations
-- Peer provides blocks from wrong epoch
-- Network errors or malicious peer behavior detected
-- Peer state differs from current local state
+- Peer provides a checkpoint block that is not from the next epoch
+- Peer provides an unknown election block when the node is not at genesis
+
+Peers that fail to answer or send an unexpected block are disconnected, without a fallback.
 
 The `EitherSyncer` enum allows transitions between sync mechanisms:
 
@@ -138,7 +136,6 @@ Pico Macro Sync emits structured events for different synchronization scenarios:
 **Sync Events:**
 
 - `MacroSyncReturn::Good(peer_id)` - Peer successfully synchronized with optimistic validation
-- `MacroSyncReturn::Outdated(peer_id)` - Peer provided outdated blocks or failed basic validation
 - `MacroSyncReturn::Incompatible(peer_id)` - Peer does not provide required services for synchronization; _Example: A pico node cannot serve another pico node because it does not provide fully verifiable or authenticated data, making it incompatible for pico sync requests_
 - `MacroSyncReturn::Conflicting(peer_id)` - Peer provided conflicting blocks, triggering fallback to Light Macro Sync
 
@@ -150,6 +147,6 @@ Pico Macro Sync emits structured events for different synchronization scenarios:
 
 ## Transition to Live Sync
 
-When the Pico Macro Sync emits `MacroSyncReturn::Good` for sufficient peers, the consensus layer initiates the transition to **Live Sync**. The node transitions to [Block Live Sync](/protocol/node-sync/live-sync/block-live-sync) to follow new micro blocks in real time.
+Each peer that Pico Macro Sync emits as `MacroSyncReturn::Good` moves to **Live Sync** immediately. The node transitions to [Block Live Sync](/protocol/node-sync/live-sync/block-live-sync) to follow new micro blocks in real time.
 
 This two-phase approach (macro sync → live sync) ensures nodes can quickly reach consensus state then maintain real-time synchronization with minimal overhead.
